@@ -3,10 +3,10 @@
 // the magnet rule and the amber light come from the accepted package
 // brand/outputs/menu-map-city-only; gesture timings are read from its manifest.
 import { findMagnet, joinGroups } from '../brand/outputs/menu-map-city-only/magnet.mjs';
-import { amberMotion, amberPalette, lightThreads } from '../brand/outputs/menu-map-city-only/amber-light.mjs';
+import { ambientGlow, amberMotion, amberPalette, lightThreads, shineStrips } from '../brand/outputs/menu-map-city-only/amber-light.mjs';
 import { adZone, el, LOCALES, mountBoard, panorama, plainLabel, svg, walkButton } from './kit.mjs';
 
-import { atlasLight, BASTION_CLIP_PATH, insideBastions } from '../brand/outputs/menu-map-city-only/atlas-art.mjs';
+import { atlasLight, BASTION_CLIP_PATH, insideBastions, waveRings } from '../brand/outputs/menu-map-city-only/atlas-art.mjs';
 import { atlasMotifs, atlasScenery, atlasVignette, createRibbon } from './menu-atlas.mjs';
 
 const PKG = new URL('../brand/outputs/menu-map-city-only/', import.meta.url);
@@ -31,6 +31,14 @@ const STRING_IDS = [...Object.values(ENTRIES).map((entry) => entry.labelId), WAL
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+function animateGlow(node, frames, { duration, easing } = ambientGlow, iterations = Infinity) {
+  const keyframes = Object.entries(frames).map(([position, style]) => ({
+    ...style,
+    offset: Number.parseFloat(position) / 100,
+  }));
+  return node.animate(keyframes, { duration, easing, iterations });
+}
+
 async function alphaPixels(item) {
   const bitmap = new Image();
   bitmap.src = new URL(item.png, PKG);
@@ -49,7 +57,7 @@ for (const item of [...manifest.pieces, ...manifest.layers]) alpha.set(item.id, 
 let serial = 0;
 
 class MenuMap {
-  constructor(stage, { strings, say, scale, rest }) {
+  constructor(stage, { strings, say, scale, rest, ambient }) {
     this.uid = `menu${(serial += 1)}`;
     this.stage = stage;
     this.strings = strings;
@@ -64,6 +72,7 @@ class MenuMap {
     this.keyboard = null;
     this.complete = false;
     this.revealed = false;
+    this.ambient = ambient;
     this.build();
     this.scatter();
     this.bind();
@@ -71,7 +80,7 @@ class MenuMap {
 
   get reduced() { return reducedMotion.matches; }
   defer(fn, ms) { const turn = this.turn; setTimeout(() => { if (turn === this.turn) fn(); }, ms); }
-  destroy() { this.turn += 1; this.active = null; }
+  destroy() { this.turn += 1; this.active = null; this.stopAmbientPreview?.(); }
 
   title(actor) { return plainLabel(this.strings[ENTRIES[actor.id].labelId]); }
 
@@ -99,8 +108,9 @@ class MenuMap {
     const watermark = svg('g', { class: 'bg-layers', 'data-bg': 'cosmos', mask: vignette, 'aria-hidden': 'true' },
       svg('g', { transform: `translate(${this.ox} ${this.oy})` }, atlasScenery(manifest.layers, PKG, wall)));
     this.radiance = svg('ellipse', { class: 'radiance', cx: SCENE.cx, cy: SCENE.cy, rx: 940, ry: 840, fill: `url(#${uid}-light)` });
-    this.innerWave = svg('ellipse', { class: 'energy-ring', cx: SCENE.cx, cy: SCENE.cy, rx: 610, ry: 510 });
-    this.outerWave = svg('ellipse', { class: 'energy-ring-outer', cx: SCENE.cx, cy: SCENE.cy, rx: 740, ry: 630 });
+    [this.innerWave, this.outerWave] = waveRings.map(({ rx, ry, strokeWidth, strokeDasharray }, i) =>
+      svg('ellipse', { class: i === 0 ? 'energy-ring' : 'energy-ring-outer', cx: SCENE.cx, cy: SCENE.cy,
+        rx, ry, 'stroke-width': strokeWidth, 'stroke-dasharray': strokeDasharray?.join(' ') ?? 'none' }));
     this.seams = svg('g', { class: 'seam-glow', filter: `url(#${uid}-seam)` },
       ...manifest.pieces.map(({ path, x, y }) => svg('path', { d: path, transform: `translate(${x} ${y})`, stroke: '#ffae2b', 'stroke-width': 22 })));
     this.threads = lightThreads(0, 0).map((thread) => {
@@ -110,11 +120,13 @@ class MenuMap {
       }
       return group;
     });
-    this.evolution = svg('g', { 'pointer-events': 'none' }, this.radiance, this.innerWave, this.outerWave, svg('g', {}, ...this.threads));
+    this.threadGroup = svg('g', {}, ...this.threads);
+    this.evolution = svg('g', { 'pointer-events': 'none' }, this.radiance, this.innerWave, this.outerWave, this.threadGroup);
     this.pieces = svg('g');
     this.scene = svg('g', { 'clip-path': `url(#${uid}-clip)`, 'aria-hidden': 'true' }, atlasScenery(manifest.layers, PKG, wall));
     this.sparks = svg('g', { 'pointer-events': 'none' });
     stage.append(this.defs, motifs, watermark, this.evolution, this.scene, this.pieces, this.seams, this.sparks);
+    if (this.ambient) this.scene.before(this.backgroundShine(motifs));
 
     for (const item of manifest.pieces) {
       const node = svg('g', { class: 'piece', 'data-piece': item.id, tabindex: 0, role: 'button' });
@@ -149,6 +161,38 @@ class MenuMap {
     for (const layer of manifest.layers) {
       this.scenery.push({ ...layer, alpha: alpha.get(layer.id), passive: true });
     }
+  }
+
+  backgroundShine(motifs) {
+    const mask = `${this.uid}-shine-mask`, gradient = `${this.uid}-shine-band`;
+    const engraving = motifs.cloneNode(true);
+    engraving.removeAttribute('class');
+    engraving.setAttribute('data-shine-engraving', '');
+    const rings = [this.innerWave, this.outerWave].map((ring) => {
+      const outline = ring.cloneNode();
+      outline.removeAttribute('class');
+      outline.setAttribute('stroke-width', 4);
+      outline.setAttribute('data-shine-ring', '');
+      return outline;
+    });
+    const threads = lightThreads(0, 0).map(({ d, width }) =>
+      svg('path', { d, 'stroke-width': width, 'data-shine-thread': '' }));
+    const { width, skew } = ambientGlow.shine;
+    const { bands } = shineStrips(this.vw, this.vh);
+    this.defs.append(
+      svg('mask', { id: mask, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: this.vw, height: this.vh },
+        svg('g', { stroke: 'white', fill: 'none' }, engraving,
+          svg('g', { transform: `translate(${this.ox} ${this.oy})` }, ...rings, ...threads))),
+      ...bands.map(({ stops }, index) =>
+        svg('linearGradient', { id: `${gradient}-${index}`, x1: 0, y1: 0, x2: '100%', y2: 0 },
+          ...stops.map(([offset, color, opacity]) => svg('stop', { offset, 'stop-color': color, 'stop-opacity': opacity })))),
+    );
+    this.shineBand = svg('g', { 'data-background-shine': '', opacity: 0 },
+      svg('g', { transform: `skewX(${skew})` },
+        ...bands.map(({ positions }, index) =>
+          svg('g', { fill: `url(#${gradient}-${index})` },
+            ...positions.map(x => svg('rect', { x, y: 0, width, height: this.vh }))))));
+    return svg('g', { mask: `url(#${mask})`, 'pointer-events': 'none', 'aria-hidden': 'true' }, this.shineBand);
   }
 
   scatter() {
@@ -354,7 +398,45 @@ class MenuMap {
     this.stage.classList.add('revealed');
     this.restBox.classList.add('panorama-lit');
     this.scene.setAttribute('aria-hidden', 'false');
+    if (this.ambient) {
+      this.threads.forEach((thread, index) => {
+        thread.setAttribute('data-ambient-thread', index);
+        thread.setAttribute('opacity', ambientGlow.threadOpacity);
+        thread.removeAttribute('transform');
+        for (const path of thread.children) path.removeAttribute('stroke-dasharray');
+      });
+      this.startAmbientPreview();
+    }
     this.say('Карта сабраная. Раздзелы па-ранейшаму адкрываюцца націскам.');
+  }
+
+  startAmbientPreview() {
+    let animations = [];
+    const cancel = () => {
+      for (const animation of animations) animation.cancel();
+      animations = [];
+    };
+    const update = () => {
+      cancel();
+      if (this.reduced || document.hidden) return;
+      animations = [
+        animateGlow(this.radiance, ambientGlow.aura),
+        this.shineBand.animate([
+          { transform: 'translateX(0px)', opacity: 1 },
+          { transform: `translateX(${-ambientGlow.shine.period}px)`, opacity: 1 },
+        ], { duration: ambientGlow.shine.duration, iterations: Infinity }),
+        animateGlow(this.threadGroup, ambientGlow.threadFade.frames, ambientGlow.threadFade, 1),
+        animateGlow(this.shineBand.parentElement, ambientGlow.threadFade.frames, ambientGlow.threadFade, 1),
+      ];
+    };
+    reducedMotion.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
+    this.stopAmbientPreview = () => {
+      reducedMotion.removeEventListener('change', update);
+      document.removeEventListener('visibilitychange', update);
+      cancel();
+    };
+    update();
   }
 
   bind() {
@@ -412,6 +494,7 @@ class MenuMap {
 
 await mountBoard({
   controls: [
+    { id: 'ambientGlow', label: 'Свячэнне', options: [['baseline', 'Зацверджанае раскрыццё'], ['ambient', 'Прапанова · бляск на лініях фону']] },
     { id: 'ad', label: 'Банер', options: [['loaded', 'Загрузіўся'], ['none', 'Не загрузіўся']] },
     { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
   ],
@@ -430,7 +513,7 @@ await mountBoard({
       // Free space with the panorama; the ad is the last thing on every screen that has one.
       rest,
       adZone(state.ad === 'loaded'));
-    const map = new MenuMap(stage, { strings, say, scale: state.scale, rest });
+    const map = new MenuMap(stage, { strings, say, scale: state.scale, rest, ambient: state.ambientGlow === 'ambient' });
     return () => map.destroy();
   },
 });

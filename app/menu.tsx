@@ -47,7 +47,12 @@ export default function Menu() {
   const router = useRouter();
   const [visit, setVisit] = useState(0);
   const [revealedVisit, setRevealedVisit] = useState<number | null>(null);
-  useFocusEffect(useCallback(() => { setVisit(value => value + 1); }, []));
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(useCallback(() => {
+    setVisit(value => value + 1);
+    setFocused(true);
+    return () => setFocused(false);
+  }, []));
   // The mockup measures 5/8 from the top edge: block height = 5/8·h − status.
   const topBlockHeight = menuTopBlockHeight(height, insets.top);
   const canvasWidth = Math.max(1, Math.min(430, width - insets.left - insets.right));
@@ -92,7 +97,7 @@ export default function Menu() {
               if (Math.abs(next - canvasHeight) > 1) setCanvasHeight(next);
             }}
           >
-            <HomeMapMenu key={`${cityMenuConfig.mapVersion}:${visit}`} width={mapWidth} locale={locale} onRevealed={() => setRevealedVisit(visit)} onSelect={id => {
+            <HomeMapMenu key={`${cityMenuConfig.mapVersion}:${visit}`} width={mapWidth} locale={locale} ambientVisible={focused && !needsOnboarding} onRevealed={() => setRevealedVisit(visit)} onSelect={id => {
               const entry = cityMenuConfig.items.find(item => item.id === id);
               if (entry?.destination) router.push(entry.destination);
             }} />

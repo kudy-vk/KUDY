@@ -10,6 +10,7 @@ export function ribbonPaths(width: number, height: number, scale: number): Recor
 export function atlasLight(elapsed: number, motion: { light: number; progress: number }, finished?: boolean): {
   glow: number; inner: number; outer: number; innerScale: number; outerScale: number; seam: number;
 };
+export const waveRings: readonly {rx:number;ry:number;stroke:string;strokeWidth:number;strokeDasharray?:number[]}[];
 export const atlasColors: Record<'light' | 'dark', {
   paper: string; brass: string; fill: string; tail: string; rim: string; inner: string; ink: string;
   engrave: string; engraving: number; watermark: number;

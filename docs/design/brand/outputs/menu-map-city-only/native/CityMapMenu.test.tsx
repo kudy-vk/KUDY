@@ -1,7 +1,8 @@
 import React from 'react';
 import {jest,expect,test,afterEach} from '@jest/globals';
 import {render,fireEvent,screen,act} from '@testing-library/react-native';
-import {AccessibilityInfo,processColor,StyleSheet} from 'react-native';
+import {AccessibilityInfo,AppState,processColor,StyleSheet} from 'react-native';
+import type {AppStateStatus} from 'react-native';
 import {HomeMapMenu,cityMenuConfig} from '../../../../../../components/city-map-menu';
 import {uiStrings} from '../../../../../../components/ui-strings';
 import {CityMapMenu} from './CityMapMenu';
@@ -94,9 +95,18 @@ test('the measured ribbon accepts tap and held drag at 320 dp',async()=>{
 
 test.each([false,true])('real native drags reveal five usable fragments (reduced motion %s)',async (reduceMotion) => {
   jest.spyOn(Math,'random').mockReturnValue(.5);jest.useFakeTimers();
+  let changeAppState: ((state: AppStateStatus) => void) | undefined;
+  jest.spyOn(AppState,'addEventListener').mockImplementation((_event,listener)=>{
+    changeAppState=listener;
+    return {remove:jest.fn()};
+  });
   const select=jest.fn(),revealed=jest.fn();
-  await render(<CityMapMenu {...props} reduceMotion={reduceMotion} onSelect={select} onRevealed={revealed}/>);
+  const menu=(ambientVisible=true)=><CityMapMenu {...props} reduceMotion={reduceMotion} ambientVisible={ambientVisible} onSelect={select} onRevealed={revealed}/>;
+  const {rerender}=await render(menu());
+  await act(()=>changeAppState?.('active'));
   const decoration=(id:string)=>screen.getByTestId(`city-menu-${id}`,{includeHiddenElements:true});
+  const cycle=(id:string)=>StyleSheet.flatten(decoration(id).props.style).animationIterationCount;
+  expect(cycle('aura')).toBeUndefined();
   expect(decoration('cosmos')).toBeTruthy();
   expect(decoration('watermark')).toBeTruthy();
   expect(decoration('paper-rim-nearby')).toBeTruthy();
@@ -133,6 +143,32 @@ test.each([false,true])('real native drags reveal five usable fragments (reduced
   expect(StyleSheet.flatten(decoration('inner-wave').props.style).opacity).toBe(0.22);
   expect(StyleSheet.flatten(decoration('outer-wave').props.style).opacity).toBe(0.14);
   expect(revealed).toHaveBeenCalledTimes(1);
+  const expectAmbient=(running:boolean)=>{
+    expect(cycle('aura')).toBe(running?'infinite':undefined);
+    for(const index of [0,1,2]){
+      const base=StyleSheet.flatten(decoration(`ambient-thread-${index}`).props.style);
+      expect(base.opacity).toBe(0.14);
+      expect(base.animationIterationCount).toBeUndefined();
+    }
+    if(running){
+      expect(cycle('background-shine')).toBe('infinite');
+      expect(StyleSheet.flatten(decoration('background-shine').props.style).animationDuration).toBe(14400);
+    } else expect(screen.queryByTestId('city-menu-background-shine',{includeHiddenElements:true})).toBeNull();
+    const fade=StyleSheet.flatten(decoration('light-threads').props.style);
+    expect(fade.animationDuration).toBe(running?1600:undefined);
+    expect(fade.animationIterationCount).toBeUndefined();
+  };
+  expectAmbient(!reduceMotion);
+  if(!reduceMotion){
+    await act(()=>changeAppState?.('background'));
+    expectAmbient(false);
+    await act(()=>changeAppState?.('active'));
+    expectAmbient(true);
+    await rerender(menu(false));
+    expectAmbient(false);
+    await rerender(menu());
+    expectAmbient(true);
+  }
   expect(screen.getByTestId('city-menu-access-guides').props.pointerEvents).toBe('none');
   for(const [id,x,y] of [['nearby',330,485],['guides',650,520],['discovery',850,420],['reserve-1',360,800],['kudy',650,880]] as const){
     await act(()=>{canvas.props.onResponderGrant(event((125+x)*scale,(320+y)*scale),gesture);canvas.props.onResponderRelease(event((125+x)*scale,(320+y)*scale),gesture);});

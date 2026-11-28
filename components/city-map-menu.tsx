@@ -39,11 +39,12 @@ export const cityMenuConfig = {
   ] satisfies readonly MenuEntry[],
 };
 
-export function HomeMapMenu({ width, locale, onSelect, onRevealed }: {
+export function HomeMapMenu({ width, locale, onSelect, onRevealed, ambientVisible }: {
   width: number;
   locale: string;
   onSelect: (id: PieceId) => void;
   onRevealed?: () => void;
+  ambientVisible?: boolean;
 }) {
   const strings = uiStrings(locale);
   const labels = {} as Record<PieceId, string>;
@@ -58,5 +59,5 @@ export function HomeMapMenu({ width, locale, onSelect, onRevealed }: {
       disabled,
     };
   });
-  return <CityMapMenu width={width} labels={labels} accessibilityLabels={strings.mapAccessibility} items={items} layout={cityMenuConfig.layout} onSelect={onSelect} onRevealed={onRevealed} />;
+  return <CityMapMenu width={width} labels={labels} accessibilityLabels={strings.mapAccessibility} items={items} layout={cityMenuConfig.layout} onSelect={onSelect} onRevealed={onRevealed} ambientVisible={ambientVisible} />;
 }

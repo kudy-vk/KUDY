@@ -1,4 +1,53 @@
 export const amberPalette={core:'#fff4d9',glow:'#ffd17b',edge:'#e8a447',veil:'#fff0c8'};
+
+function glowFrames(peak, minimum, maximum) {
+  const steps = 12;
+  return Object.fromEntries(Array.from({ length: steps + 1 }, (_, step) => {
+    const phase = (step % steps) / steps;
+    const brightness = (1 + Math.cos(2 * Math.PI * (phase - peak))) / 2;
+    return [`${100 * step / steps}%`, { opacity: minimum + (maximum - minimum) * brightness }];
+  }));
+}
+
+export const ambientGlow = {
+  duration: 18000,
+  easing: 'linear',
+  aura: glowFrames(0.5, 0.42, 0.49),
+  threadOpacity: 0.14,
+  shine: {
+    period: 960,
+    duration: 14400,
+    width: 237.5,
+    skew: -18,
+  },
+  threadFade: {
+    duration: 1600,
+    easing: 'ease-out',
+    frames: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+  },
+};
+
+const shineProfile = [
+  [0, 'edge', 0], [0.33, 'glow', 0.15], [0.48, 'core', 0.86],
+  [0.52, 'peak', 0.96], [0.65, 'glow', 0.27], [1, 'edge', 0],
+];
+const shinePalettes = [
+  { phase: 0, strength: 1, colors: { ...amberPalette, peak: '#fffdf5' } },
+  { phase: 0.25, strength: 0.68, colors: { edge: '#7698ac', glow: '#b9d5e8', core: '#dbeefa', peak: '#edf8ff' } },
+  { phase: 0.75, strength: 0.83, colors: { edge: '#be792d', glow: '#ffb95a', core: '#f8cc74', peak: '#ffdd8c' } },
+];
+
+export function shineStrips(sceneWidth, sceneHeight) {
+  const { period, width, skew } = ambientGlow.shine;
+  // Include the next period and the diagonal overhang so wrapping is pixel-identical.
+  const stripWidth = sceneWidth + period + Math.ceil(Math.tan(-skew * Math.PI / 180) * sceneHeight) + width;
+  const tiles = Array.from({ length: Math.ceil(stripWidth / period) + 1 }, (_, index) => (index - 1) * period);
+  const bands = shinePalettes.map(({ phase, strength, colors }) => ({
+    positions: tiles.map(x => x + phase * period).filter(x => x + width > 0 && x < stripWidth),
+    stops: shineProfile.map(([offset, tone, opacity]) => [offset, colors[tone], opacity * strength]),
+  }));
+  return { stripWidth, bands };
+}
 const clamp=value=>Math.max(0,Math.min(1,value));
 export function amberMotion(elapsed,{chargeMs,crestMs,revealMs,settleMs}){
   const total=chargeMs+crestMs+revealMs+settleMs,progress=clamp(elapsed/total);

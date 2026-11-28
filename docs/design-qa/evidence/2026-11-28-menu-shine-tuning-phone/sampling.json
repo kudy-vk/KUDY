@@ -1,0 +1,17 @@
+{
+  "device": "Realme RMX3840, Android 16, Expo development build",
+  "frame_offsets_seconds": [
+    0.0,
+    3.6,
+    7.2,
+    10.8,
+    14.4,
+    18.0
+  ],
+  "median_red_delta_after_3_6_seconds": 33.42,
+  "red_deltas_after_14_4_seconds": [
+    0.6,
+    0.85
+  ],
+  "comparison": "Mean absolute red-channel difference on pixels with range greater than 35"
+}

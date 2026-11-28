@@ -60,7 +60,9 @@ test('the catalog opens the accepted menu and preserves its archive', async (t) 
     await capture('canonical-scattered');
   });
 
-  await t.test('taps and keyboard assembly keep every destination active and reveal the clipped city', async () => {
+  await t.test('taps and keyboard assembly keep destinations active and verify the optional glow', async () => {
+    const ambientCycles = (canvas) => canvas.evaluate(svg => svg.getAnimations({ subtree: true })
+      .filter(animation => animation.effect.getTiming().iterations === Infinity).length);
     for (const [id, route] of Object.entries(routes)) {
       await caption(id).click();
       assert.ok((await board.locator('.event').textContent()).endsWith(route), id);
@@ -91,25 +93,86 @@ test('the catalog opens the accepted menu and preserves its archive', async (t) 
       }
     }, manifest.pieces);
     const dark = board.locator('.phone[data-theme="dark"] .menu-canvas svg');
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 2000));
     await Promise.all([assemble(stage), assemble(dark)]);
+    await page.clock.runFor(450);
     await phone.locator('svg.complete').waitFor();
     await stage.locator('.spark').first().waitFor({ state: 'attached' });
-    await stage.locator('.seam-glow').evaluate(async (node) => {
-      for (let frame = 0; frame < 90 && Number(node.style.opacity) < 0.7; frame += 1) await new Promise(requestAnimationFrame);
-    });
+    await page.clock.runFor(500);
     assert.ok(Number(await stage.locator('.seam-glow').evaluate(node => node.style.opacity)) >= 0.7);
     for (const wave of ['.energy-ring', '.energy-ring-outer']) {
       assert.ok(Number(await stage.locator(wave).evaluate(node => node.style.opacity)) > 0);
     }
+    await page.clock.resume();
     await board.locator('.phone[data-theme="dark"] .panorama-lit').waitFor();
     await phone.locator('.panorama-lit').waitFor();
     const artwork = await stage.locator('.tone:not(.ui-art)').evaluateAll(images => images.map(image => getComputedStyle(image).opacity));
     assert.deepEqual(artwork, ['1', '1', '1', '1', '1']);
     assert.match(await stage.getAttribute('class'), /\brevealed\b/);
     assert.equal(await stage.locator('.seam-glow').evaluate(node => node.style.opacity), '0.28');
+    assert.equal(await ambientCycles(stage), 0);
     await caption('kudy').click();
     assert.ok((await board.locator('.event').textContent()).endsWith('/my'));
     await capture('canonical-revealed');
+
+    await board.locator('#ambientGlow').selectOption('ambient');
+    await stage.locator('.rim-paper').first().waitFor();
+    await Promise.all([assemble(stage), assemble(dark)]);
+    await board.locator('.phone[data-theme="dark"] svg.revealed').waitFor();
+    const shine = dark.locator('[data-background-shine]');
+    assert.equal(await shine.count(), 1, 'one reflected band is clipped to the background linework');
+    const coverage = await shine.evaluate(node => {
+      const svg = node.ownerSVGElement;
+      const mask = svg.getElementById(node.parentElement.getAttribute('mask').slice(5, -1));
+      const selector = 'circle,line,ellipse,path';
+      const source = svg.querySelector('.bg-motifs');
+      return {
+        engraving: mask.querySelector('[data-shine-engraving]').querySelectorAll(selector).length,
+        source: source.querySelectorAll(selector).length,
+        rings: mask.querySelectorAll('[data-shine-ring]').length,
+        threads: mask.querySelectorAll('[data-shine-thread]').length,
+      };
+    });
+    assert.ok(coverage.source > 30);
+    assert.deepEqual(coverage, { engraving: coverage.source, source: coverage.source, rings: 2, threads: 3 });
+    const position = await shine.evaluate(async node => {
+      const [cycle] = node.getAnimations();
+      cycle.pause();
+      const { duration, iterations } = cycle.effect.getTiming();
+      const shifts = [];
+      for (const fraction of [0.25, 0.75]) {
+        cycle.currentTime = duration * fraction;
+        await new Promise(requestAnimationFrame);
+        shifts.push(new DOMMatrix(getComputedStyle(node).transform).e);
+      }
+      return { duration, repeats: iterations === Infinity, shifts,
+        widths: [...new Set([...node.querySelectorAll('rect')].map(rect => rect.width.baseVal.value))] };
+    });
+    assert.deepEqual(position, { duration: 14400, repeats: true, shifts: [-240, -720], widths: [237.5] });
+    const bands = await shine.evaluate(node => [...node.querySelectorAll('g[fill]')].map(group => {
+      const gradient = node.ownerSVGElement.getElementById(group.getAttribute('fill').slice(5, -1));
+      return { offset: group.querySelector('rect').x.baseVal.value,
+        highlight: gradient.querySelector('stop[offset="0.52"]').getAttribute('stop-color') };
+    }));
+    assert.deepEqual(bands, [
+      { offset: 0, highlight: '#fffdf5' },
+      { offset: 240, highlight: '#edf8ff' },
+      { offset: 720, highlight: '#ffdd8c' },
+    ]);
+    assert.equal(await dark.locator('.radiance').evaluate(node => node.getAnimations()[0].effect.getTiming().duration), 18000);
+    if (process.env.KUDY_MENU_QA_DIR) {
+      await shine.evaluate(node => Promise.all(node.parentElement.getAnimations().map(animation => animation.finished)));
+    }
+    await capture('ambient-mid-cycle');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await dark.locator('.radiance').evaluate(async (node) => {
+      for (let frame = 0; frame < 90 && node.getAnimations().length; frame += 1) await new Promise(requestAnimationFrame);
+    });
+    assert.equal(await ambientCycles(dark), 0);
+    assert.equal(await dark.locator('.radiance').evaluate(node => getComputedStyle(node).opacity), '0.42');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await board.locator('#ambientGlow').selectOption('baseline');
   });
 
   await t.test('all preserved variants still render through the catalog', async () => {

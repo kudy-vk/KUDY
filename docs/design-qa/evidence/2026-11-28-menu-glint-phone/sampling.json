@@ -1,0 +1,20 @@
+{
+  "device": "Realme RMX3840, Android 16, Expo development build",
+  "frames": 8,
+  "span_seconds": 21.0,
+  "matching_successive_pairs": 7,
+  "illustrated_interval_seconds": 3.0,
+  "illustrated_path": 1,
+  "illustrated_peak_points_in_crop": [
+    [
+      143,
+      268
+    ],
+    [
+      341,
+      161
+    ]
+  ],
+  "illustrated_shift_in_pixels": 225.1,
+  "detection": "Peak red-channel increase at sampled points along the SVG thread, relative to the darkest measured frame per pixel"
+}
