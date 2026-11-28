@@ -225,7 +225,7 @@ export default function My() {
         initialNumToRender={12}
         ListHeaderComponent={
           <>
-            <ScaledText style={styles.title}>{strings.myKudy}</ScaledText>
+            <ScaledText style={styles.title}>{strings.settingsTitle}</ScaledText>
             {/* G14.04.d (16_delivery_backlog.md — G14.04.d): the language row (uk-release-scope §4 —
                 «Мова прапануецца ў My KUDY») — the one UI-locale switch of the
                 app. The options carry their own native names from the catalog;

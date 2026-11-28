@@ -51,6 +51,9 @@ export interface UiStrings {
   // The KUDY surface's Explore entry (issue #426): the owner's 2026-10-01
   // decision — the history surface is named «KUDY», not «My KUDY».
   readonly kudyLink: string;
+  // The 2026-11-28 owner decision (#519): the menu's kudy piece is named
+  // «Налады» and opens the KUDY screen; the screen's title says «Налады».
+  readonly settingsTitle: string;
   // The main screen header words (issue #216, decisions M2/M11): the city
   // name on the right and the heading above the map pieces.
   readonly cityName: string;

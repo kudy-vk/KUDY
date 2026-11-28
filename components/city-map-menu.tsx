@@ -5,7 +5,7 @@ import { uiStrings } from "./ui-strings";
 
 type MenuEntry = {
   id: PieceId;
-  labelKey: "nearby" | "guidesLink" | "whatToDo" | "comingSoon" | "aboutCity" | "kudyLink";
+  labelKey: "nearby" | "guidesLink" | "whatToDo" | "comingSoon" | "aboutCity" | "settingsTitle";
   destination: "/map" | "/city/gdansk/guides" | "/city/gdansk/about" | "/discovery" | "/my" | null;
 };
 
@@ -35,7 +35,7 @@ export const cityMenuConfig = {
     { id: "guides", labelKey: "guidesLink", destination: "/city/gdansk/guides" },
     { id: "discovery", labelKey: "whatToDo", destination: "/discovery" },
     { id: "reserve-1", labelKey: "aboutCity", destination: "/city/gdansk/about" },
-    { id: "kudy", labelKey: "kudyLink", destination: "/my" },
+    { id: "kudy", labelKey: "settingsTitle", destination: "/my" },
   ] satisfies readonly MenuEntry[],
 };
 

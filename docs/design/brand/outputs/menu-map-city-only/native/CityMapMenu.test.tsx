@@ -7,7 +7,7 @@ import {uiStrings} from '../../../../../../components/ui-strings';
 import {CityMapMenu} from './CityMapMenu';
 import {nativeLayout} from '../native-layout';
 
-const labels={nearby:'Побач',guides:'Гіды',discovery:'Чым заняцца','reserve-1':'Хутка',kudy:'KUDY'};
+const labels={nearby:'Побач',guides:'Гіды',discovery:'Чым заняцца','reserve-1':'Пра горад',kudy:'Налады'};
 const props={width:360,labels,hint:'Утрымлівай і перацягвай',sceneLabels:{water:'Вада',fortifications:'Астатняя карта'},reduceMotion:true};
 afterEach(()=>{jest.restoreAllMocks();jest.useRealTimers();});
 

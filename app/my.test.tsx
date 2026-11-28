@@ -83,10 +83,10 @@ describe("KUDY surface (UX 01)", () => {
     expect(screen.getByTestId("my-session-locale-walk-render-3").props.children).toBe("unknown-code");
   });
 
-  test("the surface's title renders «KUDY» in the display locale", async () => {
+  test("the surface's title renders «Налады» in the display locale", async () => {
     await renderRouter({ _layout: layoutWith(createServices({})), "(tabs)/my": My }, { initialUrl: "/my" });
     expect(await screen.findByTestId("screen-KUDY")).toBeTruthy();
-    expect(screen.getByText("KUDY")).toBeTruthy();
+    expect(screen.getByText("Налады")).toBeTruthy();
   });
 });
 

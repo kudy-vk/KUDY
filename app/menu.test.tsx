@@ -89,15 +89,10 @@ test("menu config names existing geometry and localizable labels for every open 
   for (const item of cityMenuConfig.items) expect(manifest.pieces.find(piece => piece.id === item.id)?.png).toBeTruthy();
 });
 
-test("the main menu settings shortcut opens KUDY and its language picker", async () => {
+test("the menu header carries no settings shortcut — settings live behind the map piece", async () => {
   await openMenu();
-  const settings = screen.getByTestId("btn-menu-settings");
-  expect(settings.props.accessibilityLabel).toBe(uiStrings("be").myKudy);
-  await fireEvent.press(settings);
-  expect(await screen.findByTestId("screen-KUDY")).toBeTruthy();
-  expect(screen.getByTestId("my-ui-locale")).toBeTruthy();
-  await fireEvent.press(screen.getByTestId("btn-my-back"));
-  expect(await screen.findByTestId("screen-Menu")).toBeTruthy();
+  expect(screen.queryByTestId("btn-menu-settings")).toBeNull();
+  expect(screen.getByTestId("city-menu-access-kudy").props.accessibilityLabel).toBe(uiStrings("be").settingsTitle);
 });
 
 test("the active-walk icon returns to the same Run without writing session state", async () => {
@@ -208,7 +203,6 @@ test("first-run language carousel sheet shows when cache is empty and caches the
   expect(background.props.accessibilityElementsHidden).toBe(true);
   expect(background.props.importantForAccessibility).toBe("no-hide-descendants");
   expect(background.props.pointerEvents).toBe("none");
-  expect(screen.queryByTestId("btn-menu-settings", { includeHiddenElements: false })).toBeNull();
   expect(screen.getByTestId("language-onboarding-picked").props.children).toBe("Беларуская");
 
   // Step to the next language on the carousel ('en' -> English) and confirm.
@@ -223,7 +217,7 @@ test("first-run language carousel sheet shows when cache is empty and caches the
   expect(restoredBg.props.accessibilityElementsHidden).toBe(false);
   expect(restoredBg.props.importantForAccessibility).toBe("auto");
   expect(restoredBg.props.pointerEvents).toBe("auto");
-  expect(screen.getByTestId("btn-menu-settings", { includeHiddenElements: false })).toBeTruthy();
+  expect(screen.getByTestId("city-menu-access-kudy", { includeHiddenElements: false }).props.accessibilityLabel).toBe(uiStrings("en").settingsTitle);
   expect(screen.getAllByText(uiStrings("en").whereToToday).length).toBeGreaterThan(0);
 });
 

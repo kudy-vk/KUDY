@@ -396,11 +396,20 @@
     },
     {
       "id": "native.chrome.kudyLink",
-      "value": "KUDY →",
-      "reviewedSourceHash": "6215ec8b2ead10ed524e46f5c1ddd0a0567f909e21330a8e7a0229422917383b",
+      "value": "Ρυθμίσεις →",
+      "reviewedSourceHash": "6c46285f1e0a6f813768aa8d56c0367b5cfc5cd5ddb7e535100b637ac77f391f",
       "review": {
         "outcome": "approved",
-        "note": "Аўтарскі пераклад на мову Ελληνικά (el) са сэнсавай адаптацыяй меню і праверкай параметраў супраць беларускай крыніцы."
+        "note": "Рашэнне ўладара 2026-11-28 у #519: «Налады» замест «KUDY» — кавалак адкрывае экран налад"
+      }
+    },
+    {
+      "id": "native.chrome.settingsTitle",
+      "value": "Ρυθμίσεις",
+      "reviewedSourceHash": "185d65a943b5768c8255fbbc30b7ad99546e62ed91997e246aa8556712fea285",
+      "review": {
+        "outcome": "approved",
+        "note": "Рашэнне ўладара 2026-11-28 у #519: новы запіс «Налады» для кавалка menu і экрана налад"
       }
     },
     {
