@@ -120,6 +120,11 @@ export function atlasLight(elapsed, motion, finished = false) {
   };
 }
 
+export const waveRings = [
+  { rx: 610, ry: 510, stroke: '#ffcf66', strokeWidth: 14, strokeDasharray: undefined },
+  { rx: 740, ry: 630, stroke: '#e59a28', strokeWidth: 8, strokeDasharray: [28, 18] },
+];
+
 export const atlasColors = {
   light: { paper: '#faf5ea', brass: '#b8832e', fill: '#fdf8ee', tail: '#efe2c6', rim: '#c48c32', inner: '#c48c326b', ink: '#2b2118', engrave: '#8c6a3d', engraving: 0.14, watermark: 0.11 },
   dark: { paper: '#492c21', brass: '#d89b3c', fill: '#382219', tail: '#28160f', rim: '#d89b3c', inner: '#ebb35661', ink: '#f4eadb', engrave: '#deb068', engraving: 0.17, watermark: 0.15 },

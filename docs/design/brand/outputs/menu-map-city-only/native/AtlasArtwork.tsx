@@ -63,13 +63,21 @@ function drawMark(tag:keyof typeof elements,attrs:Record<string,string|number>,.
   return React.createElement(elements[tag] as React.ComponentType,props,...children);
 }
 
+export const AtlasEngravings = memo(function AtlasEngravings({ratio,origin}:{
+  ratio:number;origin:{x:number;y:number};
+}) {
+  return <>
+    {bearingMarks(drawMark,origin.x+675,origin.y+582,ratio).map((mark,index)=>React.cloneElement(mark,{key:index}))}
+    <G transform={`translate(${origin.x} ${origin.y})`}>{cosmosEngravings(drawMark,ratio)}</G>
+  </>;
+});
+
 export const AtlasBackdrop = memo(function AtlasBackdrop({ratio,origin,maskId,clipId,palette,revealed}:{
   ratio:number;origin:{x:number;y:number};maskId:string;clipId:string;palette:AtlasPalette;revealed:boolean;
 }) {
   return <G mask={`url(#${maskId})`} pointerEvents="none">
     <G testID="city-menu-cosmos" stroke={palette.engrave} strokeOpacity={palette.engraving*(revealed?1.25:1)} fill="none">
-      {bearingMarks(drawMark,origin.x+675,origin.y+582,ratio).map((mark,index)=>React.cloneElement(mark,{key:index}))}
-      <G transform={`translate(${origin.x} ${origin.y})`}>{cosmosEngravings(drawMark,ratio)}</G>
+      <AtlasEngravings ratio={ratio} origin={origin}/>
     </G>
     {!revealed&&<G opacity={palette.watermark} transform={`translate(${origin.x} ${origin.y})`}>
       <AtlasScenery clipId={clipId} testID="city-menu-watermark"/>

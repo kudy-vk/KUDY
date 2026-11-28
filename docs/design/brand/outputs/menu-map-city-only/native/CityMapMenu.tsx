@@ -1,14 +1,16 @@
 import React,{memo,useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,AppState,PanResponder,Pressable,StyleSheet,useWindowDimensions,View} from 'react-native';
 import type {GestureResponderEvent,StyleProp,ViewStyle} from 'react-native';
-import Svg,{Defs,Ellipse,G,Image as SvgImage,Line,Mask,Path,RadialGradient,Rect,Stop} from 'react-native-svg';
-import {amberPalette,lightThreads} from '../amber-light.mjs';
-import {atlasColors,atlasLight} from '../atlas-art.mjs';
+import MaskedView from '@react-native-masked-view/masked-view';
+import Animated from 'react-native-reanimated';
+import Svg,{Defs,Ellipse,G,Image as SvgImage,Line,LinearGradient,Mask,Path,RadialGradient,Rect,Stop} from 'react-native-svg';
+import {ambientGlow,amberPalette,lightThreads,shineStrips} from '../amber-light.mjs';
+import {atlasColors,atlasLight,waveRings} from '../atlas-art.mjs';
 import manifest from '../manifest.json';
 import {cityMenuAssets} from '../native-assets';
 import {nativeLayout} from '../native-layout';
 import {CityPuzzle} from './model';
-import {AtlasBackdrop,AtlasBastions,AtlasRibbon,AtlasScenery} from './AtlasArtwork';
+import {AtlasBackdrop,AtlasBastions,AtlasEngravings,AtlasRibbon,AtlasScenery} from './AtlasArtwork';
 import type {AtlasPalette,RibbonSize} from './AtlasArtwork';
 import {MapKeyboardTarget} from './MapKeyboardTarget';
 import type {CityMenuLayout,MapAccessibilityAction,PieceId,Point,PuzzleEvent,RibbonHit,SceneId} from './model';
@@ -28,12 +30,25 @@ export interface CityMapMenuProps {
   onSelect: (id:PieceId)=>void;
   onRevealed?: ()=>void;
   reduceMotion?: boolean;
+  // Hosts can suspend the glow while the mounted menu is covered or blurred.
+  ambientVisible?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 const DIM_OPACITY = 0.55;
 const LIT_MS = 700;
 const STATIC_THREADS = lightThreads(0.5, 1);
+const ambientTiming = {
+  animationDuration: ambientGlow.duration,
+  animationTimingFunction: ambientGlow.easing,
+  animationIterationCount: 'infinite',
+} as const;
+const ambientAuraStyle = {...ambientTiming,animationName:ambientGlow.aura};
+const ambientThreadFadeStyle = {
+  animationName: ambientGlow.threadFade.frames,
+  animationDuration: ambientGlow.threadFade.duration,
+  animationTimingFunction: ambientGlow.threadFade.easing,
+};
 const anchors = Object.fromEntries(manifest.pieces.map(piece=>[piece.id,{x:piece.anchor[0]-piece.x,y:piece.anchor[1]-piece.y}])) as Record<PieceId,Point>;
 const piecePaths = Object.fromEntries(manifest.pieces.map(piece=>[piece.id,piece.path])) as Record<PieceId,string>;
 const movementActions: readonly MapAccessibilityAction[] = ['moveLeft','moveRight','moveUp','moveDown','snap','cancel'];
@@ -71,19 +86,25 @@ const PieceVeil = memo(function PieceVeil({item,scale}:{
   </Svg>;
 });
 
+function BackdropVignette({sceneHeight,vignette,maskId}:{sceneHeight:number;vignette:string;maskId:string;}) {
+  return <>
+    <RadialGradient id={vignette} cx="50%" cy="50%" rx="52%" ry="52%">
+      <Stop offset={0} stopColor="white"/><Stop offset={0.62} stopColor="white" stopOpacity={0.88}/>
+      <Stop offset={0.86} stopColor="white" stopOpacity={0.32}/><Stop offset={1} stopColor="white" stopOpacity={0}/>
+    </RadialGradient>
+    <Mask id={maskId} maskUnits="userSpaceOnUse" x={-200} y={-200} width={2000} height={sceneHeight+400}>
+      <Rect x={-200} y={-200} width={2000} height={sceneHeight+400} fill={`url(#${vignette})`}/>
+    </Mask>
+  </>;
+}
+
 const BackdropLayer = memo(function BackdropLayer({width,sceneHeight,scale,origin,backClip,vignette,maskId,palette,revealed}:{
   width:number;sceneHeight:number;scale:number;origin:Point;backClip:string;vignette:string;maskId:string;palette:AtlasPalette;revealed:boolean;
 }){
   return <Svg width={width} height={width*sceneHeight/1600} viewBox={`0 0 1600 ${sceneHeight}`}>
     <Defs>
       <AtlasBastions clipId={backClip}/>
-      <RadialGradient id={vignette} cx="50%" cy="50%" rx="52%" ry="52%">
-        <Stop offset={0} stopColor="white"/><Stop offset={0.62} stopColor="white" stopOpacity={0.88}/>
-        <Stop offset={0.86} stopColor="white" stopOpacity={0.32}/><Stop offset={1} stopColor="white" stopOpacity={0}/>
-      </RadialGradient>
-      <Mask id={maskId} maskUnits="userSpaceOnUse" x={-200} y={-200} width={2000} height={sceneHeight+400}>
-        <Rect x={-200} y={-200} width={2000} height={sceneHeight+400} fill={`url(#${vignette})`}/>
-      </Mask>
+      <BackdropVignette sceneHeight={sceneHeight} vignette={vignette} maskId={maskId}/>
     </Defs>
     <AtlasBackdrop ratio={scale} origin={origin} maskId={maskId} clipId={backClip} palette={palette} revealed={revealed}/>
   </Svg>;
@@ -100,11 +121,11 @@ const AuraSvg = memo(function AuraSvg({width,sceneHeight,lightId,cy}:{
   </Svg>;
 });
 
-const WaveSvg = memo(function WaveSvg({width,sceneHeight,cy,rx,ry,stroke,strokeWidth,dashed}:{
-  width:number;sceneHeight:number;cy:number;rx:number;ry:number;stroke:string;strokeWidth:number;dashed?:boolean;
+const WaveSvg = memo(function WaveSvg({width,sceneHeight,cy,ring}:{
+  width:number;sceneHeight:number;cy:number;ring:typeof waveRings[number];
 }){
   return <Svg style={StyleSheet.absoluteFill} width={width} height={width*sceneHeight/1600} viewBox={`0 0 1600 ${sceneHeight}`}>
-    <Ellipse cx={800} cy={cy} rx={rx} ry={ry} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeDasharray={dashed?[28,18]:undefined}/>
+    <Ellipse cx={800} cy={cy} fill="none" {...ring}/>
   </Svg>;
 });
 
@@ -118,6 +139,50 @@ const ThreadSvg = memo(function ThreadSvg({width,sceneHeight,sceneTransform,d,co
       <Path d={d} stroke={core} strokeWidth={2.5} strokeOpacity={0.95}/>
     </G>
   </Svg>;
+});
+
+const BackgroundShine = memo(function BackgroundShine({width,sceneHeight,origin,scale}:{
+  width:number;sceneHeight:number;origin:Point;scale:number;
+}){
+  const id=useId();
+  const maskId=`${id}-vignette`;
+  const height=sceneHeight*scale;
+  const {period,duration,width:bandWidth,skew}=ambientGlow.shine;
+  const {stripWidth,bands}=shineStrips(1600,sceneHeight);
+  const animationName=useMemo(()=>({
+    from:{transform:[{translateX:0}]},
+    to:{transform:[{translateX:-period*scale}]},
+  }),[period,scale]);
+  // The SVG mask is static. Only the native view carrying the gradient moves.
+  return <MaskedView style={StyleSheet.absoluteFill} maskElement={
+    <Svg width={width} height={height} viewBox={`0 0 1600 ${sceneHeight}`}>
+      <Defs><BackdropVignette sceneHeight={sceneHeight} vignette={id} maskId={maskId}/></Defs>
+      <G fill="none" stroke="white">
+        <G mask={`url(#${maskId})`}><AtlasEngravings ratio={scale} origin={origin}/></G>
+        {waveRings.map(({rx,ry,strokeDasharray})=>
+          <Ellipse key={rx} cx={800} cy={origin.y+582} rx={rx} ry={ry} strokeWidth={4} strokeDasharray={strokeDasharray}/>
+        )}
+        <G transform={`translate(${origin.x} ${origin.y})`}>
+          {STATIC_THREADS.map(({d,width:strokeWidth})=><Path key={d} d={d} strokeWidth={strokeWidth}/>)}
+        </G>
+      </G>
+    </Svg>
+  }>
+    <Animated.View testID="city-menu-background-shine" style={[{width:stripWidth*scale,height},{...ambientTiming,animationName,animationDuration:duration}]}>
+      <Svg width={stripWidth*scale} height={height} viewBox={`0 0 ${stripWidth} ${sceneHeight}`}>
+        <Defs>{bands.map(({stops},index)=>
+          <LinearGradient key={index} id={`${id}-${index}`} x1="0%" y1="0%" x2="100%" y2="0%">{stops.map(([offset,color,opacity])=>
+            <Stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity}/>
+          )}</LinearGradient>
+        )}</Defs>
+        <G transform={`skewX(${skew})`}>
+          {bands.map(({positions},index)=><G key={index} fill={`url(#${id}-${index})`}>
+            {positions.map(x=><Rect key={x} x={x} y={0} width={bandWidth} height={sceneHeight}/>)}
+          </G>)}
+        </G>
+      </Svg>
+    </Animated.View>
+  </MaskedView>;
 });
 
 const StaticScenerySvg = memo(function StaticScenerySvg({width,sceneHeight,frontClip,sceneTransform}:{
@@ -179,6 +244,7 @@ export function CityMapMenu(props:CityMapMenuProps) {
   const [,setRevision]=useState(0);
   const [systemReduced,setSystemReduced]=useState(true);
   const [screenReader,setScreenReader]=useState(false);
+  const [foreground,setForeground]=useState(()=>AppState.currentState==='active');
   const reduced=props.reduceMotion??systemReduced;
   const latest=useRef(props);latest.current=props;
   const reducedRef=useRef(reduced);reducedRef.current=reduced;
@@ -269,8 +335,10 @@ export function CityMapMenu(props:CityMapMenuProps) {
   },[reduced,model,stopFrame,refresh]);
   useEffect(()=>{
     const subscription=AppState.addEventListener('change',state=>{
+      setForeground(state==='active');
       if(state!=='active'){clearHold();stopFrame();stopDrag();model.cancel();model.completeNow();feedback.current=null;refresh();}
     });
+    setForeground(AppState.currentState==='active');
     return()=>{subscription.remove();clearHold();clearLit();stopFrame();stopDrag();model.cancel();feedback.current=null;};
   },[model,clearHold,clearLit,stopFrame,stopDrag,refresh]);
 
@@ -318,6 +386,7 @@ export function CityMapMenu(props:CityMapMenuProps) {
   },[width,model,cancel,clearHold,handle,refresh,screenReader,stopDrag,queueDrag,flushDrag,updateHold,props.layout?.dragEnabled]);
 
   const scale=width/1600,complete=model.phase!=='scattered',revealed=model.phase==='complete';
+  const animateAmbient = revealed && !reduced && foreground && props.ambientVisible !== false;
   useEffect(()=>{if(revealed)latest.current.onRevealed?.();},[revealed]);
   const ribbons=new Map(pieces.map(({id})=>{
     const at=model.position(id),size=ribbonSizes[id],anchor=anchors[id];
@@ -362,23 +431,24 @@ export function CityMapMenu(props:CityMapMenuProps) {
     <View testID="city-menu-canvas" collapsable={false} style={StyleSheet.absoluteFill} {...responder.panHandlers}>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
         <BackdropLayer width={width} sceneHeight={sceneHeight} scale={scale} origin={origin} backClip={backClip} vignette={vignette} maskId={maskId} palette={palette} revealed={revealed}/>
-        <View testID="city-menu-aura" pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:light.glow,transformOrigin:effectOrigin,transform:[{scale:0.45+light.glow*0.7}]}]}>
+        <Animated.View testID="city-menu-aura" pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:light.glow,transformOrigin:effectOrigin,transform:[{scale:0.45+light.glow*0.7}]},animateAmbient&&ambientAuraStyle]}>
           <AuraSvg width={width} sceneHeight={sceneHeight} lightId={lightId} cy={origin.y+582}/>
-        </View>
+        </Animated.View>
         <View testID="city-menu-inner-wave" pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:light.inner,transformOrigin:effectOrigin,transform:[{scale:light.innerScale}]}]}>
-          <WaveSvg width={width} sceneHeight={sceneHeight} cy={origin.y+582} rx={610} ry={510} stroke="#ffcf66" strokeWidth={14}/>
+          <WaveSvg width={width} sceneHeight={sceneHeight} cy={origin.y+582} ring={waveRings[0]}/>
         </View>
         <View testID="city-menu-outer-wave" pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:light.outer,transformOrigin:effectOrigin,transform:[{scale:light.outerScale}]}]}>
-          <WaveSvg width={width} sceneHeight={sceneHeight} cy={origin.y+582} rx={740} ry={630} stroke="#e59a28" strokeWidth={8} dashed/>
+          <WaveSvg width={width} sceneHeight={sceneHeight} cy={origin.y+582} ring={waveRings[1]}/>
         </View>
-        <View testID="city-menu-light-threads" pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Animated.View testID="city-menu-light-threads" pointerEvents="none" style={[StyleSheet.absoluteFill,animateAmbient&&ambientThreadFadeStyle]}>
           {STATIC_THREADS.map((base,i)=>{
             const active=threads?.[i];
-            return <View key={i} pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:active?active.opacity:0,transform:[{translateX:(active?.x??0)*scale},{translateY:(active?.y??0)*scale}]}]}>
+            return <View key={i} testID={`city-menu-ambient-thread-${i}`} pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:revealed?ambientGlow.threadOpacity:(active?.opacity??0),transform:[{translateX:(active?.x??0)*scale},{translateY:(active?.y??0)*scale}]}]}>
               <ThreadSvg width={width} sceneHeight={sceneHeight} sceneTransform={sceneTransform} d={base.d} core={base.core}/>
             </View>;
           })}
-        </View>
+          {animateAmbient&&<BackgroundShine width={width} sceneHeight={sceneHeight} origin={origin} scale={scale}/>}
+        </Animated.View>
         <View testID="city-menu-reveal-radius" pointerEvents="none" style={revealed?StyleSheet.absoluteFill:{
           position:'absolute',left:0,top:0,width:revealRadiusPx*2,height:revealRadiusPx*2,borderRadius:revealRadiusPx,
           overflow:'hidden',opacity:model.radius>0?1:0,transform:[{translateX:revealLeft},{translateY:revealTop}],
