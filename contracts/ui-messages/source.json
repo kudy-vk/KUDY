@@ -544,7 +544,7 @@
       "format": "plain",
       "parameters": [],
       "migratedFrom": [
-        "components/ui-strings.generated.ts#settingsTitle"
+        "components/ui-strings.ts#settingsTitle"
       ],
       "sourceHash": "185d65a943b5768c8255fbbc30b7ad99546e62ed91997e246aa8556712fea285"
     },
