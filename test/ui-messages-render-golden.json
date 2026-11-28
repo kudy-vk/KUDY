@@ -1490,19 +1490,19 @@
       "id": "native.chrome.kudyLink",
       "locale": "be",
       "args": null,
-      "out": "KUDY →"
+      "out": "Налады →"
     },
     {
       "id": "native.chrome.kudyLink",
       "locale": "en",
       "args": null,
-      "out": "KUDY →"
+      "out": "Settings →"
     },
     {
       "id": "native.chrome.kudyLink",
       "locale": "uk",
       "args": null,
-      "out": "KUDY →"
+      "out": "Налаштування →"
     },
     {
       "id": "native.chrome.languageLabel",
