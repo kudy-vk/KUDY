@@ -32,6 +32,43 @@ test('the catalog opens the accepted menu and preserves its archive', async (t) 
     }
   };
 
+  await t.test('settings icon variants render only on the KUDY ribbon and stay inside it', async () => {
+    const frame = page.locator('#stage iframe');
+    const choose = async (variant) => {
+      await frame.evaluate((iframe, hash) => new Promise((resolve) => {
+        iframe.addEventListener('load', resolve, { once: true });
+        iframe.contentWindow.location.hash = hash;
+      }), variant ? `#settings-icon-${variant}` : '');
+    };
+
+    for (const variant of ['gear', 'medallion', 'wheel']) {
+      await choose(variant);
+      const icons = board.locator('.r-icon');
+      await board.locator('.r-text').first().waitFor();
+      assert.equal(await icons.count(), 2, `${variant}: one icon in each theme preview`);
+      assert.equal(await board.locator('[data-piece="kudy"] .r-icon').count(), 2, variant);
+      assert.equal(await board.locator('[data-piece]:not([data-piece="kudy"]) .r-icon').count(), 0, variant);
+      const hrefs = await icons.evaluateAll((images) => images.map((image) => image.getAttribute('href')));
+      assert.deepEqual(hrefs.map((href) => new URL(href).pathname), Array(2).fill(`/docs/design/brand/outputs/settings-icon-523/${{
+        gear: 'gear', medallion: 'compass-gear', wheel: 'setting-wheel',
+      }[variant]}.png`));
+      const bounds = await icons.evaluateAll((images) => images.map((image) => {
+        const rect = ({ x, y, width, height }) => ({ x, y, width, height });
+        const icon = rect(image.getBBox());
+        const body = rect(image.closest('.ribbon-badge').querySelector('.r-body').getBBox());
+        return { icon, body };
+      }));
+      for (const themeBounds of bounds) {
+        assert.ok(themeBounds.icon.x >= themeBounds.body.x && themeBounds.icon.x + themeBounds.icon.width <= themeBounds.body.x + themeBounds.body.width, `${variant}: ${JSON.stringify(themeBounds)}`);
+        assert.ok(themeBounds.icon.y >= themeBounds.body.y && themeBounds.icon.y + themeBounds.icon.height <= themeBounds.body.y + themeBounds.body.height, `${variant}: ${JSON.stringify(themeBounds)}`);
+      }
+    }
+
+    await choose(null);
+    await board.locator('.r-text').first().waitFor();
+    assert.equal(await board.locator('.r-icon').count(), 0, 'the base variant has no settings icon');
+  });
+
   await t.test('five localized ribbons fit the narrow screen at both text scales', async () => {
     await board.locator('#device').selectOption({ index: 0 });
     const locales = await board.locator('#locale option').evaluateAll(options => options.map(option => option.value));
