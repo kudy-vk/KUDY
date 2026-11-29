@@ -22,7 +22,7 @@ const MENU = path.join(REPO, 'components', 'city-map-menu.tsx');
 const CATALOG = path.join(REPO, 'docs', 'design', 'catalog.md');
 
 // Matches one entry of the `items` array in city-map-menu.tsx verbatim:
-// { id: "kudy", labelKey: "kudyLink", destination: "/my" }
+// { id: "kudy", labelKey: "settingsTitle", destination: "/my" }
 // The id is restricted to [a-z0-9-] here, which also keeps it regex-safe
 // before interpolation into the word-boundary pattern below.
 const ENTRY = /\{ id: "([a-z0-9-]+)", labelKey: "[^"]+", destination: (null|"[^"]+") \}/g;
