@@ -15,7 +15,7 @@ No equivalent approved screenshot baseline is available for the Settings ribbon 
 
 ## Second-pass rejected candidates
 
-- Candidate RULE: the generated icon palette may differ from approved colors. Rejected: the candidate images remain drafts, and only explicitly accepted rows in `docs/design/brand/decisions.md` are rules; no accepted token violation is established by these proposal images.
+- Candidate RULE: the generated icon palette may differ from approved colors. Rejected: options B and C remain drafts, while A has a separate accepted provenance record; only explicitly accepted rows in `docs/design/brand/decisions.md` are rules, and no accepted token violation is established by the proposal images.
 - Candidate RULE: the icon changes a runtime screen. Rejected: only the canonical browser mockup and design catalog changed; `app/` and production UI components are untouched.
 
 The owner selected candidate A in [issue 523](https://github.com/kudy-vk/KUDY/issues/523#issuecomment-7249331471). This accepts the icon choice only; it does not create or accept a visual baseline.
