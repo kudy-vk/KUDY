@@ -422,6 +422,42 @@
       }
     },
     {
+      "id": "native.chrome.guidesSection",
+      "value": "Водичи",
+      "reviewedSourceHash": "ac41f2851e969a562f89ecbd3320c3f9cb6086f9f01e06f1767864f2bdadf793",
+      "review": {
+        "outcome": "approved",
+        "note": "Рашэнне ўладара 2026-11-29 у #524: раздзел «Гіды» экрана налад — «Мова гідаў» і «Падказкі гідаў» (спецыфікацыя 2026-11-29)"
+      }
+    },
+    {
+      "id": "native.chrome.guideLanguageLabel",
+      "value": "Јазик на водичи",
+      "reviewedSourceHash": "bcba6393514817416fff2cbfd22122e51b2183227cda234e2492ececabc33d3a",
+      "review": {
+        "outcome": "approved",
+        "note": "Рашэнне ўладара 2026-11-29 у #524: раздзел «Гіды» экрана налад — «Мова гідаў» і «Падказкі гідаў» (спецыфікацыя 2026-11-29)"
+      }
+    },
+    {
+      "id": "native.chrome.guideLanguageAsUi",
+      "value": "Како во интерфејсот",
+      "reviewedSourceHash": "24593d2525f428189410e7b2a1bc97eac9badcc2a97ecb5188323161924e1ca0",
+      "review": {
+        "outcome": "approved",
+        "note": "Рашэнне ўладара 2026-11-29 у #524: раздзел «Гіды» экрана налад — «Мова гідаў» і «Падказкі гідаў» (спецыфікацыя 2026-11-29)"
+      }
+    },
+    {
+      "id": "native.chrome.guideHintsLabel",
+      "value": "Совети од водичи",
+      "reviewedSourceHash": "f309e48fef019791c70e23defc59d434c0b8f2adcabef90289bb9250294d7b2f",
+      "review": {
+        "outcome": "approved",
+        "note": "Рашэнне ўладара 2026-11-29 у #524: раздзел «Гіды» экрана налад — «Мова гідаў» і «Падказкі гідаў» (спецыфікацыя 2026-11-29)"
+      }
+    },
+    {
       "id": "native.chrome.languagesLine",
       "value": "Јазици: ${textLocales}",
       "reviewedSourceHash": "39f5323a4494e7cca7ba60c1fd4f2820d3336a75365fcac547b6a37319e7f9a0",

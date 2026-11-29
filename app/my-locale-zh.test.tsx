@@ -11,7 +11,7 @@
 // catalogue, the
 // store's open-set read or the picker's open-set vocabulary turns this red.
 import { describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen, within } from "expo-router/testing-library";
 
 import My from "./(tabs)/my";
 import { createServices } from "../controllers/createServices";
@@ -38,7 +38,9 @@ describe("G21.46 (G21.42-chinese-language.md — G21.46): the Chinese catalogue 
     await renderRouter({ _layout: layoutWith(services), "(tabs)/my": My }, { initialUrl: "/my" });
     expect(await screen.findByTestId("my-ui-locale")).toBeTruthy();
     const chip = screen.getByTestId("btn-ui-locale-zh");
-    expect(screen.getByText("\u7B80\u4F53\u4E2D\u6587")).toBeTruthy();
+    // The self-name query scopes to the language row's subtree: the «Гіды»
+    // section (#535) renders the same self-name word on its own chip.
+    expect(within(screen.getByTestId("my-ui-locale")).getByText("\u7B80\u4F53\u4E2D\u6587")).toBeTruthy();
     await fireEvent.press(chip);
     expect(services.uiLocale.current()).toBe("zh");
     expect(await screen.findByText(uiStrings("zh").historyUnavailable)).toBeTruthy();

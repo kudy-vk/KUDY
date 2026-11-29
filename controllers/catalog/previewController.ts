@@ -84,6 +84,11 @@ export interface PreviewPorts {
   // The display-locale order (the same preference the catalog service holds;
   // the root passes one value to both).
   readonly localePreference?: readonly string[];
+  // Issue #535 — the guide-settings store's «Мова гідаў» choice (null =
+  // «як у інтэрфейсе»). Read at the default resolution: a fresh route open
+  // re-resolves by the current choice, an already-open preview never re-picks
+  // a resolved default.
+  readonly guidesLanguage?: () => string | null;
 }
 
 // The one main button (09 §6.5): exactly one meaning at a time. `enabled`
@@ -332,7 +337,17 @@ export function createPreviewController(
   let audioChoice: string | null = null;
   // The owner's default rule (ADR G21.20, owner edit 1): the text locale
   // when the guide publishes its audio, else English, else no audio.
+  // Issue #535 — an explicit «Мова гідаў» choice names the audio language
+  // directly (issue #524, decision 2: the chosen language's audio, else
+  // English, else the text walk); the «як у інтэрфейсе» default (null)
+  // resolves by the unchanged ADR rule below.
   const defaultAudioChoice = (preview: GuidePreview): string | null => {
+    const guides = ports.guidesLanguage?.() ?? null;
+    if (guides !== null) {
+      if (preview.audioLocales.includes(guides)) return guides;
+      if (preview.audioLocales.includes('en')) return 'en';
+      return null;
+    }
     const text = layerLocale(preview, preference);
     if (preview.audioLocales.includes(text)) return text;
     if (preview.audioLocales.includes('en')) return 'en';

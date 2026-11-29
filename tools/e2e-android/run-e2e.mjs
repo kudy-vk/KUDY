@@ -422,6 +422,14 @@ async function phaseA(driver, metroPort) {
     if (!findNode(afterKudy, { testID: 'screen-KUDY' })) {
       throw new DriverError('settings piece must open the KUDY screen');
     }
+    // Issue #535 — the «Гіды» section renders on the settings screen with
+    // its two controls (the words ride the canonical catalog).
+    if (!findNode(afterKudy, { testID: 'my-guides-section' })) {
+      throw new DriverError('settings screen must carry the «Гіды» section (issue #535)');
+    }
+    if (!findNode(afterKudy, { testID: 'btn-guide-hints' })) {
+      throw new DriverError('settings screen must carry the guide-hints switch (issue #535)');
+    }
     await driver.back();
     await driver.waitFor({ testID: 'screen-Menu' }, { timeoutMs: CASE_TIMEOUT_MS });
     const about = findNode(nodes, { testID: 'city-menu-access-reserve-1' });
