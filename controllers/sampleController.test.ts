@@ -48,8 +48,11 @@ test('criterion 2: without the port the root constructs no contentRepo (the app 
   // chrome state over an optional persistence seam, constructed without
   // ports, with the display locale reading through it; the one feedback
   // controller as the fifteenth with G16.03 — the voluntary rating member,
-  // constructed only with its driver+sync ports). The root also exposes a
-  // disposal method even when no optional ports are present.
+  // constructed only with its driver+sync ports; the guide-settings store
+  // as the sixteenth with issue #535 — the «Гіды» section's state over the
+  // optional settings seam, constructed without ports like the ui-locale
+  // switch). The root also exposes a disposal method even when no optional
+  // ports are present.
   assert.deepEqual(Object.keys(services).sort(), [
     'catalog',
     'commerce',
@@ -57,6 +60,7 @@ test('criterion 2: without the port the root constructs no contentRepo (the app 
     'discovery',
     'dispose',
     'feedback',
+    'guideSettings',
     'hints',
     'history',
     'locale',
