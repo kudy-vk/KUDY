@@ -528,14 +528,25 @@
     },
     {
       "id": "native.chrome.kudyLink",
-      "source": "KUDY →",
-      "context": "Ссылка на паверхню KUDY (гісторыі)",
+      "source": "Налады →",
+      "context": "Кавалак карты і спасылка на экран налад (рашэнне ўладара 2026-11-28 у #519: «Налады», было «KUDY»)",
       "format": "plain",
       "parameters": [],
       "migratedFrom": [
         "components/ui-strings.ts#kudyLink"
       ],
-      "sourceHash": "6215ec8b2ead10ed524e46f5c1ddd0a0567f909e21330a8e7a0229422917383b"
+      "sourceHash": "6c46285f1e0a6f813768aa8d56c0367b5cfc5cd5ddb7e535100b637ac77f391f"
+    },
+    {
+      "id": "native.chrome.settingsTitle",
+      "source": "Налады",
+      "context": "Загаловак экрана налад і пазнака кавалка menu (рашэнне ўладара 2026-11-28 у #519)",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#settingsTitle"
+      ],
+      "sourceHash": "185d65a943b5768c8255fbbc30b7ad99546e62ed91997e246aa8556712fea285"
     },
     {
       "id": "native.chrome.languageLabel",

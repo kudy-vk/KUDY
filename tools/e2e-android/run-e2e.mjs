@@ -34,6 +34,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { DriverError, E2eDriver, findNode, listBootedDevices, parseDump, resolveAdb } from './driver.mjs';
+import { loadUiMessagesSource } from '../../contracts/ui-messages/ui-messages.mjs';
 import { UI_LOCALES } from '../../contracts/ui-locales.ts';
 import { runLocalesSuite } from './locales.mjs';
 import { runWalkSuite } from './walk.mjs';
@@ -378,13 +379,24 @@ async function backToExplore(driver, caseSlug) {
 
 // ---------- smoke phases ----------
 
-// KUDY is a movable, accessible menu piece with a "coming soon" label,
-// not a disabled Android node. It has no destination or activate action;
+// The settings piece is a movable, accessible menu piece named «Налады»,
+// not a disabled Android node. The 2026-11-28 owner decision (#519) renames
+// its label and routes the tap to the KUDY screen;
 // app/menu.test.tsx asserts the React Native side of that same contract.
-export function assertWaitingKudyPiece(nodes) {
+// The expected word comes from the canonical record: the smoke AVD's
+// persisted UI locale is the source locale, so the canonical be word is the
+// label the dump carries; a foreign-locale device passes its own word in.
+function settingsPieceLabel() {
+  const doc = loadUiMessagesSource(path.join(REPO_ROOT, 'contracts', 'ui-messages', 'source.json'));
+  const record = doc.records.find((candidate) => candidate.id === 'native.chrome.settingsTitle');
+  if (!record) throw new DriverError('the canonical settingsTitle record is missing');
+  return record.source;
+}
+
+export function assertWaitingKudyPiece(nodes, expected = settingsPieceLabel()) {
   const kudy = findNode(nodes, { testID: 'city-menu-access-kudy' });
-  if (!kudy || !kudy.enabled || !kudy.clickable || !kudy.contentDesc.includes('KUDY')) {
-    throw new DriverError('reserved KUDY piece must be visible, named and enabled for movement');
+  if (!kudy || !kudy.enabled || !kudy.clickable || !kudy.contentDesc.includes(expected)) {
+    throw new DriverError(`settings piece must be visible, named ${JSON.stringify(expected)} and enabled for movement`);
   }
 }
 
@@ -395,21 +407,23 @@ async function phaseA(driver, metroPort) {
     coldStart(driver, url, { timeoutMs: FIRST_BUNDLE_TIMEOUT_MS, caseSlug: 'cold-start', homeOnly: true }),
   );
 
-  await runCase('map menu routes return home and KUDY remains on the menu', 'map-menu', driver, async () => {
+  await runCase('settings piece opens the KUDY screen and Back returns to the menu', 'map-menu', driver, async () => {
     await coldStart(driver, url, { timeoutMs: BUNDLE_TIMEOUT_MS, caseSlug: 'map-menu', homeOnly: true });
     const nodes = parseDump((await driver.dump('dump-map-menu.xml')).xml);
-    // #216: this reserved piece is movable and named, but does not navigate.
-    // Android exposes it as enabled; treating "no destination" as disabled
-    // contradicted the native menu test and made physical + emulator smoke fail.
+    // 2026-11-28 owner decision (#519): the piece is named «Налады» and opens
+    // the KUDY screen; the header gear is gone — settings live behind the piece.
     assertWaitingKudyPiece(nodes);
-    await driver.tapSelector({ testID: 'city-menu-access-kudy' }, { timeoutMs: CASE_TIMEOUT_MS });
-    await sleep(350);
-    const afterKudy = parseDump((await driver.dump('dump-map-menu-after-kudy.xml')).xml);
-    if (!findNode(afterKudy, { testID: 'screen-Menu' })
-      || findNode(afterKudy, { testID: 'screen-AboutCity' })
-      || findNode(afterKudy, { testID: 'screen-Explore' })) {
-      throw new DriverError('reserved KUDY piece must keep the visitor on the map menu');
+    if (findNode(nodes, { testID: 'btn-menu-settings' })) {
+      throw new DriverError('menu header must not carry the settings gear (decision #519)');
     }
+    await driver.tapSelector({ testID: 'city-menu-access-kudy' }, { timeoutMs: CASE_TIMEOUT_MS });
+    await driver.waitFor({ testID: 'screen-KUDY' }, { timeoutMs: CASE_TIMEOUT_MS });
+    const afterKudy = parseDump((await driver.dump('dump-map-menu-after-kudy.xml')).xml);
+    if (!findNode(afterKudy, { testID: 'screen-KUDY' })) {
+      throw new DriverError('settings piece must open the KUDY screen');
+    }
+    await driver.back();
+    await driver.waitFor({ testID: 'screen-Menu' }, { timeoutMs: CASE_TIMEOUT_MS });
     const about = findNode(nodes, { testID: 'city-menu-access-reserve-1' });
     if (!about || !about.enabled) throw new DriverError('map menu piece reserve-1 must be visible and enabled (issue #200)');
     await driver.tapSelector({ testID: 'city-menu-access-reserve-1' }, { timeoutMs: CASE_TIMEOUT_MS });

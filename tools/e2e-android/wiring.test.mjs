@@ -31,10 +31,11 @@ test('the e2e:android script points at the runner', () => {
   assert.equal(packageJson.scripts['e2e:android'], 'node tools/e2e-android/run-e2e.mjs');
 });
 
-// #464: the KUDY piece can be moved and read aloud but has no destination.
-// Both Android XML dumps expose enabled=true, unlike the pre-#216 smoke test.
-test('the Android smoke assertion agrees with the native movable KUDY piece', () => {
-  const node = (enabled, description = 'KUDY · Хутка') =>
+// The 2026-11-28 owner decision (#519): the piece is named «Налады» and opens
+// the KUDY screen. Both Android XML dumps expose enabled=true, unlike the
+// pre-#216 smoke test.
+test('the Android smoke assertion agrees with the native settings piece', () => {
+  const node = (enabled, description = 'Налады') =>
     parseDump('<node resource-id="city-menu-access-kudy" clickable="true" enabled="' +
       enabled + '" content-desc="' + description + '" bounds="[0,0][100,100]"/>');
   assert.doesNotThrow(() => assertWaitingKudyPiece(node('true')));
