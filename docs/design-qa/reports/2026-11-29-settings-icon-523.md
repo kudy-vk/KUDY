@@ -1,6 +1,6 @@
 Verdict: NO_VERIFIED_RULE
 Counts: RULE 0 · DIFF 0 · OPINION 0 · NOT-VERIFIED 2
-Scope: PR #534, base `bcabdc9c4d0e8b2cbaca9b46b50cdf4d89821f00`, analyzed source head `d4d9ab0ddf5669e0731d8e4ff75db2ab2ab203e9`; canonical main-menu mockup, Settings tile ribbon and three icon candidates, with A selected by the owner in [#523](https://github.com/kudy-vk/KUDY/issues/523#issuecomment-7249331471). Runtime integration remains separate in [#537](https://github.com/kudy-vk/KUDY/issues/537).
+Scope: PR #534, base `bcabdc9c4d0e8b2cbaca9b46b50cdf4d89821f00`, analyzed source head `d4d9ab0ddf5669e0731d8e4ff75db2ab2ab203e9`; canonical main-menu mockup, Settings tile ribbon and three icon candidates, with A selected in the [owner decision](https://github.com/kudy-vk/KUDY/issues/523#issuecomment-7249331471). Runtime integration remains separate in [the implementation issue](https://github.com/kudy-vk/KUDY/issues/537).
 Sources: `docs/design/visual-language.md` blob `96750d5f95b0a769f4ec8027811c20cb278cba96` (§3, §6, token block); `docs/design/screens-and-transitions.md` blob `3ddb8cf5481c375b0b037af428ec7a5e1f856d41` (main menu); `docs/design/brand/decisions.md` blob `03ca5bf52958579015a02169d0945f00267142c8` (accepted rows only); `docs/design-qa/exceptions.md` blob `96737684fb19c5dc817309d9e4d023fdf4d9b058`.
 Environment: Browser mockup, 390×844 viewport, Belarusian, normal text, light and dark themes; fixture is the canonical `docs/design/production/menu.html`. Android device/API capture: NOT-VERIFIED.
 
