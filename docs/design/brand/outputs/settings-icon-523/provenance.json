@@ -1,0 +1,15 @@
+{
+  "status": "draft",
+  "decision": "https://github.com/kudy-vk/KUDY/issues/523",
+  "files": {
+    "gear.png": "74342fd4aff32ea04a9401b8d538a36f1bef387b2d8a319d51300f5419ea42c5",
+    "compass-gear.png": "8a9784da15b7b26516bedb2fb3c6500c0de9dd2beca6f3216cef58ba611aace9",
+    "setting-wheel.png": "9c3537da740ed9a1ef6ab0f0932be32fd4c4ec1e9ee9b897e7cd9a949e4cb324"
+  },
+  "rights": "Generated for this KUDY draft with built-in image_gen; the only style reference was repository artwork at docs/design/brand/outputs/menu-map-city-only/pieces/kudy--ui.png. No third-party image was used.",
+  "prompts": {
+    "gear.png": "Compact eight-tooth settings gear with an open center and restrained atlas engraving; warm amber, muted brass and a small parchment highlight; isolated transparent glyph. No text, tile, ribbon, badge, glow, shadow, dragon, creature or limbs.",
+    "compass-gear.png": "Compact eight-tooth settings gear with a four-point compass rose in the open center; atlas engraving; warm amber, muted brass and a small parchment highlight; isolated transparent glyph. No text, tile, ribbon, badge, glow, shadow, dragon, creature or limbs.",
+    "setting-wheel.png": "Compact six-lobed setting wheel with an open central ring and six short engraved radial marks; atlas engraving; warm amber, muted brass and a small parchment highlight; isolated transparent glyph. No text, tile, ribbon, badge, glow, shadow, dragon, creature or limbs."
+  }
+}
