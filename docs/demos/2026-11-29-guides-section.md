@@ -15,8 +15,9 @@
 - **MISSING** — раздзел «Гіды» з двума кантроламі на экране налад; стор налад гідаў з
   опцыйным дурным портам `settings`; невядомае значэнне → названая памылка (крытэрый 5);
   гейт падказак у Run; словы раздзела ў кананічным каталогу; smoke-кейс раздзела.
-- **UNVERIFIED** — прыёмка на прыладзе (Android smoke запускаецца пасля мержу галіны;
-  вынік фіксуецца ў PR). Шляхі вэб-прадукту — N/A (задача мабільнага экрана налад).
+- **UNVERIFIED** — прыёмка на прыладзе: smoke прагнаны на эмулятары (12/12,
+  вынік у раздзеле «Праверка на прыладзе» ніжэй); фізічная прылада і TalkBack
+  — па-за гэтай сесіяй. Шляхі вэб-прадукту — N/A (задача мабільнага экрана налад).
 
 Мінімум змены: новы controllers/guideSettingsStore.ts (+тэсты); сэма ў sessionPorts.ts;
 кампазіцыя ў createServices.ts/deviceServices.ts; порт guidesLanguage у прэв'ю;
@@ -83,8 +84,9 @@ check-messages: shipped locales complete, reviewed and fresh
   [вызначэнне 2026-11-29](../specifications/settings/2026-11-29-guides-section-definition.md)
   (рашэнні ўладара ў #524).
 - **Environment** рэндэр-тэсты jest-expo (светлая тэма, маштабаваны шрыфт праз
-  ScaledText); цёмная тэма пакрыта suite`ам dark-theme-render (экран /my у спісе).
-  Прылада, TalkBack і візуальны базавы знимак раздзела — НЕАТРЫМАНЫЯ.
+  ScaledText); цёмная тэма пакрыта сюітай dark-theme-render (экран /my у спісе).
+  Android-эмулятар kudy-ci (Pixel 5, Android 15): smoke 12/12 на 4790512e з
+  APK e85b30be…; TalkBack і візуальны базавы здымак раздзела — НЕАТРЫМАНЫЯ.
 
 Токен-праверкі па зыходным кодзе: раздзел выкарыстоўвае толькі існыя стылі экрана
 (`section`, `rowTitle`, `localeRow`/`localeChip`/`localeChipSelected` — ідыём рада мовы
@@ -98,15 +100,16 @@ G14.04.d) і токены палітры (`colorLine`/`colorAccent` для тр�
     усіх чыпаў), але колькасць чыпаў стала большая. Прычына не ў каноне: правіла
     пра максімум чыпаў у радзе ў візуальным каноне няма. Не блакуе.
 
-    [NOT-VERIFIED] прылада: раздзел не зняты на Android-прыладзе/эмулятары;
-    патрэбны Android smoke (кейс map-menu пашыраны праверкамі my-guides-section і
-    btn-guide-hints) і здымак экрана налад з раздзелам.
+    [NOT-VERIFIED] прылада: Android smoke прагнаны на эмулятары kudy-ci (Pixel 5,
+    Android 15) — 12/12 кейсаў на 4790512e з APK e85b30be…, кейс map-menu
+    бачыць my-guides-section і btn-guide-hints на экране налад. Фізічнай
+    прылады і здымка экрана з раздзелам няма — smoke эмулятара толькі.
 
     [NOT-VERIFIED] TalkBack: пазнакі даступнасці (accessibilityLabel/State чыпаў і
     ўключальніка) верфікуюцца рэндэр-тэстамі праз props, сапраўдны прагляд
     TalkBack не праводзіўся.
 
-    [NOT-VERIFIED] візуальны базавы знимак: approved baseline раздзела няма
+    [NOT-VERIFIED] візуальны базавы здымак: approved baseline раздзела няма
     (новая паверхня), visual:check не запускаўся — параўнанне ніяк не праведзенае.
 
 ## Праверка на прыладзе (Android)
@@ -120,3 +123,12 @@ cd C:/Users/kamyl/vokProjects/KUDY.app && node --test --experimental-strip-types
 ℹ pass 20
 ℹ fail 0
 ```
+
+Android smoke поўнага сюіта (12 кейсаў) прайгнаны на эмулятары kudy-ci
+(Pixel 5, Android 15), каміт 4790512e, APK e85b30be1e3b8796a26be48fbcb8af059e5313564c022a177b44331df573d60a:
+`smoke: 12 passed, 0 failed` — кейс map-menu адкрывае экран налад і бачыць
+`my-guides-section` і `btn-guide-hints` (артэфакты
+tools/e2e-android/artifacts/2026-11-29T05-44-13-145Z). Першыя спробы падалі
+праз чысты userdata эмулятара (ліст онбордынгу мовы) і пакінутае ручное
+Metro на 8083 (памылка phase-B "Port 8083 is unavailable"); абодва станы
+асьроддзя выпраўленыя і зафіксаваныя тут для наступных прагонаў.
