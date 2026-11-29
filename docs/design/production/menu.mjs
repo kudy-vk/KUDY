@@ -28,8 +28,15 @@ const WALK = 'native.chrome.walk';
 const HEADING = 'native.chrome.whereToToday';
 const CITY = 'native.chrome.cityName';
 const STRING_IDS = [...Object.values(ENTRIES).map((entry) => entry.labelId), WALK, HEADING, CITY];
+const SETTINGS_ICON_CHOICES = {
+  'settings-icon-gear': new URL('../brand/outputs/settings-icon-523/gear.png', import.meta.url),
+  'settings-icon-medallion': new URL('../brand/outputs/settings-icon-523/compass-gear.png', import.meta.url),
+  'settings-icon-wheel': new URL('../brand/outputs/settings-icon-523/setting-wheel.png', import.meta.url),
+};
+const settingsIcon = SETTINGS_ICON_CHOICES[location.hash.slice(1)];
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+window.addEventListener('hashchange', () => location.reload());
 
 function animateGlow(node, frames, { duration, easing } = ambientGlow, iterations = Infinity) {
   const keyframes = Object.entries(frames).map(([position, style]) => ({
@@ -143,7 +150,7 @@ class MenuMap {
         svg('path', { class: 'ring', d: item.path, 'stroke-width': 3 / this.scale }));
 
       const [ax, ay] = [item.anchor[0] - item.x, item.anchor[1] - item.y];
-      const ribbon = createRibbon(this.title(item), this.fontScale);
+      const ribbon = createRibbon(this.title(item), this.fontScale, item.id === 'kudy' ? settingsIcon : null);
       const caption = svg('g', { class: 'caption', transform: `translate(${ax} ${ay}) scale(${1 / this.scale})` }, ribbon.badge);
       node.append(art, caption);
       this.pieces.append(node);

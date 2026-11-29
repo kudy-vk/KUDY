@@ -9,18 +9,31 @@ export function atlasMotifs(ox, oy, ratio, mask, terrain) {
     svg('g', { transform: `translate(${ox} ${oy})` }, terrain ?? cosmosEngravings(svg, ratio)));
 }
 
-export function createRibbon(label, scale) {
+export function createRibbon(label, scale, iconHref = null) {
   const height = 22 * scale;
+  const iconSize = iconHref ? 15 * scale : 0;
+  const iconGap = iconHref ? 4 * scale : 0;
   const text = svg('text', {
     class: 'r-text', x: 0, y: 0, 'text-anchor': 'middle',
     'dominant-baseline': 'central', 'font-size': ribbonFontSize * scale,
   }, label);
+  const icon = iconHref ? svg('image', {
+    class: 'r-icon', href: iconHref, width: iconSize, height: iconSize,
+    preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true', focusable: 'false',
+  }) : null;
   const shapes = { tail: 'tail', fold: 'fold', body: 'body', inner: 'inner', leftDot: 'dot', rightDot: 'dot' };
   const paths = Object.entries(shapes).map(([key, cls]) => [key, svg('path', { class: `r-${cls}` })]);
-  const badge = svg('g', { class: 'ribbon-badge' }, ...paths.map(([, path]) => path), text);
+  const badge = svg('g', { class: 'ribbon-badge' }, ...paths.map(([, path]) => path), ...(icon ? [icon] : []), text);
   const layout = () => {
     const measured = text.isConnected ? text.getComputedTextLength() : 0;
-    const width = Math.max(30 * scale, measured || label.length * 6.8 * scale) + ribbonPadding * scale;
+    const textWidth = measured || label.length * 6.8 * scale;
+    const contentWidth = iconSize + iconGap + textWidth;
+    text.setAttribute('x', iconHref ? (iconSize + iconGap) / 2 : 0);
+    if (icon) {
+      icon.setAttribute('x', -contentWidth / 2);
+      icon.setAttribute('y', -iconSize / 2);
+    }
+    const width = Math.max(30 * scale, contentWidth) + ribbonPadding * scale;
     const geometry = ribbonPaths(width, height, scale);
     for (const [key, path] of paths) path.setAttribute('d', geometry[key]);
     return { padW: width / 2 + ribbonTail * scale + 1, padH: height / 2 + 4 * scale };

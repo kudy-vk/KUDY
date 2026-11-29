@@ -229,6 +229,7 @@
     font-weight: 600;
     letter-spacing: 0.015em;
   }
+  .ribbon-badge .r-icon { pointer-events: none; }
 
   /* Brighter secret reveal & persistent aura */
   .radiance, .energy-ring, .energy-ring-outer, .seam-glow {
