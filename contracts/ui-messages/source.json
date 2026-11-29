@@ -560,6 +560,50 @@
       "sourceHash": "85cd11e030ecf41b369de4b859dfd71a507a92c832924c27ff037d43425b9c92"
     },
     {
+      "id": "native.chrome.guidesSection",
+      "source": "Гіды",
+      "context": "Загаловак раздзела «Гіды» на экране налад (кананічнае вызначэнне 2026-11-29 у спецыфікацыі раздзела «Гіды»)",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#guidesSection"
+      ],
+      "sourceHash": "ac41f2851e969a562f89ecbd3320c3f9cb6086f9f01e06f1767864f2bdadf793"
+    },
+    {
+      "id": "native.chrome.guideLanguageLabel",
+      "source": "Мова гідаў",
+      "context": "Пазнака кантролу «Мова гідаў» раздзела «Гіды»: дэфолтная мова аўдыё новых прагулак (рашэнне ўладара 2026-11-29 у #524)",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#guideLanguageLabel"
+      ],
+      "sourceHash": "bcba6393514817416fff2cbfd22122e51b2183227cda234e2492ececabc33d3a"
+    },
+    {
+      "id": "native.chrome.guideLanguageAsUi",
+      "source": "Як у інтэрфейсе",
+      "context": "Варыянт кантролу «Мова гідаў»: дэфолт па мове інтэрфейсу («як у інтэрфейсе», рашэнне ўладара 2026-11-29 у #524)",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#guideLanguageAsUi"
+      ],
+      "sourceHash": "24593d2525f428189410e7b2a1bc97eac9badcc2a97ecb5188323161924e1ca0"
+    },
+    {
+      "id": "native.chrome.guideHintsLabel",
+      "source": "Падказкі гідаў",
+      "context": "Пазнака выключальніка «Падказкі гідаў» раздзела «Гіды»: ціхія падказкі іншага гіда ў Run (R07, ADR G07.04)",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#guideHintsLabel"
+      ],
+      "sourceHash": "f309e48fef019791c70e23defc59d434c0b8f2adcabef90289bb9250294d7b2f"
+    },
+    {
       "id": "native.chrome.languageSelfNames.be",
       "source": "Беларуская",
       "context": "Уласная назва мовы be (аднолькавая ва ўсіх каталозінах)",

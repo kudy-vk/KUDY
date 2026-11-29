@@ -18,7 +18,8 @@ import path from 'node:path';
 import { createServices } from './createServices.ts';
 import { createDeviceServicePorts } from './deviceServices.ts';
 import { loadDemoBytes, loadDemoText } from './demoCatalog.ts';
-import { UI_LOCALE_KEY } from './sessionPorts.ts';
+import { GUIDE_LANGUAGE_KEY, UI_LOCALE_KEY } from './sessionPorts.ts';
+import { GuideSettingsError } from './guideSettingsStore.ts';
 import { nodeSqliteDriver, nodeSqliteFileDriver } from '../services/db/test-fixture.ts';
 import { getLiveSession, setSetting } from '../services/db/db.ts';
 import { secretBox, scriptedTransport, okPut, err503, rawOutbox } from '../tests/feedback/queue-fixture.ts';
@@ -837,6 +838,41 @@ test('G21.15: the ui-locale choice survives force-stop/relaunch through the prod
     const fourthServices = createServices(createDeviceServicePorts(facilities(fourthDb.driver)).ports);
     assert.equal(fourthServices.uiLocale.current(), 'en');
     fourthDb.close();
+  } finally {
+    nodeFs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// Issue #535 — the guide settings ride the durable settings rows through
+// the production composition: an explicit «Мова гідаў» choice and the hints
+// switch survive force-stop/relaunch (the restart proof of criterion 2),
+// and an unknown stored code is the named fail-closed error at composition
+// (criterion 5). The corruption goes through the exported seam key —
+// renaming it breaks this test at compile time (the G21.15 precedent).
+test('issue #535: the guide settings survive restart through the production composition; an unknown code fails closed', () => {
+  const dir = nodeFs.mkdtempSync(path.join(os.tmpdir(), 'g535-'));
+  try {
+    const file = path.join(dir, 'kudy.db');
+    const firstDb = nodeSqliteFileDriver(file);
+    const firstServices = createServices(createDeviceServicePorts(facilities(firstDb.driver)).ports);
+    assert.deepEqual(firstServices.guideSettings.current(), { guideLanguage: null, hints: true });
+    firstServices.guideSettings.setGuideLanguage('pl');
+    firstServices.guideSettings.setHints(false);
+    firstDb.close();
+
+    const secondDb = nodeSqliteFileDriver(file);
+    const secondServices = createServices(createDeviceServicePorts(facilities(secondDb.driver)).ports);
+    assert.deepEqual(secondServices.guideSettings.current(), { guideLanguage: 'pl', hints: false });
+    // The corruption lands through the seam key before the file closes.
+    setSetting(secondDb.driver, GUIDE_LANGUAGE_KEY, 'xx');
+    secondDb.close();
+
+    const thirdDb = nodeSqliteFileDriver(file);
+    assert.throws(
+      () => createServices(createDeviceServicePorts(facilities(thirdDb.driver)).ports),
+      (error: unknown) => error instanceof GuideSettingsError && error.rule === 'guide-language-unknown',
+    );
+    thirdDb.close();
   } finally {
     nodeFs.rmSync(dir, { recursive: true, force: true });
   }

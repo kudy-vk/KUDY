@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import { createServices, type Services } from "../controllers/createServices";
 import type { UiLocalePersistence, UiLocaleSwitchCode } from "../controllers/uiLocaleStore";
+import type { GuideSettingsState } from "../controllers/guideSettingsStore";
 import { useAppFonts } from "../components/fonts";
 import { statusBarStyle, useThemeScheme } from "../components/theme";
 import { resolveCatalogSource } from "../controllers/catalogSource";
@@ -64,6 +65,14 @@ export function useServices(): Services {
 export function useUiLocale(): string {
   const { uiLocale } = useServices();
   return useSyncExternalStore(uiLocale.subscribe, uiLocale.current);
+}
+
+// Issue #535 — the guide-settings state per render: the «Гіды» section of
+// the My KUDY screen reads it through the same useSyncExternalStore idiom —
+// a switch re-renders the controls in place, no restart.
+export function useGuideSettings(): GuideSettingsState {
+  const { guideSettings } = useServices();
+  return useSyncExternalStore(guideSettings.subscribe, guideSettings.current);
 }
 
 export default function RootLayout() {

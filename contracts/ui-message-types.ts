@@ -133,6 +133,14 @@ export interface UiStrings {
   // The keys are the complete UI locales (contracts/ui-locales.ts): the codes
   // with full catalogues — the picker advertises no others.
   readonly languageSelfNames: Record<CompleteUiLocaleCode, string>;
+  // Issue #535 — the «Гіды» section of the My KUDY settings screen: the
+  // section heading and the two controls' words (the canonical 2026-11-29
+  // guides-section definition). The as-UI chip names the default option; the
+  // hints label owns the R07 quiet-hint switch.
+  readonly guidesSection: string;
+  readonly guideLanguageLabel: string;
+  readonly guideLanguageAsUi: string;
+  readonly guideHintsLabel: string;
 }
 
 // G06.05 (16_delivery_backlog.md — G06.05, AC4/AC5) — the place detail words. The named moment

@@ -56,6 +56,11 @@ import { createPinnedPackagePort } from './sessionPorts.ts';
 import { createMyKudyController, type MyKudyState, type SessionHistoryPort } from './myKudyController.ts';
 import { createUiLocaleStore, type UiLocalePersistence, type UiLocaleSwitch } from './uiLocaleStore.ts';
 import {
+  createGuideSettingsStore,
+  type GuideSettingsPersistence,
+  type GuideSettingsStore,
+} from './guideSettingsStore.ts';
+import {
   createFeedbackController,
   type FeedbackUiState,
 } from './useFeedbackController.ts';
@@ -172,6 +177,11 @@ export interface ServicePorts {
   // Absent (the device db adapter is TR-10) the choice lives for the
   // session; the `settings` row joins with the adapter (the consent idiom).
   readonly uiLocalePersistence?: UiLocalePersistence;
+  // Issue #535 — the optional durable seam of the guide settings (the «Гіды»
+  // section): the default audio language of new walks and the quiet-hint
+  // switch ride the same `settings`-row idiom as the UI-locale seam. Absent,
+  // the choices live for the session over the factory defaults.
+  readonly guideSettingsPersistence?: GuideSettingsPersistence;
   // G07.05 (15_guide_decisions.md — R07) — the R07 hint seams: the durable guide_hint_state/
   // guide_hint_last store over services/db (zone B), the public points
   // projection and the accepted values document (ADR G07.04 §3). The app
@@ -208,6 +218,11 @@ export interface Services {
   // G14.04.d (16_delivery_backlog.md — G14.04.d) — the UI-locale switch (the L02 selection): the
   // My KUDY row writes be/en/uk through it, the screens subscribe.
   readonly uiLocale: UiLocaleSwitch;
+  // Issue #535 — the guide-settings store (the «Гіды» section of the My KUDY
+  // screen writes it): the preview's default-audio resolution and the R07
+  // hint gate read it; neither subscription touches a live walk (the run's
+  // pinned identity stays out of the store's reach — ADR G01.03 §3.1).
+  readonly guideSettings: GuideSettingsStore;
   readonly contentRepo:
     | {
         readonly evaluatePackage: (input: EvaluateInput) => Promise<Readiness>;
@@ -345,6 +360,7 @@ export function createServices(ports: ServicePorts): Services {
     discoveryAnalytics,
     guideHints,
     uiLocalePersistence,
+    guideSettingsPersistence,
     readinessFor,
     liveRunSession,
   } = ports;
@@ -361,6 +377,11 @@ export function createServices(ports: ServicePorts): Services {
   // build today, the device db adapter is TR-10) the choice lives for the
   // session; the durable `settings` row joins with the adapter.
   const uiLocale = createUiLocaleStore(uiLocalePersistence);
+  // Issue #535 — the guide-settings store: the «Гіды» section writes it; the
+  // preview's default-audio resolution and the R07 hint gate read it through
+  // the root's readers below. The optional persistence port follows the
+  // ui-locale seam idiom.
+  const guideSettings = createGuideSettingsStore(guideSettingsPersistence);
   // G21.17 (issue #551): the projection preference resolves per call — the
   // selected UI language first, the composition fallback after — so a switch
   // re-projects the titles through the same refresh (the subscription below).
@@ -496,6 +517,14 @@ export function createServices(ports: ServicePorts): Services {
           liveRun: liveRunSource,
           liveRunPending: () => liveSurfaceController() === null && (liveRunSession?.() ?? null) !== null,
           ...(guideHints.foreground ? { foreground: guideHints.foreground } : {}),
+          // Issue #535 — the «Падказкі гідаў» switch gates the card live:
+          // off, the hints never resolve in any Run state; on, the existing
+          // rules resolve unchanged. The store's notifications re-decide
+          // immediately, so a pending show dies with the switch.
+          hintsGate: {
+            enabled: () => guideSettings.current().hints,
+            subscribe: (listener) => guideSettings.subscribe(listener),
+          },
           ...(guideHints.telemetry ? { telemetry: guideHints.telemetry } : {}),
           ...(now ? { now } : {}),
         })
@@ -668,6 +697,9 @@ export function createServices(ports: ServicePorts): Services {
     // G14.04.d (16_delivery_backlog.md — G14.04.d) — the switch itself: the My KUDY row writes it,
     // the screens subscribe through useUiLocale.
     uiLocale,
+    // Issue #535 — the guide-settings store: the «Гіды» section writes it,
+    // the screens subscribe through useGuideSettings.
+    guideSettings,
     contentRepo: packageStore && {
       evaluatePackage: (input) => evaluatePackage(packageStore, input),
     },
@@ -689,6 +721,10 @@ export function createServices(ports: ServicePorts): Services {
             // G21.17 (issue #551): the preview's display order reads the
             // switched UI language first — evaluated per route open.
             localePreference: [uiLocale.current(), ...localePreference],
+            // Issue #535 — the «Мова гідаў» default rides the guide-settings
+            // store, read at the default resolution (a fresh route open
+            // re-resolves; an already-open preview never re-picks).
+            guidesLanguage: () => guideSettings.current().guideLanguage,
           },
           routeId,
         ),

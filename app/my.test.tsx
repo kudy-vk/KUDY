@@ -9,7 +9,7 @@
 // serves pages, and the list windows the loaded rows instead of mounting the
 // whole page at once.
 import { describe, expect, test } from "@jest/globals";
-import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen, waitFor, within } from "expo-router/testing-library";
 
 import My from "./(tabs)/my";
 import FeedbackForm from "./feedback";
@@ -247,20 +247,24 @@ describe("KUDY language row (G14.04.d)", () => {
   test("the row offers the eight self-named locales and marks the current one", async () => {
     await renderRouter({ _layout: layoutWith(createServices({})), "(tabs)/my": My }, { initialUrl: "/my" });
     expect(await screen.findByTestId("my-ui-locale")).toBeTruthy();
-    expect(screen.getByText("Беларуская")).toBeTruthy();
-    expect(screen.getByText("English")).toBeTruthy();
-    expect(screen.getByText("Українська")).toBeTruthy();
+    // The queries scope to the language row's own subtree: the «Гіды»
+    // section (#535) renders the same self-name words on its chips, so a
+    // bare getByText finds multiples.
+    const row = within(screen.getByTestId("my-ui-locale"));
+    expect(row.getByText("Беларуская")).toBeTruthy();
+    expect(row.getByText("English")).toBeTruthy();
+    expect(row.getByText("Українська")).toBeTruthy();
     // G21.10 (2026-10-03-single-source-translations.md — G21.10): the de catalogue landed, the picker derives the
     // fourth chip from the registry's complete set.
-    expect(screen.getByText("Deutsch")).toBeTruthy();
+    expect(row.getByText("Deutsch")).toBeTruthy();
     // G21.11 (2026-10-03-single-source-translations.md — G21.11): the es catalogue lands, the picker derives the
     // fifth chip the same way; G21.12 (2026-10-03-single-source-translations.md — G21.12) adds the sixth, Français;
     // G21.13 (2026-10-03-single-source-translations.md — G21.13) adds the seventh, Čeština; G21.14 (2026-10-03-single-source-translations.md — G21.14)
     // completes the set with the eighth, Svenska.
-    expect(screen.getByText("Español")).toBeTruthy();
-    expect(screen.getByText("Français")).toBeTruthy();
-    expect(screen.getByText("Čeština")).toBeTruthy();
-    expect(screen.getByText("Svenska")).toBeTruthy();
+    expect(row.getByText("Español")).toBeTruthy();
+    expect(row.getByText("Français")).toBeTruthy();
+    expect(row.getByText("Čeština")).toBeTruthy();
+    expect(row.getByText("Svenska")).toBeTruthy();
     expect(screen.getByTestId("btn-ui-locale-be").props.accessibilityState).toEqual({ selected: true });
     expect(screen.getByTestId("btn-ui-locale-en").props.accessibilityState).toEqual({ selected: false });
     // Switching to en re-renders the chrome in English (AC3: no restart) —
@@ -360,6 +364,73 @@ describe("KUDY language row (G14.04.d)", () => {
     // offers the open eight, and the ninth waits for the release flag.
     expect([...COMPLETE_UI_LOCALES]).toContain("zh");
     expect(screen.queryByTestId("btn-ui-locale-zh")).toBeNull();
+  });
+});
+
+// Issue #535 — the «Гіды» section: two controls over the guide-settings
+// store — the default audio language of new walks (the as-UI chip first,
+// then the open registry locales) and the quiet-hint switch. Removing the
+// section drops its testIDs and turns these red (implementation-rules 1).
+describe("KUDY guides section (issue #535)", () => {
+  test("the section renders both controls; «як у інтэрфейсе» is the selected default and hints are on", async () => {
+    await renderRouter({ _layout: layoutWith(createServices({})), "(tabs)/my": My }, { initialUrl: "/my" });
+    expect(await screen.findByTestId("my-guides")).toBeTruthy();
+    // The words come from the canonical catalog (criterion 1) — no invented
+    // component strings ride the section.
+    expect(screen.getByText("Гіды")).toBeTruthy();
+    expect(screen.getByText("Мова гідаў")).toBeTruthy();
+    expect(screen.getByText("Як у інтэрфейсе")).toBeTruthy();
+    expect(screen.getByText("Падказкі гідаў")).toBeTruthy();
+    // The default chip is the as-UI one (criterion 2): the open locales sit
+    // unselected beside it.
+    expect(screen.getByTestId("btn-guide-language-ui").props.accessibilityState).toEqual({ selected: true });
+    for (const code of OPEN_UI_LOCALES) {
+      expect(screen.getByTestId(`btn-guide-language-${code}`).props.accessibilityState).toEqual({ selected: false });
+    }
+    // The factory hints default is on (the R07 rules unchanged).
+    expect(screen.getByTestId("btn-guide-hints").props.value).toBe(true);
+  });
+
+  test("picking a guide language writes the store and marks the chip; «як у інтэрфейсе» returns the default", async () => {
+    const services = createServices({});
+    await renderRouter({ _layout: layoutWith(services), "(tabs)/my": My }, { initialUrl: "/my" });
+    expect(await screen.findByTestId("my-guides")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("btn-guide-language-pl"));
+    expect(services.guideSettings.current().guideLanguage).toBe("pl");
+    expect(screen.getByTestId("btn-guide-language-pl").props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId("btn-guide-language-ui").props.accessibilityState).toEqual({ selected: false });
+    await fireEvent.press(screen.getByTestId("btn-guide-language-ui"));
+    expect(services.guideSettings.current().guideLanguage).toBe(null);
+    expect(screen.getByTestId("btn-guide-language-ui").props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId("btn-guide-language-pl").props.accessibilityState).toEqual({ selected: false });
+  });
+
+  test("the hints switch writes the store in place", async () => {
+    const services = createServices({});
+    await renderRouter({ _layout: layoutWith(services), "(tabs)/my": My }, { initialUrl: "/my" });
+    expect(await screen.findByTestId("my-guide-hints")).toBeTruthy();
+    await fireEvent(screen.getByTestId("btn-guide-hints"), "onValueChange", false);
+    expect(services.guideSettings.current().hints).toBe(false);
+    await fireEvent(screen.getByTestId("btn-guide-hints"), "onValueChange", true);
+    expect(services.guideSettings.current().hints).toBe(true);
+  });
+
+  test("the stored choice renders: a persistence port pre-set to pl/off marks the chip and flips the switch", async () => {
+    // The restart's own proof: the durable choices land in the section's
+    // rendered state (the store's read path runs at composition).
+    const services = createServices({
+      guideSettingsPersistence: {
+        readGuideLanguage: () => "pl",
+        writeGuideLanguage: () => {},
+        readHints: () => "off",
+        writeHints: () => {},
+      },
+    });
+    await renderRouter({ _layout: layoutWith(services), "(tabs)/my": My }, { initialUrl: "/my" });
+    expect(await screen.findByTestId("my-guides")).toBeTruthy();
+    expect(screen.getByTestId("btn-guide-language-pl").props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId("btn-guide-language-ui").props.accessibilityState).toEqual({ selected: false });
+    expect(screen.getByTestId("btn-guide-hints").props.value).toBe(false);
   });
 });
 

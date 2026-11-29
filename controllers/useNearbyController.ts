@@ -93,7 +93,10 @@ export type NearbyHintHiddenReason =
   | 'stale-fix'
   | 'dwell'
   | 'no-candidates'
-  | 'limited';
+  | 'limited'
+  // Issue #535 — the «Падказкі гідаў» switch (the guide-settings store): the
+  // card is off by the user's choice, in every Run state.
+  | 'disabled';
 
 export type NearbyHintState =
   | { readonly kind: 'absent' }
@@ -153,6 +156,17 @@ export interface NearbyHintDeps {
   // the opposite failure direction: an absent dialog fact must not kill the
   // feature).
   readonly commercialDialogUp?: () => boolean;
+  // Issue #535 — the «Падказкі гідаў» switch of the guide-settings store
+  // (the «Гіды» section): off, the hints never resolve in any Run state and
+  // a pending show dies with the switch; on, the existing rules resolve
+  // unchanged with a fresh fix. The subscription re-decides on the switch —
+  // the change lands at once, without waiting for the next fix or audio
+  // event. Absent, the gate stays open (the optional-fact idiom: no host
+  // disables hints except through the store the root always supplies).
+  readonly hintsGate?: {
+    readonly enabled: () => boolean;
+    readonly subscribe: (listener: () => void) => () => void;
+  };
   readonly telemetry?: GuideHintTelemetryPort;
   readonly now?: () => number;
   readonly nextSuggestionSeq?: () => number;
@@ -326,6 +340,16 @@ export function createNearbyHintController(deps: NearbyHintDeps): NearbyHintBind
       subscribedRun = runStore;
       unsubscribeRun = runStore ? runStore.subscribe(() => decide()) : null;
     }
+    // Issue #535 — the «Падказкі гідаў» switch gates every Run state: off,
+    // the card never resolves and the pending episode dies with the switch.
+    // The quiet-episode stamp keeps the re-enable honest — the rules
+    // re-resolve with a fix newer than the disabled stretch (a fresh
+    // position), never a replay of the pre-disable fix.
+    if (deps.hintsGate && !deps.hintsGate.enabled()) {
+      quietSince = quietSince ?? at;
+      hidden('disabled');
+      return;
+    }
     if (deps.liveRunPending?.()) {
       hidden('quiet');
       return;
@@ -462,6 +486,9 @@ export function createNearbyHintController(deps: NearbyHintDeps): NearbyHintBind
     decide();
   });
   const stopAudio = deps.audio.onEvent(() => decide());
+  // The switch re-decides at once — the «Падказкі гідаў» change never waits
+  // for the next fix or audio event (issue #535).
+  const stopGate = deps.hintsGate ? deps.hintsGate.subscribe(() => decide()) : null;
   void deps.pointsReady?.then(() => decide(), () => {});
 
   const currentSessionId = (): string | null => {
@@ -476,6 +503,7 @@ export function createNearbyHintController(deps: NearbyHintDeps): NearbyHintBind
       disposed = true;
       stopFixes();
       stopAudio();
+      stopGate?.();
       unsubscribeRun?.();
       unsubscribeRun = null;
       subscribedRun = null;

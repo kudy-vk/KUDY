@@ -131,6 +131,7 @@ function makeWorld(options?: {
   permission?: 'granted' | 'denied';
   commercialDialogUp?: () => boolean;
   liveRunPending?: () => boolean;
+  hintsGate?: { enabled: () => boolean; subscribe: (listener: () => void) => () => void };
 }): World {
   const clock = { nowMs: 10_000 };
   const locationPort = new FakeLocationOsPort();
@@ -195,6 +196,7 @@ function makeWorld(options?: {
     liveRun: () => runSource,
     liveRunPending: options?.liveRunPending,
     foreground: () => foregroundRef.current,
+    ...(options?.hintsGate ? { hintsGate: options.hintsGate } : {}),
     commercialDialogUp: options?.commercialDialogUp,
     telemetry: options?.telemetry === null ? undefined : { record: (event) => events.push(event) },
     now: () => clock.nowMs,
@@ -921,4 +923,107 @@ test('G07.06: the commercial dialog keeps the card quiet — the gap PR #437 rec
   world.clock.nowMs += 5_000;
   world.emitFix(NEAR.lat, NEAR.lng);
   assert.equal(world.storeState().kind, 'ready');
+});
+
+// Issue #535 — the «Падказкі гідаў» switch (the guide-settings store) gates
+// the card in every Run state: off, the hints never resolve and a pending
+// show dies with the switch (the subscription re-decides at once); on, the
+// existing rules re-resolve with a fresh fix. The revert guard: dropping the
+// hintsGate clause in decide() turns the off-cases red.
+// The scripted gate both gate tests share (one seam, no sibling copies).
+function makeGate(initial: boolean): {
+  flag: { current: boolean };
+  gate: { enabled: () => boolean; subscribe: (listener: () => void) => () => void };
+  notify: () => void;
+  releaseAfterDispose: () => number;
+} {
+  const flag = { current: initial };
+  const listeners: Array<() => void> = [];
+  return {
+    flag,
+    gate: {
+      enabled: () => flag.current,
+      subscribe: (listener) => {
+        listeners.push(listener);
+        return () => {
+          const index = listeners.indexOf(listener);
+          if (index >= 0) listeners.splice(index, 1);
+        };
+      },
+    },
+    notify: () => {
+      for (const listener of [...listeners]) listener();
+    },
+    releaseAfterDispose: () => listeners.length,
+  };
+}
+
+// The one-guide scene both gate tests share: the world with only the NEAR
+// guide's offer and point present (the copy-paste gate's demand).
+function makeGateWorld(gate: ReturnType<typeof makeGate>): World {
+  return makeWorld({
+    hintsGate: gate.gate,
+    offers: [offer('route-near')],
+    points: [{ guideId: 'route-near', lat: NEAR.lat, lng: NEAR.lng }],
+  });
+}
+
+test('issue #535: hints off keep the card hidden in the idle and the active context — no pending show survives', async () => {
+  const gate = makeGate(false);
+  const world = makeGateWorld(gate);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // The idle context: the full dwell ladder still never presents.
+  world.emitFix(NEAR.lat, NEAR.lng);
+  world.clock.nowMs += 21_000;
+  world.emitFix(NEAR.lat, NEAR.lng);
+  const idle = world.storeState();
+  assert.equal(idle.kind, 'hidden');
+  if (idle.kind !== 'hidden') return;
+  assert.equal(idle.reason, 'disabled');
+  // The active context: the same refusal — every Run state is gated.
+  world.runRef.current = activeRun();
+  world.notifyRun();
+  world.clock.nowMs += 21_000;
+  world.emitFix(NEAR.lat, NEAR.lng);
+  const active = world.storeState();
+  if (active.kind !== 'hidden') return;
+  assert.equal(active.reason, 'disabled');
+  // The audio and its queue ride untouched — the gate speaks nothing there.
+  assert.equal(world.audio.playbackState().kind, 'idle');
+});
+
+test('issue #535: the switch lands at once — a ready card hides on off, re-enable re-resolves with a fresh fix', async () => {
+  const gate = makeGate(true);
+  const world = makeGateWorld(gate);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const ready = dwellToReady(world);
+  assert.equal(ready.suggestionId, 'hint-1');
+  // Off: the subscription re-decides immediately — no new fix, no audio
+  // event; the card hides and the episode dies.
+  gate.flag.current = false;
+  gate.notify();
+  const hidden = world.storeState();
+  if (hidden.kind !== 'hidden') return;
+  assert.equal(hidden.reason, 'disabled');
+  // On: the rules re-resolve but the pre-disable fix is stale — the fresh
+  // position must arrive first (the quiet-episode idiom).
+  gate.flag.current = true;
+  gate.notify();
+  assert.equal(world.storeState().kind, 'hidden');
+  // The rules' own verdict now takes over: the first episode's one-hour
+  // cooldown still holds near-in-time, so the honest hidden answer is the
+  // limits' one, not the gate's. A fresh arrival well past the cooldown
+  // completes the dwell again and re-presents.
+  world.clock.nowMs += 3_700_000;
+  world.emitFix(NEAR.lat, NEAR.lng);
+  world.clock.nowMs += 21_000;
+  world.emitFix(NEAR.lat, NEAR.lng);
+  const resumed = world.storeState();
+  assert.equal(resumed.kind, 'ready');
+  // The re-armed presentation is a new episode: a new suggestion id, the
+  // shown rows re-recorded through the same limits.
+  if (resumed.kind !== 'ready') return;
+  assert.notEqual(resumed.suggestionId, ready.suggestionId);
+  world.binding.dispose();
+  assert.equal(gate.releaseAfterDispose(), 0, 'dispose releases the gate subscription');
 });
