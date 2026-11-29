@@ -21,7 +21,7 @@
 // the citation back.
 // #264 (2026-11-13) — the third pass of the same defect class on the
 // localization/status-bar/dark-theme numbers (280, 305, 347, 351, 428, 436,
-// 523, 543, 544, 545, 546, 547, 548, 550, 558, 559, 566, 598, 611, 623,
+// 523, 524, 543, 544, 545, 546, 547, 548, 550, 558, 559, 566, 598, 611, 623,
 // 669, 670, 711, 810; all 404 in kudy-vk/KUDY on 2026-11-13, the original
 // cards in vokhandcrafts/KUDY): every citation was re-anchored —
 // 16_delivery_backlog.md (G06.05, G14.04.d),
