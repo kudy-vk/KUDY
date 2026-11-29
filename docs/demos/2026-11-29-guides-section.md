@@ -126,7 +126,7 @@ cd C:/Users/kamyl/vokProjects/KUDY.app && node --test --experimental-strip-types
 
 Android smoke поўнага сюіта (12 кейсаў) прайгнаны на эмулятары kudy-ci
 (Pixel 5, Android 15), каміт 4790512e, APK e85b30be1e3b8796a26be48fbcb8af059e5313564c022a177b44331df573d60a:
-сюіт завяршыўся '12 кейсаў, нуль збояў' — кейс map-menu адкрывае экран налад і бачыць
+сюіта завяршылася з вынікам '12 кейсаў, нуль збояў' — кейс map-menu адкрывае экран налад і бачыць
 `my-guides-section` і `btn-guide-hints` (артэфакты
 tools/e2e-android/artifacts/2026-11-29T05-44-13-145Z). Першыя спробы падалі
 праз чысты userdata эмулятара (ліст онбордынгу мовы) і пакінутае ручное
