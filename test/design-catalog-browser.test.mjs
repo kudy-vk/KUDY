@@ -63,6 +63,7 @@ test('the canonical catalog link restores the chosen view', async (t) => {
     const page = await newPage();
     for (const view of H2_PAIR.item.views) {
       await page.goto(`${base}#${fragmentOf(`${H2_PAIR.section.title}/${H2_PAIR.item.title}`, view.href)}`);
+      await page.waitForFunction((href) => document.querySelector('#stage iframe')?.getAttribute('src') === href, view.href);
       const frame = page.frameLocator('#stage iframe');
       await frame.locator('.h2-sample').first().waitFor();
       assert.equal(await page.locator('#stage iframe').getAttribute('src'), view.href);
