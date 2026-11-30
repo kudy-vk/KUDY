@@ -63,7 +63,8 @@
   .h2-band { border-color: var(--moment-border); }
   .h2-band .h2-copy { padding-bottom: 12px; border-bottom: 1px solid var(--moment-border); background: var(--moment-bg); }
   @media (max-width: 1050px) { .h2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 580px) { .h2-grid { grid-template-columns: 1fr; } .h2-sample > p { min-height: 0; } }
+  @media (max-width: 580px) { .h2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .h2-sample > p { min-height: 0; } }
+  @media (max-width: 420px) { .h2-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
