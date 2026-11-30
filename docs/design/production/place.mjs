@@ -3,7 +3,7 @@
 // place rating as an explicit action. States follow
 // docs/design/screens-and-transitions.md «Place card»: the card exists only
 // for a published place, uses no GPS and reads the same facts from the cache.
-import { button, el, icon, mountBoard } from './kit.mjs';
+import { appStrings, button, el, icon, mountBoard } from './kit.mjs';
 import { codes, discoveryContent, langOf, openPage, pick, prose, remark, sr } from './offers.mjs';
 
 const S = {
@@ -31,6 +31,52 @@ const content = discoveryContent().then(([index]) => index);
 // the published annotation and adds no fact of its own.
 const AUDIO = ['be'];
 const MOMENT = 'Ад гэтай брамы галоўная вуліца вядзе да Доўгага рынку. Кароткая гісторыя перад першымі крокамі.';
+
+// The H2 comparison is a review state of this same screen mockup. All four
+// samples use one fixture and the native Belarusian action labels; only their
+// card treatment differs. The default phone mockup below is left intact.
+async function showH2Comparison() {
+  const labels = await appStrings('be', [S.teaser, S.play, S.stop, S.live, S.preview]);
+  const t = (key) => labels[S[key]];
+  const root = document.querySelector('.board');
+  root.querySelector('.lead').textContent = 'H2 · Светлая тэма, адна картка з тэйзерам: app/place/[id].tsx на main 22566d3 побач з трыма прапановамі. Тэкст і дзеянні аднолькавыя. Цёплая пара #fff7ec / #ecd9b0 з G25.06 яшчэ не прынята ўладальнікам.';
+  const focus = location.hash.slice(4);
+  const event = el('p', { className: 'event' });
+  event.setAttribute('role', 'status');
+  const grid = el('div', { className: 'h2-grid' });
+  const variants = [
+    ['current', 'У кодзе цяпер', 'Белая картка і звычайная мяжа.', ''],
+    ['a', 'A · Цёплая картка', 'Цёплы фон і мяжа на ўсёй картцы.', 'h2-full'],
+    ['b', 'B · Цёплая ўстаўка', 'Тэйзер у цёплай устаўцы, дзеянні на белым.', 'h2-inset'],
+    ['c', 'C · Цёплая шапка', 'Цёплы верх на ўсю шырыню, дзеянні на белым.', 'h2-band'],
+  ];
+  for (const [id, heading, description, treatment] of variants) {
+    let playing = false;
+    const live = el('p', { className: 'h2-live', textContent: t('live') });
+    live.hidden = true;
+    const play = el('button', { className: 'h2-play', type: 'button', textContent: t('play') });
+    play.setAttribute('aria-label', t('play'));
+    play.addEventListener('click', () => {
+      playing = !playing;
+      play.textContent = t(playing ? 'stop' : 'play');
+      play.setAttribute('aria-label', play.textContent);
+      live.hidden = !playing;
+      event.textContent = playing ? t('live') : 'Тэйзер спынены';
+    });
+    const guide = el('button', { className: 'h2-guide', type: 'button', textContent: t('preview') });
+    guide.addEventListener('click', () => { event.textContent = 'Адкрываецца прэв’ю гіда, не запуск прагулкі.'; });
+    const card = el('div', { className: `h2-card ${treatment}` },
+      el('div', { className: 'h2-copy' },
+        el('p', { className: 'h2-label', textContent: t('teaser') }),
+        el('p', { className: 'h2-text', textContent: MOMENT }), live),
+      el('div', { className: 'h2-actions' }, play, guide));
+    const sample = el('section', { className: 'h2-sample', id: `h2-${id}` },
+      el('h2', { textContent: heading }), el('p', { textContent: description }), card);
+    if (id === focus) sample.dataset.focus = 'true';
+    grid.append(sample);
+  }
+  root.append(event, grid);
+}
 
 
 // The teaser of this place. Nothing sounds until Play is pressed.
@@ -60,7 +106,9 @@ function momentCard({ t, title, say }) {
     el('div', { className: 'moment-body' }, el('p', { className: 'moment-label', textContent: t('teaser') }), text, live, preview));
 }
 
-await mountBoard({
+if (location.hash.startsWith('#h2-')) {
+  await showH2Comparison();
+} else await mountBoard({
   controls: [
     { id: 'view', label: 'Стан', options: [['ready', 'Звычайны'], ['offline', 'Без сеткі, з кэша']] },
     { id: 'teaser', label: 'Тэйзер', options: [['yes', 'Ёсць'], ['no', 'Няма']] },
