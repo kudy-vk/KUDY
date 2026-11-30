@@ -60,8 +60,8 @@ test('the canonical catalog link restores the chosen view', async (t) => {
 
   await t.test('H2 catalog views open four treatments and leave the normal place screen intact', async () => {
     assert.ok(H2_PAIR, 'the H2 comparison is registered in the catalog');
-    const page = await newPage();
     for (const view of H2_PAIR.item.views) {
+      const page = await newPage();
       await page.goto(`${base}#${fragmentOf(`${H2_PAIR.section.title}/${H2_PAIR.item.title}`, view.href)}`);
       await page.waitForFunction((href) => document.querySelector('#stage iframe')?.getAttribute('src') === href, view.href);
       const frame = page.frameLocator('#stage iframe');
@@ -71,7 +71,9 @@ test('the canonical catalog link restores the chosen view', async (t) => {
       assert.equal(await frame.locator('.h2-card').count(), 4, view.href);
       assert.equal(await frame.locator('.h2-play').count(), 4, view.href);
       assert.equal(await frame.locator('.h2-guide').count(), 4, view.href);
+      await page.close();
     }
+    const page = await newPage();
     await page.goto(new URL('production/place.html', base).href);
     await page.locator('.moment-card').waitFor();
     assert.equal(await page.locator('.moment-card').count(), 1);
