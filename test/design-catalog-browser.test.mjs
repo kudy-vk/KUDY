@@ -75,8 +75,8 @@ test('the canonical catalog link restores the chosen view', async (t) => {
     }
     const page = await newPage();
     await page.goto(new URL('production/place.html', base).href);
-    await page.locator('.moment-card').waitFor();
-    assert.equal(await page.locator('.moment-card').count(), 1);
+    await page.locator('.moment-card').first().waitFor();
+    assert.equal(await page.locator('.moment-card').count(), 2);
     assert.equal(await page.locator('.h2-sample').count(), 0);
     await page.close();
   });
