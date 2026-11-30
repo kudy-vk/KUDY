@@ -21,6 +21,7 @@ const firstViewable = pairs.find(({ item }) => item.views.length > 0);
 const GUIDES_SECOND = guides.item.views[1].href;
 const IMAGE_PAIR = pairs.find(({ item }) => item.title.startsWith('app-entry-2026-10-19'));
 const IMAGE_SECOND = IMAGE_PAIR.item.views[1].href;
+const H2_PAIR = pairs.find(({ item }) => item.title === 'Месца — H2, картка «Момант»');
 
 test('the canonical catalog link restores the chosen view', async (t) => {
   const chromium = await browserOrSkip(t);
@@ -54,6 +55,26 @@ test('the canonical catalog link restores the chosen view', async (t) => {
     await fresh.waitForSelector('#stage iframe');
     assert.equal(await fresh.locator('#stage iframe').getAttribute('src'), GUIDES_SECOND);
     await fresh.close();
+    await page.close();
+  });
+
+  await t.test('H2 catalog views open four treatments and leave the normal place screen intact', async () => {
+    assert.ok(H2_PAIR, 'the H2 comparison is registered in the catalog');
+    const page = await newPage();
+    for (const view of H2_PAIR.item.views) {
+      await page.goto(`${base}#${fragmentOf(`${H2_PAIR.section.title}/${H2_PAIR.item.title}`, view.href)}`);
+      const frame = page.frameLocator('#stage iframe');
+      await frame.locator('.h2-sample').first().waitFor();
+      assert.equal(await page.locator('#stage iframe').getAttribute('src'), view.href);
+      assert.equal(await frame.locator('.h2-sample').count(), 4, view.href);
+      assert.equal(await frame.locator('.h2-card').count(), 4, view.href);
+      assert.equal(await frame.locator('.h2-play').count(), 4, view.href);
+      assert.equal(await frame.locator('.h2-guide').count(), 4, view.href);
+    }
+    await page.goto(new URL('production/place.html', base).href);
+    await page.locator('.moment-card').waitFor();
+    assert.equal(await page.locator('.moment-card').count(), 1);
+    assert.equal(await page.locator('.h2-sample').count(), 0);
     await page.close();
   });
 
