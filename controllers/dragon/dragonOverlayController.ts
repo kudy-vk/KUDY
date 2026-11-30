@@ -66,3 +66,24 @@ export function showDragonReaction(kind: DragonReactionKind, opts?: { readonly p
 export function dismissDragonReaction(): void {
   dragonOverlayStore.getState().dismiss();
 }
+
+// The NAMED animations (owner note 2026-11-30: «анімацыі мусяць мець назвы,
+// потым мы іх будзем прывязваць на трыгеры») — one function per accepted
+// reaction, OFF in the system: nothing calls them from production today;
+// the future triggers bind these names, the demo row calls them to show the
+// scenes.
+export function showDragonInvite(): void {
+  showDragonReaction("invite");
+}
+
+export function showDragonCurious(): void {
+  showDragonReaction("curious");
+}
+
+export function showDragonCheer(): void {
+  showDragonReaction("cheer");
+}
+
+export function showDragonSecret(): void {
+  showDragonReaction("secret");
+}

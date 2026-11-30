@@ -94,17 +94,29 @@ const FIGURE_ANCHORS: Record<DragonReactionKind, FigureAnchor> = {
 };
 
 interface SpeechAnchor {
-  readonly leftFraction: number;
-  readonly bottomFraction: number;
+  // The bubble is anchored TO THE FIGURE BOX, not to screen fractions: the
+  // mockup places each bubble just above the head's box top (owner note
+  // 2026-11-30: screen-fraction positions hung far above the dragon on tall
+  // screens). Bubbles left of the figure (curious, secret) anchor by their
+  // RIGHT edge (rightOfFigure — the mockup's bubble right over the figure
+  // box) so the wrapping text can never cross the left screen margin;
+  // bubbles right of the figure anchor by left (leftOfFigure).
+  readonly leftOfFigure: number | null;
+  readonly rightOfFigure: number | null;
+  readonly aboveFigure: number;
   readonly maxWidthFraction: number;
   readonly atMs: number;
 }
 
 const SPEECH_ANCHORS: Record<DragonReactionKind, SpeechAnchor> = {
-  invite: { leftFraction: 122 / 344, bottomFraction: 246 / 618, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
-  curious: { leftFraction: 18 / 344, bottomFraction: 365 / 618, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
-  cheer: { leftFraction: 43 / 344, bottomFraction: 305 / 618, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
-  secret: { leftFraction: 17 / 344, bottomFraction: 375 / 618, maxWidthFraction: 210 / 344, atMs: SECRET_SPEECH_AT_MS },
+  // Distances derived from the accepted mockup's phone (344×618): invite
+  // bubble left 122 / bottom 246 over the figure box (-37, 244); curious
+  // bubble right 198 / bottom 365 over the box (55, 244); cheer left 43 /
+  // bottom 305; secret bubble right 227 / bottom 375 over the box (128, 265).
+  invite: { leftOfFigure: (122 - -37) / 244, rightOfFigure: null, aboveFigure: 16 / 244, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
+  curious: { leftOfFigure: null, rightOfFigure: (198 - 55) / 244, aboveFigure: 25 / 244, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
+  cheer: { leftOfFigure: (43 - 34) / 275, rightOfFigure: null, aboveFigure: 48 / 275, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
+  secret: { leftOfFigure: null, rightOfFigure: (227 - 128) / 265, aboveFigure: 25 / 265, maxWidthFraction: 210 / 344, atMs: SECRET_SPEECH_AT_MS },
 };
 
 // The mockup's entrance offsets (peek-up -55px/220px, peek-right 210px/22px,
@@ -338,16 +350,20 @@ const markerRim = "#bd852c";
 const markerGlow = "#eec66b";
 
 function SpeechBubble({
-  anchor,
+  left,
+  right,
+  bottom,
+  maxWidth,
   width,
-  height,
   opacity,
   risePx,
   text,
 }: {
-  anchor: SpeechAnchor;
+  left?: number;
+  right?: number;
+  bottom: number;
+  maxWidth: number;
   width: number;
-  height: number;
   opacity: number;
   risePx: number;
   text: string;
@@ -355,9 +371,10 @@ function SpeechBubble({
   const u = width / 344;
   const style: StyleProp<ViewStyle> = {
     position: "absolute",
-    left: anchor.leftFraction * width,
-    bottom: anchor.bottomFraction * height,
-    maxWidth: anchor.maxWidthFraction * width,
+    left,
+    right,
+    bottom,
+    maxWidth,
     opacity,
     transform: [{ translateY: risePx * u }],
     backgroundColor: bubble,
@@ -409,6 +426,33 @@ export function DragonOverlay({
   const speechAnchor = SPEECH_ANCHORS[kind];
   const figureWidth = anchor.widthFraction * width;
   const u = width / 344;
+  // The figure box in screen px — the bubble anchors to it (just above the
+  // head top), the way the mockup holds them together on any screen.
+  const figureLeft =
+    anchor.leftFraction !== null
+      ? anchor.leftFraction * width
+      : anchor.rightFraction !== null
+        ? width + anchor.rightFraction * width - figureWidth
+        : (width - figureWidth) / 2;
+  const figureBottomPx = anchor.bottomFraction * height;
+  const figureTopPx = figureBottomPx + figureWidth;
+  // Left-of-figure bubbles anchor by their right edge with the width capped
+  // to the space between the screen's left margin and that right edge
+  // (width − speechRight − 12u); right-of-figure bubbles anchor by their
+  // left edge (the mockup's side, figure-relative on every screen).
+  const speechRight = width - (figureLeft + speechAnchor.rightOfFigure! * figureWidth);
+  const speechMaxWidthRight = Math.min(
+    speechAnchor.maxWidthFraction * width,
+    width - speechRight - 12 * u,
+  );
+  const speechLeft = Math.max(
+    12 * u,
+    figureLeft + (speechAnchor.leftOfFigure ?? 0) * figureWidth,
+  );
+  const speechBottom = figureTopPx + speechAnchor.aboveFigure * figureWidth;
+  const speechMaxWidth = speechAnchor.rightOfFigure === null
+    ? speechAnchor.maxWidthFraction * width
+    : speechMaxWidthRight;
   const figureTransform: StyleProp<ViewStyle> = {
     transform: [
       { translateX: pose.figureTranslateX },
@@ -470,12 +514,8 @@ export function DragonOverlay({
           position: "absolute",
           width: figureWidth,
           height: figureWidth,
-          bottom: anchor.bottomFraction * height,
-          ...(anchor.leftFraction !== null ? { left: anchor.leftFraction * width } : {}),
-          ...(anchor.rightFraction !== null ? { right: anchor.rightFraction * width } : {}),
-          ...(anchor.leftFraction === null && anchor.rightFraction === null
-            ? { left: (width - figureWidth) / 2 }
-            : {}),
+          bottom: figureBottomPx,
+          left: figureLeft,
           ...figureTransform,
         }}
       >
@@ -508,9 +548,11 @@ export function DragonOverlay({
         </View>
       ) : null}
       <SpeechBubble
-        anchor={speechAnchor}
+        left={speechAnchor.rightOfFigure === null ? speechLeft : undefined}
+        right={speechAnchor.rightOfFigure === null ? undefined : speechRight}
+        bottom={speechBottom}
+        maxWidth={speechMaxWidth}
         width={width}
-        height={height}
         opacity={pose.speechOpacity}
         risePx={pose.speechRisePx}
         text={speechText}

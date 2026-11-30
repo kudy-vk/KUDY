@@ -7,7 +7,7 @@ import { render } from "@testing-library/react-native";
 import { act, screen } from "expo-router/testing-library";
 
 import { DragonOverlayMount, dragonStrings } from "../components/dragon-overlay";
-import { dismissDragonReaction, dragonOverlayStore, showDragonReaction } from "../controllers/dragon/dragonOverlayController";
+import { dismissDragonReaction, dragonOverlayStore, showDragonCheer, showDragonCurious, showDragonInvite, showDragonSecret, showDragonReaction } from "../controllers/dragon/dragonOverlayController";
 import { flatStyle } from "../test/render-helpers";
 
 afterEach(() => {
@@ -28,6 +28,26 @@ test("the trigger store restarts a playing reaction and dismisses", () => {
   expect(dragonOverlayStore.getState().nonce).toBe(firstNonce + 1);
   showDragonReaction("invite", { paws: false });
   expect(dragonOverlayStore.getState().paws).toBe(false);
+  dismissDragonReaction();
+  expect(dragonOverlayStore.getState().kind).toBeNull();
+});
+
+// The NAMED animations (owner note 2026-11-30): each accepted reaction has
+// its own trigger function the future events bind — the generic call stays
+// the shared path beneath them.
+test("the named animation triggers set their kind and keep the feature off until called", () => {
+  expect(dragonOverlayStore.getState().kind).toBeNull();
+  showDragonInvite();
+  expect(dragonOverlayStore.getState().kind).toBe("invite");
+  dismissDragonReaction();
+  showDragonCurious();
+  expect(dragonOverlayStore.getState().kind).toBe("curious");
+  dismissDragonReaction();
+  showDragonCheer();
+  expect(dragonOverlayStore.getState().kind).toBe("cheer");
+  dismissDragonReaction();
+  showDragonSecret();
+  expect(dragonOverlayStore.getState().kind).toBe("secret");
   dismissDragonReaction();
   expect(dragonOverlayStore.getState().kind).toBeNull();
 });

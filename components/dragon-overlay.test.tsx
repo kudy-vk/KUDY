@@ -199,6 +199,33 @@ test("the secret stage renders follow the frame time: finding first, replica las
   expect(flatStyle(screen.getByTestId("dragon-speech")).opacity).toBe(0);
 });
 
+// The speech bubble anchors to the figure box (it hugs the head). Bubbles
+// left of the figure (curious, secret) anchor by their RIGHT edge with the
+// width capped to the screen margin — the wrapping text never crosses the
+// left screen edge on any display width (owner frame 2026-11-30).
+test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen", async () => {
+  await render(
+    <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={320} height={640} reduceMotion={false} speech={dragonStrings("be")} />,
+  );
+  const secretSpeech = flatStyle(screen.getByTestId("dragon-speech"));
+  // The figure box top on 320×640: bottom 88 + box 246 = 334 — the bubble
+  // rides just above it (hugging the head), not at a screen fraction.
+  expect(secretSpeech.bottom).toBeCloseTo(334.7 + 0.094 * (0.77 * 320), 0);
+  // Right-anchored: the width cap keeps the box's left edge inside the
+  // screen margin (speechRight − maxWidth ≥ 12 u).
+  const right = secretSpeech.right as number;
+  expect(right).toBeGreaterThan(0);
+  expect((320 - right) - (secretSpeech.maxWidth as number)).toBeGreaterThanOrEqual(11);
+  // The invite bubble sits ~16px (figure-relative) above the head's box top
+  // (bottom -14 + box 244 = 230 from the screen bottom), left-anchored.
+  await render(
+    <DragonOverlay kind="invite" paws startedAt={1_000} now={1_720} width={W} height={H} reduceMotion={false} speech={dragonStrings("be")} />,
+  );
+  const inviteSpeech = flatStyle(screen.getByTestId("dragon-speech"));
+  expect(inviteSpeech.bottom).toBeCloseTo(230 + 0.066 * (244 / 344 * W), 0);
+  expect(inviteSpeech.left).toBeCloseTo(-37 / 344 * W + 0.652 * (244 / 344 * W), 0);
+});
+
 test("the head-only overlay renders the figure without legs and the solid chin", async () => {
   await render(
     <DragonOverlay kind="invite" paws={false} startedAt={1_000} now={1_720} width={W} height={H} reduceMotion={false} speech={dragonStrings("be")} />,

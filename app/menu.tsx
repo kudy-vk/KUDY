@@ -18,7 +18,7 @@ import { useThemeTokens } from "../components/theme";
 import { WalkButton } from "../components/walk-button";
 import { uiStrings } from "../components/ui-strings";
 import { ScreenSurface } from "../components/screen-surface";
-import { dragonOverlayStore, showDragonReaction, type DragonReactionKind } from "../controllers/dragon/dragonOverlayController";
+import { dragonOverlayStore, showDragonCheer, showDragonCurious, showDragonInvite, showDragonReaction, showDragonSecret, type DragonReactionKind } from "../controllers/dragon/dragonOverlayController";
 
 // Issue #216 (M11) — the main screen per the approved mocket menu.html:
 // the header (brand, city name on the right, the walk button), the «Куды
@@ -121,12 +121,12 @@ export default function Menu() {
 }
 
 // The demo trigger row (EXPO_PUBLIC_DEMO_MODE builds only): the explicit way
-// to call each reaction while nothing in production calls them yet — the
-// future events are named in the controller (the secret chain waits for the
-// B10 secret-points decision). The four scene names are the accepted mockup's
-// choice-button words; the fifth is the anatomy check (head without paws —
-// the chin stays solid). The row floats over the heading and lets taps pass
-// between its buttons (pointerEvents box-none).
+// to call each NAMED animation while nothing in production calls them yet —
+// the future events are named in the controller (the secret chain waits for
+// the B10 secret-points decision). The four scene names are the accepted
+// mockup's choice-button words; the fifth is the anatomy check (head without
+// paws — the chin stays solid). The row floats over the heading and lets
+// taps pass between its buttons (pointerEvents box-none).
 const DEMO_TRIGGERS: readonly { readonly kind: DragonReactionKind | "head-only"; readonly labelKey: "demoInvite" | "demoCurious" | "demoCheer" | "demoSecret" | "demoHeadOnly" }[] = [
   { kind: "invite", labelKey: "demoInvite" },
   { kind: "curious", labelKey: "demoCurious" },
@@ -147,7 +147,13 @@ function DragonDemoTriggers({ locale, topInset }: { locale: string; topInset: nu
           onPress={() =>
             trigger.kind === "head-only"
               ? showDragonReaction("invite", { paws: false })
-              : showDragonReaction(trigger.kind)
+              : trigger.kind === "invite"
+                ? showDragonInvite()
+                : trigger.kind === "curious"
+                  ? showDragonCurious()
+                  : trigger.kind === "cheer"
+                    ? showDragonCheer()
+                    : showDragonSecret()
           }
           style={styles.demoTrigger}
           testID={`btn-dragon-demo-${trigger.kind}`}
