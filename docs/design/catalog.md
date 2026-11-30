@@ -105,7 +105,7 @@ python docs/design/production/tools/serve.py
 | [GUIDES-catalog](brand/outputs/GUIDES-catalog/prototype.html), [апісанне](brand/outputs/GUIDES-catalog/README.md) | Экран «Гіды» | Прапанова |
 | [RUN-card-states](brand/outputs/RUN-card-states/prototype.html), [апісанне](brand/outputs/RUN-card-states/README.md) | Карткі Run паміж кропкамі | Прапанова |
 | [G25.07](brand/outputs/G25.07/contact-sheet.html) | Макеты асноўных экранаў, тэлефон і вэб | Часткова: гл. раздзел 2; вэб адкладзены |
-| [G25.06](brand/outputs/G25.06/contact-sheet.html) | Кампаненты і іх станы | Часткова: K1–K3 |
+| [G25.06](brand/outputs/G25.06/contact-sheet.html) | Кампаненты і іх станы | Часткова: K1–K3, H2 B на гэты этап ([#556](https://github.com/kudy-vk/KUDY/pull/556)) |
 | [G25.05](brand/outputs/G25.05/contact-sheet.html) | Памятныя прадметы і іх станы | Прапанова |
 | [G25.04](brand/outputs/G25.04/contact-sheet.html) | Іконкі і кампас | Часткова: вердыкт у [#39](https://github.com/kudy-vk/KUDY/issues/39) |
 | [G25.03](brand/outputs/G25.03/contact-sheet.html) | Позы і голас дракона | Часткова: роля |
