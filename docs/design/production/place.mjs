@@ -39,7 +39,7 @@ async function showH2Comparison() {
   const labels = await appStrings('be', [S.teaser, S.play, S.stop, S.live, S.preview]);
   const t = (key) => labels[S[key]];
   const root = document.querySelector('.board');
-  root.querySelector('.lead').textContent = 'H2 · Светлая тэма, адна картка з тэйзерам: app/place/[id].tsx на main 22566d3 побач з трыма варыянтамі. Тэкст і дзеянні аднолькавыя. Уладальнік выбраў B — цёплую ўстаўку з парай #fff7ec / #ecd9b0; астатнія пытанні G25.06 застаюцца адкрытымі.';
+  root.querySelector('.lead').textContent = 'H2 · Светлая тэма, адна картка з тэйзерам: app/place/[id].tsx на main 22566d3 побач з трыма варыянтамі. Тэкст і дзеянні аднолькавыя. B абраны як кірунак для дапрацоўкі; цёплая пара #fff7ec / #ecd9b0 застаецца прапановай. Канчатковы выгляд не зацверджаны.';
   const focus = location.hash.slice(4);
   const event = el('p', { className: 'event' });
   event.setAttribute('role', 'status');
@@ -47,7 +47,7 @@ async function showH2Comparison() {
   const variants = [
     ['current', 'У кодзе цяпер', 'Белая картка і звычайная мяжа.', ''],
     ['a', 'A · Цёплая картка', 'Цёплы фон і мяжа на ўсёй картцы.', 'h2-full'],
-    ['b', 'B · Цёплая ўстаўка · выбрана', 'Тэйзер у цёплай устаўцы, дзеянні на белым.', 'h2-inset'],
+    ['b', 'B · Цёплая ўстаўка · абраны кірунак', 'Тэйзер у цёплай устаўцы, дзеянні на белым.', 'h2-inset'],
     ['c', 'C · Цёплая шапка', 'Цёплы верх на ўсю шырыню, дзеянні на белым.', 'h2-band'],
   ];
   for (const [id, heading, description, treatment] of variants) {
