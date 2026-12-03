@@ -8,10 +8,16 @@ import type { AboutCityStrings } from "../contracts/ui-message-types";
 
 import { ABOUT_CITY_STRINGS } from "./about-city-strings.generated";
 
-function hasCatalogue(locale: string): locale is keyof typeof ABOUT_CITY_STRINGS {
-  return locale in ABOUT_CITY_STRINGS;
+export type AboutCityLocale = keyof typeof ABOUT_CITY_STRINGS;
+
+function hasCatalogue(locale: string): locale is AboutCityLocale {
+  return Object.prototype.hasOwnProperty.call(ABOUT_CITY_STRINGS, locale);
+}
+
+export function aboutCityLocale(locale: string): AboutCityLocale {
+  return hasCatalogue(locale) ? locale : "en";
 }
 
 export function aboutCityStrings(locale: string): AboutCityStrings {
-  return hasCatalogue(locale) ? ABOUT_CITY_STRINGS[locale] : ABOUT_CITY_STRINGS.en;
+  return ABOUT_CITY_STRINGS[aboutCityLocale(locale)];
 }
