@@ -134,6 +134,7 @@ export function buildSteps({ jscpd: version = jscpdVersion() } = {}) {
       ci: [`npx --yes jscpd@${version} --config "$CONFIG" --no-tips`],
     },
     // --- guard-required-checks.yml: guard ---
+    { id: 'guard/install (root, deduped)', job: 'guard', workflow: 'guard-required-checks.yml', cmd: 'npm ci --ignore-scripts --include=dev --no-audit --no-fund', cwd: '.', deduped: 'root' },
     { id: 'guard', job: 'guard', workflow: 'guard-required-checks.yml', cmd: 'node tools/ci/check-required-checks.mjs', cwd: '.' },
   ];
 }

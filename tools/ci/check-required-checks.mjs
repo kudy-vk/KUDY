@@ -7,6 +7,8 @@
 // Acceptance experiment: a commit restoring the echo stub must turn
 // guard-required-checks red on the PR; reverting it turns the guard green.
 import fs from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
+import { parseDocument } from 'yaml';
 
 const file = '.github/workflows/required-checks.yml';
 // Comment lines are stripped before the command checks: a left-over
@@ -300,14 +302,36 @@ const prBodyWorkflow = '.github/workflows/pr-body-check.yml';
 if (!fs.existsSync(prBodyWorkflow)) {
   failures.push('pr-body-check workflow is missing');
 } else {
-  const prBody = fs.readFileSync(prBodyWorkflow, 'utf8').replace(/\r\n/g, '\n')
-    .split('\n').filter((line) => !line.trim().startsWith('#')).join('\n');
-  if (!/types:\s*\[opened,\s*edited,\s*synchronize\]/.test(prBody)
-      || !/PR_BODY:\s*\$\{\{\s*github\.event\.pull_request\.body\s*\}\}/.test(prBody)
-      || !/^[ \t]*PR_BASE:[ \t]*\$\{\{[ \t]*github\.event\.pull_request\.base\.sha[ \t]*\}\}[ \t]*$/m.test(prBody)
-      || !/^[ \t]*PR_HEAD:[ \t]*\$\{\{[ \t]*github\.event\.pull_request\.head\.sha[ \t]*\}\}[ \t]*$/m.test(prBody)
-      || !/^[ \t]*run:[ \t]*node tools\/ci\/pr-body-check\.mjs "\$PR_BASE" "\$PR_HEAD"[ \t]*$/m.test(prBody)) {
-    failures.push('pr-body-check workflow is missing its events, body environment, or gate');
+  try {
+    if (fs.statSync(prBodyWorkflow).size > 65536) throw new Error('workflow exceeds 64 KiB');
+    const doc = parseDocument(fs.readFileSync(prBodyWorkflow, 'utf8'), { uniqueKeys: true, version: '1.2' });
+    if (doc.errors.length || doc.warnings.length) throw new Error('invalid YAML');
+    const actual = doc.toJS({ maxAliasCount: 0 });
+    const expected = {
+      name: 'pr-body-check',
+      on: { pull_request: { types: ['opened', 'edited', 'synchronize'] } },
+      permissions: { contents: 'read' },
+      jobs: {
+        'pr-body-check': {
+          'runs-on': 'ubuntu-latest',
+          steps: [
+            { uses: 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262', with: { 'fetch-depth': 0, 'persist-credentials': false } },
+            {
+              name: 'Check PR body and diff',
+              env: {
+                PR_BODY: '${{ github.event.pull_request.body }}',
+                PR_BASE: '${{ github.event.pull_request.base.sha }}',
+                PR_HEAD: '${{ github.event.pull_request.head.sha }}',
+              },
+              run: 'node tools/ci/pr-body-check.mjs "$PR_BASE" "$PR_HEAD"',
+            },
+          ],
+        },
+      },
+    };
+    if (!isDeepStrictEqual(actual, expected)) throw new Error('unexpected workflow structure');
+  } catch (error) {
+    failures.push(`pr-body-check workflow is invalid or changed: ${error.message}`);
   }
 }
 

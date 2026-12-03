@@ -10,3 +10,13 @@ node --test --test-reporter=dot tools/ci/pr-body-check.test.mjs
 ```output
 .........
 ```
+
+The independent guard rejects disabled jobs and malformed workflow definitions.
+
+```powershell
+node --test --test-reporter=dot --test-name-pattern='PR workflow' tools/ci/windows-android-build-guard.test.mjs
+```
+
+```output
+............
+```

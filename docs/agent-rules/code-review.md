@@ -220,3 +220,9 @@ nonempty `Retest focus: …` line. The line is required for features with tests
 as well as fixes. A diff above 400 added plus deleted lines needs a nonempty
 `PR size exception: …` line explaining why it cannot be split. The check does
 not decide whether either explanation is adequate; review still applies.
+
+The independent workflow guard compares the parsed PR-check workflow to its
+expected structure. A deliberate change to that workflow also updates the
+guard and its tests; formatting and comments do not affect the comparison.
+It detects accidental drift, not a malicious PR changing both files. The
+independent guard installs locked dependencies with lifecycle scripts disabled.
