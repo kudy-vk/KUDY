@@ -35,7 +35,7 @@ for (let i = 0; i < entries.length && entries[i]; i++) {
   lines += count;
   files.push({ name, old, count, renamed });
 }
-const isTest = (p) => p.includes('.test.') || p.includes('.spec.') || p.startsWith('tests/') || /(^|\/)test_[^/]*\.py$|_test\.py$/.test(p);
+const isTest = (p) => p.includes('.test.') || p.includes('.spec.') || /^(tests|test)\//.test(p) || /(^|\/)test_[^/]*\.py$|_test\.py$/.test(p);
 const isRuntime = (f) => !f.renamed && !isTest(f.name) && !/^(docs|tests|test|\.github)\//.test(f.name)
   && !/(^|\/)(__tests__|__snapshots__|generated|fixtures)\//.test(f.name)
   && /\.(?:[cm]?[jt]sx?|py|java|kt|swift|go|rs)$/.test(f.name)

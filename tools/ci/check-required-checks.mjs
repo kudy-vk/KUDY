@@ -300,10 +300,13 @@ const prBodyWorkflow = '.github/workflows/pr-body-check.yml';
 if (!fs.existsSync(prBodyWorkflow)) {
   failures.push('pr-body-check workflow is missing');
 } else {
-  const prBody = fs.readFileSync(prBodyWorkflow, 'utf8').replace(/\r\n/g, '\n');
+  const prBody = fs.readFileSync(prBodyWorkflow, 'utf8').replace(/\r\n/g, '\n')
+    .split('\n').filter((line) => !line.trim().startsWith('#')).join('\n');
   if (!/types:\s*\[opened,\s*edited,\s*synchronize\]/.test(prBody)
       || !/PR_BODY:\s*\$\{\{\s*github\.event\.pull_request\.body\s*\}\}/.test(prBody)
-      || !/run:\s*node tools\/ci\/pr-body-check\.mjs/.test(prBody)) {
+      || !/^[ \t]*PR_BASE:[ \t]*\$\{\{[ \t]*github\.event\.pull_request\.base\.sha[ \t]*\}\}[ \t]*$/m.test(prBody)
+      || !/^[ \t]*PR_HEAD:[ \t]*\$\{\{[ \t]*github\.event\.pull_request\.head\.sha[ \t]*\}\}[ \t]*$/m.test(prBody)
+      || !/^[ \t]*run:[ \t]*node tools\/ci\/pr-body-check\.mjs "\$PR_BASE" "\$PR_HEAD"[ \t]*$/m.test(prBody)) {
     failures.push('pr-body-check workflow is missing its events, body environment, or gate');
   }
 }

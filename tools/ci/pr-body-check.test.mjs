@@ -87,3 +87,9 @@ test('PR body is treated as data, including shell metacharacters', (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(spawnSync('git', ['status', '--porcelain'], { cwd: f.dir, encoding: 'utf8' }).stdout.trim(), '');
 });
+
+test('files in test directory require Retest focus', (t) => {
+  const f = fixture(t, { 'test/gesture-handler-mock.ts': 'export {};\n' });
+  assert.match(run(f, '').stderr, /Retest focus/);
+  assert.equal(run(f, 'Retest focus: run gesture tests').status, 0);
+});

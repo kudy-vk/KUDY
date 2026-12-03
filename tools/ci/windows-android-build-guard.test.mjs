@@ -166,3 +166,23 @@ test('removing the PR body workflow turns the independent guard red', (t) => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /pr-body-check workflow is missing/);
 });
+
+test('commented out PR gate cannot satisfy the independent guard', (t) => {
+  const dir = fixture(t);
+  const file = path.join(dir, '.github/workflows/pr-body-check.yml');
+  const original = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, original.replace('run: node tools/ci/pr-body-check.mjs', 'run: echo bypassed\n        # run: node tools/ci/pr-body-check.mjs'));
+  const result = runGuard(dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /pr-body-check workflow/);
+});
+
+test('PR gate must receive base and head environment arguments', (t) => {
+  const dir = fixture(t);
+  const file = path.join(dir, '.github/workflows/pr-body-check.yml');
+  const original = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, original.replace('"$PR_BASE" "$PR_HEAD"', '"$PR_HEAD" "$PR_HEAD"'));
+  const result = runGuard(dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /pr-body-check workflow/);
+});
