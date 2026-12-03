@@ -276,13 +276,12 @@ test("a failed open leaves the page address on the screen; another open clears i
 });
 
 test("a locale without its own words shows the English text (criterion 6, L1)", async () => {
-  // The be+en catalogues both mirror the canonical records; every other
-  // display locale selects the English set — the be fallback of #200 is gone.
   expect(aboutCityStrings("be").tab.airport).toBe("Аэрапорт");
   expect(aboutCityStrings("en").tab.airport).toBe("Airport");
-  expect(aboutCityStrings("uk").tab.airport).toBe("Airport");
-  expect(aboutCityStrings("de").tab.airport).toBe(ABOUT_CITY_STRINGS.en.tab.airport);
-  expect(aboutCityStrings("uk").tab.airport).not.toBe(ABOUT_CITY_STRINGS.be.tab.airport);
+  expect(aboutCityStrings("uk")).toBe(ABOUT_CITY_STRINGS.uk);
+  expect(aboutCityStrings("de")).toBe(ABOUT_CITY_STRINGS.de);
+  expect(aboutCityStrings("unknown")).toBe(ABOUT_CITY_STRINGS.en);
+  expect(aboutCityStrings("constructor")).toBe(ABOUT_CITY_STRINGS.en);
 });
 
 // #334 — regression guards for the accepted #257 mockup (decision M14).
