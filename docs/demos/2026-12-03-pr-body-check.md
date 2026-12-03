@@ -18,5 +18,5 @@ node --test --test-reporter=dot --test-name-pattern='PR workflow' tools/ci/windo
 ```
 
 ```output
-............
+.............
 ```

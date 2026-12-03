@@ -37,6 +37,10 @@ function runGuard(cwd) {
   return spawnSync(process.execPath, ['tools/ci/check-required-checks.mjs'], { cwd, encoding: 'utf8' });
 }
 
+function readWorkflow(file) {
+  return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+}
+
 function windowsJob(text) {
   const start = text.indexOf('\n  windows-portable:');
   const end = text.indexOf('\n  lint:');
@@ -205,7 +209,7 @@ for (const [label, mutate] of [
   test(`PR workflow rejects ${label}`, (t) => {
     const dir = fixture(t);
     const file = path.join(dir, '.github/workflows/pr-body-check.yml');
-    const original = fs.readFileSync(file, 'utf8');
+    const original = readWorkflow(file);
     const changed = mutate(original);
     assert.notEqual(changed, original);
     fs.writeFileSync(file, changed);
@@ -222,4 +226,17 @@ test('PR workflow permits equivalent YAML formatting and comments', (t) => {
   fs.writeFileSync(file, original.replace('types: [opened, edited, synchronize]', 'types:\n      - opened\n      - edited\n      - synchronize # same events'));
   const result = runGuard(dir);
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+});
+
+test('PR workflow rejects a disabled checkout from a CRLF fixture', (t) => {
+  const dir = fixture(t);
+  const file = path.join(dir, '.github/workflows/pr-body-check.yml');
+  fs.writeFileSync(file, readWorkflow(file).replace(/\n/g, '\r\n'));
+  const original = readWorkflow(file);
+  const changed = original.replace('        with:\n', '        if: ${{ false }}\n        with:\n');
+  assert.notEqual(changed, original);
+  fs.writeFileSync(file, changed);
+  const result = runGuard(dir);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /pr-body-check workflow/);
 });
