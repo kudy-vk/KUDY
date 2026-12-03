@@ -20,3 +20,11 @@ node --test --test-reporter=dot --test-name-pattern='PR workflow' tools/ci/windo
 ```output
 .............
 ```
+
+```powershell
+node --test --test-reporter=dot --test-name-pattern='required guard runs PR body' tools/ci/windows-android-build-guard.test.mjs
+```
+
+```output
+.
+```

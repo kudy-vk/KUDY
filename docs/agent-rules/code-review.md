@@ -226,3 +226,5 @@ expected structure. A deliberate change to that workflow also updates the
 guard and its tests; formatting and comments do not affect the comparison.
 It detects accidental drift, not a malicious PR changing both files. The
 independent guard installs locked dependencies with lifecycle scripts disabled.
+The existing required `guard` job also runs the PR body check for pull request
+events, so a failed PR body check blocks merging without changing branch protection.

@@ -240,3 +240,18 @@ test('PR workflow rejects a disabled checkout from a CRLF fixture', (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /pr-body-check workflow/);
 });
+
+test('required guard runs PR body checks on PR edits but skips them on main pushes', async () => {
+  const { parse } = await import('yaml');
+  const workflow = parse(fs.readFileSync(path.join(repo, '.github/workflows/guard-required-checks.yml'), 'utf8'));
+  assert.deepEqual(workflow.on.pull_request.types, ['opened', 'edited', 'synchronize', 'reopened']);
+  const steps = workflow.jobs.guard.steps;
+  assert.equal(steps[0].with['fetch-depth'], 0);
+  assert.equal(steps[0].with['persist-credentials'], false);
+  const step = steps.find((item) => item.name === 'Check pull request body');
+  assert.equal(step.if, "github.event_name == 'pull_request'");
+  assert.equal(step.env.PR_BODY, '${{ github.event.pull_request.body }}');
+  assert.equal(step.env.PR_BASE, '${{ github.event.pull_request.base.sha }}');
+  assert.equal(step.env.PR_HEAD, '${{ github.event.pull_request.head.sha }}');
+  assert.equal(step.run, 'node tools/ci/pr-body-check.mjs "$PR_BASE" "$PR_HEAD"');
+});
