@@ -60,8 +60,7 @@ test('shipped translation sets pass their own contract', () => {
 
 // The documented-fallback domains of the output plan (tools/i18n/
 // generate-messages.mjs DOMAINS): guideHint omits uk (uk-release-scope
-// §6.4), aboutCity renders be only until its words are authored (issue
-// #200). A domain joins this list together with its plan entry.
+// §6.4). A domain joins this list together with its plan entry.
 const FALLBACK_DOMAIN_PREFIXES = ['native.guideHint.'];
 
 test('the uk set covers every source record except the documented fallback domains', () => {
