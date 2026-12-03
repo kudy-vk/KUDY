@@ -158,3 +158,11 @@ test('G20.37: removing the web npm ci step fails the independent guard', (t) => 
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /G20\.37: windows-portable misses web npm ci/);
 });
+
+test('removing the PR body workflow turns the independent guard red', (t) => {
+  const dir = fixture(t);
+  fs.unlinkSync(path.join(dir, '.github/workflows/pr-body-check.yml'));
+  const result = runGuard(dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /pr-body-check workflow is missing/);
+});

@@ -295,6 +295,19 @@ if (/needs:\s*\[scope\]|if:\s*needs\.scope/.test(testsJob + gitleaksJob)) {
   failures.push('tests and gitleaks must run on every change set — npm test guards the docs, gitleaks scans the prose');
 }
 
+// The independent guard must detect removal of the PR-body workflow.
+const prBodyWorkflow = '.github/workflows/pr-body-check.yml';
+if (!fs.existsSync(prBodyWorkflow)) {
+  failures.push('pr-body-check workflow is missing');
+} else {
+  const prBody = fs.readFileSync(prBodyWorkflow, 'utf8').replace(/\r\n/g, '\n');
+  if (!/types:\s*\[opened,\s*edited,\s*synchronize\]/.test(prBody)
+      || !/PR_BODY:\s*\$\{\{\s*github\.event\.pull_request\.body\s*\}\}/.test(prBody)
+      || !/run:\s*node tools\/ci\/pr-body-check\.mjs/.test(prBody)) {
+    failures.push('pr-body-check workflow is missing its events, body environment, or gate');
+  }
+}
+
 if (failures.length > 0) {
   console.error('guard-required-checks: FAIL');
   for (const failure of failures) console.error(`- ${failure}`);
