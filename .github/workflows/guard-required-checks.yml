@@ -22,8 +22,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - name: Install locked dependencies without lifecycle scripts
-        run: npm ci --ignore-scripts --include=dev --no-audit --no-fund
       - name: required-checks must run real checks
         run: node tools/ci/check-required-checks.mjs
       - name: Check pull request body

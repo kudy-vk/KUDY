@@ -18,13 +18,16 @@ const stepLine = 'run: node --test "tools/android-build/*.test.mjs"';
 
 function copyGuardInputs(dir) {
   fs.cpSync(path.join(repo, '.github/workflows'), path.join(dir, '.github/workflows'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'node_modules'), { recursive: true });
-  fs.symlinkSync(path.join(repo, 'node_modules/yaml'), path.join(dir, 'node_modules/yaml'), process.platform === 'win32' ? 'junction' : 'dir');
   fs.mkdirSync(path.join(dir, 'tools/ci'), { recursive: true });
-  for (const rel of ['package.json', 'AGENTS.md', 'tools/ci/fetch-gitleaks.mjs', 'tools/ci/check-required-checks.mjs']) {
+  for (const rel of ['package.json', 'AGENTS.md', 'tools/ci/fetch-gitleaks.mjs', 'tools/ci/check-required-checks.mjs', 'tools/ci/yaml-parser.mjs']) {
     fs.copyFileSync(path.join(repo, rel), path.join(dir, rel));
   }
 }
+
+test('required guard has no npm registry installation', () => {
+  const workflow = fs.readFileSync(path.join(repo, '.github/workflows/guard-required-checks.yml'), 'utf8');
+  assert.doesNotMatch(workflow, /npm\s+(?:ci|install)/);
+});
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kudy-android-ci-guard-'));

@@ -8,7 +8,7 @@
 // guard-required-checks red on the PR; reverting it turns the guard green.
 import fs from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import { parseDocument } from 'yaml';
+import { parseDocument } from './yaml-parser.mjs';
 
 const file = '.github/workflows/required-checks.yml';
 // Comment lines are stripped before the command checks: a left-over
