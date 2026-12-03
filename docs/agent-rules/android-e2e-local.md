@@ -35,6 +35,12 @@ Launch KUDY and exercise the changed scenario. For a dev-client build, use Metro
 same commit as the APK. Record the commit SHA, device model, Android version, scenario and result
 in the PR. If the build or phone check cannot be completed, record `Android device: NOT-VERIFIED (<reason>)`.
 
+Metro is a long-running service, not a test whose exit signals completion. Run the
+device checks while it is running; as soon as the checks finish or are blocked,
+stop the Metro process started for this session yourself instead of waiting for
+its timeout. Record its PID or process handle at launch, verify ownership before
+stopping it, and leave another session's or the user's processes alone.
+
 ### High Android risk
 
 Use the device checks above and run Android smoke before merge when the diff materially changes
