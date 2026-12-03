@@ -135,6 +135,7 @@ export function buildSteps({ jscpd: version = jscpdVersion() } = {}) {
     },
     // --- guard-required-checks.yml: guard ---
     { id: 'guard', job: 'guard', workflow: 'guard-required-checks.yml', cmd: 'node tools/ci/check-required-checks.mjs', cwd: '.' },
+    { id: 'guard/pr-body fixtures', job: 'guard', workflow: 'guard-required-checks.yml', cmd: 'node --test tools/ci/pr-body-check.test.mjs', ci: ['node tools/ci/pr-body-check.mjs'], cwd: '.' },
   ];
 }
 
