@@ -19,6 +19,7 @@ import {
   nextDragonSampleMs,
 } from "./dragon-overlay";
 import { DRAGON_LAYER_ORDER, DRAGON_LAYERS, DRAGON_MOUTHS, type DragonLayerName } from "./dragon-overlay-paths";
+import { DRAGON_STRINGS } from "./dragon-strings.generated";
 import { COMPLETE_UI_LOCALES } from "../contracts/ui-locales";
 import { flatStyle, svgNodes } from "../test/render-helpers";
 
@@ -312,6 +313,9 @@ test("the head-only overlay renders the figure without legs and the solid chin",
 test("every complete locale renders its own non-empty replica set, unknown falls back to be", () => {
   const be = dragonStrings("be");
   for (const locale of COMPLETE_UI_LOCALES) {
+    // The catalogue's own entry — a locale silently answered with another
+    // locale's words would pass a non-empty check alone.
+    expect(dragonStrings(locale)).toBe(DRAGON_STRINGS[locale]);
     const strings = dragonStrings(locale);
     for (const key of ["invite", "curious", "cheer", "secret", "demoInvite", "demoCurious", "demoCheer", "demoSecret", "demoHeadOnly"] as const) {
       expect(strings[key].trim()).not.toBe("");

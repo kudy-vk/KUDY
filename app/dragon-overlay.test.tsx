@@ -5,13 +5,20 @@
 import { afterEach, expect, jest, test } from "@jest/globals";
 import { render } from "@testing-library/react-native";
 import { act, screen } from "expo-router/testing-library";
-import { View } from "react-native";
+import { Dimensions, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 
-import { DragonOverlayMount, dragonStrings } from "../components/dragon-overlay";
+import { DRAGON_TOTAL_MS, DragonOverlayMount, dragonFramePose, dragonStrings } from "../components/dragon-overlay";
+import { tokens } from "../components/design-tokens";
 import { dismissDragonReaction, dragonOverlayStore, showDragonCheer, showDragonCurious, showDragonInvite, showDragonSecret, showDragonReaction } from "../controllers/dragon/dragonOverlayController";
 import { flatStyle } from "../test/render-helpers";
 
+// The controllable reduced-motion stub of the reanimated stand-in — the seam
+// the motion suites flip (app/animated-splash-reduced-motion.test.tsx).
+const reducedMotion = useReducedMotion as unknown as { mockReturnValue: (value: boolean) => void };
+
 afterEach(() => {
+  reducedMotion.mockReturnValue(false);
   jest.useRealTimers();
   dismissDragonReaction();
 });
@@ -63,6 +70,9 @@ test("the mount renders the overlay and stays tap-transparent", async () => {
   // The words read the generated catalogue, the SVG stays text-free.
   expect(screen.getByTestId("dragon-speech").props.accessibilityLiveRegion).toBe("polite");
   expect(screen.getByText(dragonStrings("be").invite)).toBeTruthy();
+  // The words are the dragon's voice: the Caveat family token, never the
+  // interface font (the font canon: Caveat only for dragon speech).
+  expect(flatStyle(screen.getByText(dragonStrings("be").invite)).fontFamily).toBe(tokens.fontFamilyDragon);
   // The overlay rides above the screen: absolute fill, no taps ever.
   const overlayStyle = flatStyle(screen.getByTestId("dragon-overlay"));
   expect(overlayStyle.position).toBe("absolute");
@@ -99,5 +109,35 @@ test("the mount's clock re-renders the overlay alone — the host screen stays s
   expect(rendersAtTrigger).toBe(rendersAtIdle);
   expect(hostRenders).toBe(rendersAtTrigger);
   await act(async () => { dismissDragonReaction(); });
+  expect(screen.queryByTestId("dragon-overlay")).toBeNull();
+});
+
+// The mount answers the system's reduced-motion setting (#575): the
+// preference the hook reads reaches the overlay — the reaction opens on its
+// final pose with the replica already visible, the clock samples nothing, and
+// the auto-hide still ends it. Revert check: with the mount's preference cut
+// off the figure opens on its entrance pose and the replica stays hidden.
+test("the mount answers reduced motion with the final pose and no clock", async () => {
+  reducedMotion.mockReturnValue(true);
+  jest.useFakeTimers();
+  const { width, height } = Dimensions.get("window");
+  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" />);
+  await act(async () => { showDragonReaction("secret"); });
+  const figureTransform = (): string => JSON.stringify(flatStyle(screen.getByTestId("dragon-figure")).transform);
+  const final = dragonFramePose("secret", 0, width, height, true);
+  const opened = figureTransform();
+  expect(opened).toBe(JSON.stringify([
+    { translateX: final.figureTranslateX },
+    { translateY: final.figureTranslateY + final.exitDropPx },
+    { rotate: `${final.figureRotate}deg` },
+    { scale: final.figureScale },
+  ]));
+  expect(flatStyle(screen.getByTestId("dragon-speech")).opacity).toBe(1);
+  expect(flatStyle(screen.getByTestId("dragon-shock")).opacity).toBe(1);
+  // No sampling while the scene holds …
+  await act(async () => { jest.advanceTimersByTime(200); });
+  expect(figureTransform()).toBe(opened);
+  // … and the auto-hide still ends the reaction at the total duration.
+  await act(async () => { jest.advanceTimersByTime(DRAGON_TOTAL_MS); });
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });

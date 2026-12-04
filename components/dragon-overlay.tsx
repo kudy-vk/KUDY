@@ -32,18 +32,21 @@ import { StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle }
 import Svg, { Ellipse, G, Path } from "react-native-svg";
 import { useReducedMotion } from "react-native-reanimated";
 
+import { isCompleteUiLocale } from "../contracts/ui-locales.ts";
 import type { DragonReactionKind, DragonStrings } from "../contracts/ui-message-types.ts";
 import { ease, segment } from "./animation-ease";
-import { DRAGON_LAYERS, DRAGON_MOUTHS, DRAGON_LAYER_ORDER, DRAGON_MOUTH_AFTER, type DragonLayerName, type DragonMouthName } from "./dragon-overlay-paths";
+import { DRAGON_LAYERS, DRAGON_MOUTHS, DRAGON_LAYER_ORDER, DRAGON_MOUTH_AFTER, type DragonLayerName, type DragonMouthName, type DragonVectorPath } from "./dragon-overlay-paths";
 import { DRAGON_STRINGS } from "./dragon-strings.generated";
 import { tokens } from "./design-tokens";
 import { ScaledText } from "./scaled-text";
 
 // The words are the generated projection of the canonical records plus the
-// reviewed translations (the G21.25 idiom); an unknown locale falls back to
-// Belarusian, the app's first preference (the runMapStrings idiom).
+// reviewed translations (the G21.25 idiom); a locale outside the complete set
+// falls back to Belarusian, the app's first preference (the runMapStrings
+// idiom). The contract's own guard narrows the lookup — the catalogue's keys
+// are the complete locales, so no locale list is restated here to drift.
 export function dragonStrings(locale: string): DragonStrings {
-  return locale === "nn" ? DRAGON_STRINGS.nn : locale === "rm" ? DRAGON_STRINGS.rm : locale === "ka" ? DRAGON_STRINGS.ka : locale === "hy" ? DRAGON_STRINGS.hy : locale === "az" ? DRAGON_STRINGS.az : locale === "ru" ? DRAGON_STRINGS.ru : locale === "lb" ? DRAGON_STRINGS.lb : locale === "cnr" ? DRAGON_STRINGS.cnr : locale === "is" ? DRAGON_STRINGS.is : locale === "ga" ? DRAGON_STRINGS.ga : locale === "mt" ? DRAGON_STRINGS.mt : locale === "ca" ? DRAGON_STRINGS.ca : locale === "tr" ? DRAGON_STRINGS.tr : locale === "hr" ? DRAGON_STRINGS.hr : locale === "ro" ? DRAGON_STRINGS.ro : locale === "bg" ? DRAGON_STRINGS.bg : locale === "el" ? DRAGON_STRINGS.el : locale === "sr" ? DRAGON_STRINGS.sr : locale === "bs" ? DRAGON_STRINGS.bs : locale === "mk" ? DRAGON_STRINGS.mk : locale === "sq" ? DRAGON_STRINGS.sq : locale === "et" ? DRAGON_STRINGS.et : locale === "lv" ? DRAGON_STRINGS.lv : locale === "sk" ? DRAGON_STRINGS.sk : locale === "hu" ? DRAGON_STRINGS.hu : locale === "sl" ? DRAGON_STRINGS.sl : locale === "it" ? DRAGON_STRINGS.it : locale === "fi" ? DRAGON_STRINGS.fi : locale === "lt" ? DRAGON_STRINGS.lt : locale === "pt" ? DRAGON_STRINGS.pt : locale === "nl" ? DRAGON_STRINGS.nl : locale === "da" ? DRAGON_STRINGS.da : locale === "pl" ? DRAGON_STRINGS.pl : locale === "nb" ? DRAGON_STRINGS.nb : locale === "zh" ? DRAGON_STRINGS.zh : locale === "sv" ? DRAGON_STRINGS.sv : locale === "cs" ? DRAGON_STRINGS.cs : locale === "es" ? DRAGON_STRINGS.es : locale === "fr" ? DRAGON_STRINGS.fr : locale === "de" ? DRAGON_STRINGS.de : locale === "en" ? DRAGON_STRINGS.en : locale === "uk" ? DRAGON_STRINGS.uk : DRAGON_STRINGS.be;
+  return isCompleteUiLocale(locale) ? DRAGON_STRINGS[locale] : DRAGON_STRINGS.be;
 }
 
 // ---- The accepted motion rhythm (mockup beats, ms from the trigger). ----
@@ -277,10 +280,13 @@ export function nextDragonSampleMs(kind: DragonReactionKind, elapsedMs: number):
 }
 
 // ---- The figure: one Svg, the manifest's layers, the chosen mouth. ----
-const VectorPart = memo(function VectorPart({ name }: { name: DragonLayerName }) {
+// The manifest's layers and the three mouths are the same shape — an ordered
+// list of vector paths — so one renderer draws both; the wrappers only pick
+// the list.
+function VectorPaths({ paths }: { paths: readonly DragonVectorPath[] }) {
   return (
     <>
-      {DRAGON_LAYERS[name].map((part, index) =>
+      {paths.map((part, index) =>
         part.ellipse ? (
           <Ellipse
             key={index}
@@ -306,23 +312,23 @@ const VectorPart = memo(function VectorPart({ name }: { name: DragonLayerName })
       )}
     </>
   );
+}
+
+const VectorPart = memo(function VectorPart({ name }: { name: DragonLayerName }) {
+  return <VectorPaths paths={DRAGON_LAYERS[name]} />;
 });
 
 const MouthPart = memo(function MouthPart({ mouth }: { mouth: DragonMouthName }) {
   return (
     <G testID="dragon-mouth">
-      {DRAGON_MOUTHS[mouth].map((part, index) =>
-        part.ellipse ? (
-          <Ellipse key={index} cx={part.ellipse.cx} cy={part.ellipse.cy} rx={part.ellipse.rx} ry={part.ellipse.ry} fill={part.fill} />
-        ) : (
-          <Path key={index} d={part.d} fill={part.fill} stroke={part.stroke} strokeWidth={part.strokeWidth} strokeLinecap={part.strokeLinecap} />
-        ),
-      )}
+      <VectorPaths paths={DRAGON_MOUTHS[mouth]} />
     </G>
   );
 });
 
-export function DragonFigure({
+// memo: the pose moves on the outer container, so between two mouth changes
+// the figure's props are stable and its Svg tree skips a frame's re-render.
+export const DragonFigure = memo(function DragonFigure({
   mouth,
   paws,
   mirrored,
@@ -353,7 +359,7 @@ export function DragonFigure({
       </G>
     </Svg>
   );
-}
+});
 
 // The mockup's fixed art tones (the bubble and marks sit on the light map
 // art like the menu's medallions — theme-independent by the same note).
@@ -467,8 +473,9 @@ export function DragonOverlay({
   };
   const speechText = speech[kind];
   return (
-    // pointerEvents none at every level: the overlay rides above the host
-    // screen without ever taking a tap or a layout slot.
+    // pointerEvents none on the root: it disables the whole subtree with it
+    // (Android PointerEvents.NONE, iOS hitTest) — the overlay rides above the
+    // host screen without ever taking a tap or a layout slot.
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: pose.overlayOpacity }]} testID={testID}>
       {kind === "secret" ? (
         // The finding of the secret chain — the mockup's ✦ marker popping

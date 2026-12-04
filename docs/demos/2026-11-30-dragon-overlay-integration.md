@@ -26,7 +26,7 @@ npx jest components/dragon-overlay.test.tsx app/dragon-overlay.test.tsx app/drag
 
 ```output
 Test Suites: 3 passed, 3 total
-Tests:       24 passed, 24 total
+Tests:       25 passed, 25 total
 ```
 
 Анатомія і рух закраплены тэстамі: адзін Svg з viewBox маніфеста, парадак
@@ -34,8 +34,9 @@ Tests:       24 passed, 24 total
 суцэльны падбародак без лап (контур замацаваны літаралам прынятага набору),
 тры роты, скрынкі фігуркі па маце 344×618 і схаваны старт уводаў справа,
 біты макета (знаходка 150 мс, дракон 620 мс, здзіўленне 1150 мс, рэпліка
-1520 мс), sampling-вокны, трыгер-крама, pointerEvents="none" і
-абсалютнае мацаванне.
+1520 мс), sampling-вокны, мацаванне пад паменшаным рухам, трыгер-крама,
+pointerEvents="none" і абсалютнае мацаванне. Поўны пералік правіл накладкі з
+тэстам, які падае на адкат, — у табліцы ніжэй.
 
 ## Раўнд фіксаў рэвью (2026-12-04)
 
@@ -63,11 +64,34 @@ npx jest app/dragon-overlay.test.tsx -t "host screen stays still" 2>&1 | grep -E
 
 ```output
 PASS app/dragon-overlay.test.tsx
-Tests:       3 skipped, 1 passed, 4 total
+Tests:       4 skipped, 1 passed, 5 total
 ```
 
 Гадзіннік кадраў жыве ў мацаванні накладкі: за 160 мс руху поза фігуркі
 мяняецца, а лік рэндэраў экрана-гаспадара не расце.
+
+## Раўнд 3 рэв'ю (2026-12-04)
+
+Трэцяе рэв'ю знайшло, што праводка паменшанага руху ў мацаванні не пакрыта:
+пінулася толькі чыстая мадэль (`dragonFramePose(…, true)`), а ланцуг
+`useReducedMotion()` → проп `reduceMotion` → гадзіннік ніводны тэст не
+выклікаў — мутацыя `reduceMotion={false}` праходзіла ўсе суіты. Новы тэст
+мацавання ідзе праз той самы шво, што і іншыя motion-суіты рэпо
+(кіраваны stub `useReducedMotion` у `test/reanimated-stand-in.js`):
+
+```bash
+npx jest app/dragon-overlay.test.tsx -t "answers reduced motion" 2>&1 | grep -E "^PASS|Tests:" | sed -E 's/ \([0-9.]+ s\)$//'
+```
+
+```output
+PASS app/dragon-overlay.test.tsx
+Tests:       4 skipped, 1 passed, 5 total
+```
+
+Пры ўключаным паменшаным руху рэакцыя адкрываецца на фінальнай позе
+(паза адкату, пазначаная мадэллю для `reduceMotion`), рэпліка і знак «?!»
+відавочныя адразу, крок гадзінніка нічога не рухае, аўтасхаванне спрацоўвае
+на поўнай працягласці.
 
 ## Раўнд 2 рэвью (2026-12-04)
 
