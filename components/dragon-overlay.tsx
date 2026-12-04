@@ -25,14 +25,14 @@
 // final pose and the replica without the fly-through (the README's note).
 // The whole layer is pointerEvents="none": it never shifts the host screen
 // and never intercepts its taps.
-import { memo, useEffect, useState, useSyncExternalStore } from "react";
+import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Ellipse, G, Path } from "react-native-svg";
 import { useReducedMotion } from "react-native-reanimated";
 
 import type { DragonStrings } from "../contracts/ui-message-types.ts";
 import { ease, segment } from "./animation-ease";
-import { DRAGON_LAYERS, DRAGON_MOUTHS, DRAGON_LAYER_ORDER, type DragonLayerName, type DragonMouthName } from "./dragon-overlay-paths";
+import { DRAGON_LAYERS, DRAGON_MOUTHS, DRAGON_LAYER_ORDER, DRAGON_MOUTH_AFTER, type DragonLayerName, type DragonMouthName } from "./dragon-overlay-paths";
 import { DRAGON_STRINGS } from "./dragon-strings.generated";
 import { tokens } from "./design-tokens";
 import { ScaledText } from "./scaled-text";
@@ -242,20 +242,19 @@ export function dragonFramePose(
 
 // The sampling windows of each reaction: a state update happens only inside
 // them, 32 ms apart (the splash's phase-aware clock; a gap between windows
-// jumps its still hold outright).
+// jumps its still hold outright). A gap must be a real still hold — nothing
+// may move across it.
 const BASIC_WINDOWS: readonly (readonly [number, number])[] = [
   [0, ENTRANCE_MS],
   [ENTRANCE_MS, ENTRANCE_MS + SPEECH_MS],
   [ENTRANCE_MS + SPEECH_MS, EXIT_AT_MS],
   [EXIT_AT_MS, DRAGON_TOTAL_MS],
 ];
-const SECRET_WINDOWS: readonly (readonly [number, number])[] = [
-  [MARKER_AT_MS, MARKER_AT_MS + MARKER_MS],
-  [SHOCK_AT_MS, SHOCK_AT_MS + SHOCK_MS],
-  [SHOCK_AT_MS + SHOCK_MS, SECRET_SPEECH_AT_MS + SPEECH_MS],
-  [SECRET_SPEECH_AT_MS + SPEECH_MS, EXIT_AT_MS],
-  [EXIT_AT_MS, DRAGON_TOTAL_MS],
-];
+// The secret chain never holds still between its beats: the finding pops
+// while the dragon enters and recoils, the shock pops over the recoil's end,
+// the replica rises into the breathing hold. It samples unbroken from the
+// finding to the exit — only the dark start before the finding is still.
+const SECRET_WINDOWS: readonly (readonly [number, number])[] = [[MARKER_AT_MS, DRAGON_TOTAL_MS]];
 
 export function nextDragonSampleMs(kind: DragonReactionKind, elapsedMs: number): number | null {
   for (const [start, end] of kind === "secret" ? SECRET_WINDOWS : BASIC_WINDOWS) {
@@ -328,9 +327,13 @@ export function DragonFigure({
           whole head with its paws together (the splash's facing idiom). */}
       <G testID="dragon-mirror" transform={`translate(512 0) scale(${mirrored ? -1 : 1} 1) translate(-512 0)`}>
         {DRAGON_LAYER_ORDER.filter((name) => name !== "legLeft" && name !== "legRight").map((name) => (
-          <VectorPart key={name} name={name} />
+          // The mouth takes its manifest slot — after the jaw, under the eye
+          // rim — instead of lying over the whole head.
+          <Fragment key={name}>
+            <VectorPart name={name} />
+            {name === DRAGON_MOUTH_AFTER ? <MouthPart mouth={mouth} /> : null}
+          </Fragment>
         ))}
-        <MouthPart mouth={mouth} />
         {/* The legs last — the manifest's overlay order; skipped together, the
             chin below them has no cutouts and stays solid. */}
         {paws ? <VectorPart name="legLeft" /> : null}
@@ -565,7 +568,8 @@ export function DragonOverlay({
 // host screen passes (the GuideHintMount idiom — the component zone keeps no
 // runtime controller imports), owns the phase-aware clock and renders nothing
 // while the overlay is idle. The auto-hide rides the same clock: at the total
-// duration it calls the binding's dismiss.
+// duration it calls the binding's dismiss. The clock's samples are the mount's
+// own state — a frame re-renders the overlay alone, never the host screen.
 interface DragonOverlayBinding {
   readonly kind: DragonReactionKind | null;
   readonly paws: boolean;
@@ -580,17 +584,16 @@ const passGetState = (): DragonOverlayBinding | null => null;
 export function DragonOverlayMount({
   store,
   locale,
-  now,
 }: {
   store: {
     readonly subscribe: (listener: () => void) => () => void;
     readonly getState: () => DragonOverlayBinding;
   } | null | undefined;
   locale: string;
-  now: number | null;
 }) {
   const state = useSyncExternalStore(store?.subscribe ?? passSubscribe, store?.getState ?? passGetState);
   const reduceMotion = useReducedMotion() ?? false;
+  const now = useDragonOverlayClock(store, state, reduceMotion);
   const { width, height } = useWindowDimensions();
   if (!state || state.kind === null) return null;
   const strings = dragonStrings(locale);
@@ -608,20 +611,16 @@ export function DragonOverlayMount({
   );
 }
 
-// The clock of a playing reaction — the screens' one sampling loop, the
-// animated-splash driver idiom (app/index.tsx): phase-aware setTimeout steps
-// through nextDragonSampleMs while something moves, the dismiss rides the
-// same loop at the total duration, and reduced motion answers the final pose
-// without any sampling. Exported as a hook so the host screen owns the clock
-// state the way it owns the splash's elapsedMs.
-export function useDragonOverlayClock(
-  store: {
-    readonly subscribe: (listener: () => void) => () => void;
-    readonly getState: () => DragonOverlayBinding;
-  } | null | undefined,
+// The clock of a playing reaction — the animated-splash driver idiom
+// (app/index.tsx): phase-aware setTimeout steps through nextDragonSampleMs
+// while something moves, the dismiss rides the same loop at the total
+// duration, and reduced motion answers the final pose without any sampling.
+// Private to the mount: the samples live in the mount's own state.
+function useDragonOverlayClock(
+  store: { readonly getState: () => DragonOverlayBinding } | null | undefined,
+  state: DragonOverlayBinding | null,
   reduceMotion: boolean,
 ): number | null {
-  const state = useSyncExternalStore(store?.subscribe ?? passSubscribe, store?.getState ?? passGetState);
   const [now, setNow] = useState<number | null>(null);
   const kind = state?.kind ?? null;
   const nonce = state?.nonce ?? 0;

@@ -86,10 +86,11 @@ export type DragonLayerName =
   | "legLeft"
   | "legRight";
 
-// The manifest layerOrder restated as the render sequence: the mouth renders
-// where the manifest places it (between jaw and eye-rim), the legs last —
-// reverting the order moves a layer in front of another and fails the render
-// test.
+// The manifest layerOrder restated as the render sequence of the fixed
+// layers, the legs last — reverting the order moves a layer in front of
+// another and fails the render test. The mouth is not a fixed layer: it takes
+// its own manifest slot right after this one.
 export const DRAGON_LAYER_ORDER: readonly DragonLayerName[] = [
   "hornNear", "hornFar", "chin", "face", "eyeWhites", "pupils", "jaw", "eyeRim", "legLeft", "legRight",
 ] as const;
+export const DRAGON_MOUTH_AFTER: DragonLayerName = "jaw";

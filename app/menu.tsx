@@ -1,7 +1,6 @@
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useServices, useUiLocale } from "./_layout";
@@ -9,7 +8,7 @@ import { AdContainer } from "../components/ad-container";
 import { CityPanorama } from "../components/city-panorama";
 import { LanguageOnboardingSheet } from "../components/language-onboarding-sheet";
 import { HomeMapMenu, cityMenuConfig } from "../components/city-map-menu";
-import { DragonOverlayMount, dragonStrings, useDragonOverlayClock } from "../components/dragon-overlay";
+import { DragonOverlayMount, dragonStrings } from "../components/dragon-overlay";
 import { tokens } from "../components/design-tokens";
 import { PressableSurface } from "../components/pressable-surface";
 import { ScaledText } from "../components/scaled-text";
@@ -54,11 +53,6 @@ export default function Menu() {
   const [visit, setVisit] = useState(0);
   const [revealedVisit, setRevealedVisit] = useState<number | null>(null);
   const [focused, setFocused] = useState(false);
-  // The dragon overlay's sampling clock — the screen owns it the way the
-  // splash route owns elapsedMs (the animated-splash driver idiom); the
-  // reduced-motion read matches the splash route's.
-  const reduceMotion = useReducedMotion() ?? false;
-  const dragonNow = useDragonOverlayClock(dragonOverlayStore, reduceMotion);
   useFocusEffect(useCallback(() => {
     setVisit(value => value + 1);
     setFocused(true);
@@ -111,9 +105,9 @@ export default function Menu() {
         <AdContainer loaded={false} testID="menu-ad" />
       </View>
       {/* The dragon overlay plays over the assembled screen only when a
-          reaction is triggered; idle it renders nothing. The screen holds
-          the sampling clock and hands the frame time down. */}
-      <DragonOverlayMount store={dragonOverlayStore} locale={locale} now={dragonNow} />
+          reaction is triggered; idle it renders nothing. The mount owns its
+          sampling clock, so the screen itself never re-renders per frame. */}
+      <DragonOverlayMount store={dragonOverlayStore} locale={locale} />
       {needsOnboarding ? <LanguageOnboardingSheet uiLocale={services.uiLocale} /> : null}
       {process.env.EXPO_PUBLIC_DEMO_MODE === "1" && !needsOnboarding ? <DragonDemoTriggers locale={locale} topInset={insets.top} /> : null}
     </ScreenSurface>

@@ -17,7 +17,7 @@ import {
   dragonStrings,
   nextDragonSampleMs,
 } from "./dragon-overlay";
-import { DRAGON_LAYER_ORDER, DRAGON_LAYERS, DRAGON_MOUTHS } from "./dragon-overlay-paths";
+import { DRAGON_LAYER_ORDER, DRAGON_LAYERS, DRAGON_MOUTHS, type DragonLayerName } from "./dragon-overlay-paths";
 import { COMPLETE_UI_LOCALES } from "../contracts/ui-locales";
 import { flatStyle, getAllByType } from "../test/render-helpers";
 
@@ -59,6 +59,23 @@ test("the figure is one Svg with the manifest viewBox and the manifest layer ord
   // DRAGON_LAYER_ORDER is the render sequence — reverting it moves a layer
   // in front of another (the mouth would hide behind the eye rim).
   expect(DRAGON_LAYER_ORDER.slice(0, 8)).toEqual(["hornNear", "hornFar", "chin", "face", "eyeWhites", "pupils", "jaw", "eyeRim"]);
+});
+
+test("the rendered nodes follow the manifest order — the mouth sits between the jaw and the eye rim", async () => {
+  // Read the SVG tree itself, not the order array: a mouth drawn over the eye
+  // rim keeps the array intact and only shows in the node sequence.
+  const dOf = (parts: readonly { d?: string }[]): string[] => parts.map((part) => part.d as string);
+  const renderedDs = (): string[] => figurePaths(screen.getByTestId("dragon-mirror")).map((path) => (path.props as { d: string }).d);
+  const headLayers: readonly DragonLayerName[] = ["hornNear", "hornFar", "chin", "face", "eyeWhites", "pupils", "jaw"];
+  const head = headLayers.flatMap((name) => DRAGON_LAYERS[name]);
+  const withPaws = await render(<DragonFigure mouth="open" paws mirrored={false} />);
+  expect(renderedDs()).toEqual([
+    ...dOf(head), ...dOf(DRAGON_MOUTHS.open), ...dOf(DRAGON_LAYERS.eyeRim), ...dOf(DRAGON_LAYERS.legLeft), ...dOf(DRAGON_LAYERS.legRight),
+  ]);
+  // Without paws the same sequence ends at the eye rim.
+  await withPaws.unmount();
+  await render(<DragonFigure mouth="smile" paws={false} mirrored />);
+  expect(renderedDs()).toEqual([...dOf(head), ...dOf(DRAGON_MOUTHS.smile), ...dOf(DRAGON_LAYERS.eyeRim)]);
 });
 
 test("the chin stays solid without paws and the legs both vanish", async () => {
@@ -171,11 +188,15 @@ test("the reaction exits after its hold and the sample windows cover only the mo
   expect(nextDragonSampleMs("invite", 0)).toBe(32);
   expect(nextDragonSampleMs("invite", 719)).toBe(720);
   expect(nextDragonSampleMs("invite", 1_070)).toBe(1_102);
-  expect(nextDragonSampleMs("secret", 800)).toBe(1_150);
-  expect(nextDragonSampleMs("secret", 5_199)).toBe(5_200);
+  // The secret waits only for its dark start: from the finding on, every
+  // frame is one step after the previous one (an 800 → 1150 jump here froze
+  // the dragon mid-entrance for 350 ms).
+  expect(nextDragonSampleMs("secret", 149)).toBe(150);
+  expect(nextDragonSampleMs("secret", 800)).toBe(832);
+  expect(nextDragonSampleMs("secret", 5_199)).toBe(5_231);
   expect(nextDragonSampleMs("invite", DRAGON_TOTAL_MS)).toBeNull();
-  // Fewer scene updates than a fixed 32 ms interval: the secret's still holds
-  // jump outright (150–800 finding hold excluded by design).
+  // Fewer scene updates than a fixed 32 ms interval: the still holds jump
+  // outright (the secret's dark start is one).
   let elapsed = 0;
   let samples = 0;
   for (;;) {
@@ -186,6 +207,24 @@ test("the reaction exits after its hold and the sample windows cover only the mo
     elapsed = next;
   }
   expect(samples).toBeLessThan(Math.floor(DRAGON_TOTAL_MS / 32));
+});
+
+// The clock contract behind every smooth reaction: wherever the pose moves,
+// the next frame is at most one step away. A window that opens a gap over a
+// moving part (the secret's former 800–1150 hole) fails here by itself.
+test("every moving moment of every reaction gets its next frame within 32 ms", () => {
+  const STEP = 8;
+  for (const kind of ["invite", "curious", "cheer", "secret"] as const) {
+    for (let elapsed = 0; elapsed + STEP <= DRAGON_TOTAL_MS; elapsed += STEP) {
+      const before = dragonFramePose(kind, elapsed, W, H);
+      const after = dragonFramePose(kind, elapsed + STEP, W, H);
+      const moves = (Object.keys(before) as (keyof typeof before)[]).some((key) => Math.abs(before[key] - after[key]) > 1e-9);
+      if (!moves) continue;
+      expect(nextDragonSampleMs(kind, elapsed)).toBeLessThanOrEqual(elapsed + 32);
+    }
+  }
+  // The secret does hold still exactly once: before its finding pops.
+  expect(nextDragonSampleMs("secret", 0)).toBe(150);
 });
 
 test("the secret stage renders follow the frame time: finding first, replica last", async () => {

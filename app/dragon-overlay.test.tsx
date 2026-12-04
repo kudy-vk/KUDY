@@ -1,10 +1,11 @@
 // The dragon overlay's trigger and mount behavior — the app-zone render
 // suite (it may import controllers): the pure store lifecycle, the mount
-// rendering from the screen's frame time with the tap-transparent absolute
-// fill, and the store-driven restart semantics.
+// rendering on its own clock with the tap-transparent absolute fill, and the
+// store-driven restart semantics.
 import { afterEach, expect, jest, test } from "@jest/globals";
 import { render } from "@testing-library/react-native";
 import { act, screen } from "expo-router/testing-library";
+import { View } from "react-native";
 
 import { DragonOverlayMount, dragonStrings } from "../components/dragon-overlay";
 import { dismissDragonReaction, dragonOverlayStore, showDragonCheer, showDragonCurious, showDragonInvite, showDragonSecret, showDragonReaction } from "../controllers/dragon/dragonOverlayController";
@@ -52,8 +53,8 @@ test("the named animation triggers set their kind and keep the feature off until
   expect(dragonOverlayStore.getState().kind).toBeNull();
 });
 
-test("the mount renders the overlay from the screen's frame time and stays tap-transparent", async () => {
-  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" now={null} />);
+test("the mount renders the overlay and stays tap-transparent", async () => {
+  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" />);
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
   // One async act turns both the store commit and its scheduler flush.
   await act(async () => { showDragonReaction("invite"); });
@@ -65,6 +66,37 @@ test("the mount renders the overlay from the screen's frame time and stays tap-t
   const overlayStyle = flatStyle(screen.getByTestId("dragon-overlay"));
   expect(overlayStyle.position).toBe("absolute");
   expect(screen.getByTestId("dragon-overlay").props.pointerEvents).toBe("none");
+  await act(async () => { dismissDragonReaction(); });
+  expect(screen.queryByTestId("dragon-overlay")).toBeNull();
+});
+
+// The clock belongs to the mount (voka #553: a screen-owned clock re-rendered
+// the whole host screen on every sample). Each sample moves the figure inside
+// the mount; the host renders for the trigger commit only — never per frame.
+test("the mount's clock re-renders the overlay alone — the host screen stays still between frames", async () => {
+  jest.useFakeTimers();
+  let hostRenders = 0;
+  function Host() {
+    hostRenders += 1;
+    return (
+      <View testID="host-screen">
+        <DragonOverlayMount store={dragonOverlayStore} locale="be" />
+      </View>
+    );
+  }
+  await render(<Host />);
+  const rendersAtIdle = hostRenders;
+  await act(async () => { showDragonReaction("invite"); });
+  const rendersAtTrigger = hostRenders;
+  expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
+  const pose = (): string => JSON.stringify(flatStyle(screen.getByTestId("dragon-figure")).transform);
+  const poseAtTrigger = pose();
+  await act(async () => { jest.advanceTimersByTime(160); });
+  // The frame advanced inside the mount …
+  expect(pose()).not.toBe(poseAtTrigger);
+  // … and the host rendered neither for the trigger nor for a sample.
+  expect(rendersAtTrigger).toBe(rendersAtIdle);
+  expect(hostRenders).toBe(rendersAtTrigger);
   await act(async () => { dismissDragonReaction(); });
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });
