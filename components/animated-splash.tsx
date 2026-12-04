@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Svg, { ClipPath, Defs, Ellipse, G, Path, Rect } from "react-native-svg";
 
 import paths from "../assets/kudy-splash/dragon-paths.json";
+import { ease, segment } from "./animation-ease";
 import { tokens } from "./design-tokens";
 
 export const SPLASH_DURATION_MS = 7_000;
@@ -10,15 +11,6 @@ export const SPLASH_DURATION_MS = 7_000;
 const paper = "#F5EDDF";
 const muzzle = "#e4bd8f";
 const face = "#743d25";
-
-function ease(value: number): number {
-  const x = Math.max(0, Math.min(1, value));
-  return x * x * (3 - 2 * x);
-}
-
-function segment(time: number, start: number, end: number, from: number, to: number): number {
-  return from + (to - from) * ease((time - start) / (end - start));
-}
 
 const Part = memo(function Part({ name }: { name: keyof typeof paths }) {
   const part = paths[name];

@@ -20,6 +20,7 @@ import { nearbyStrings } from '../controllers/nearby/nearbySurfaceController.ts'
 import { offerStrings } from '../controllers/commerce/commerceController.ts';
 import { feedbackStrings } from '../controllers/useFeedbackController.ts';
 import { ABOUT_CITY_STRINGS } from '../components/about-city-strings.generated.ts';
+import { DRAGON_STRINGS } from '../components/dragon-strings.generated.ts';
 
 const CATALOGS = {
   'native.chrome': () => uiStrings('be'),
@@ -32,6 +33,9 @@ const CATALOGS = {
   // Issue #200/#252: the aboutCity guide's words live in the generated
   // be+en projection; the be catalogue mirrors the canonical be records.
   'native.aboutCity': () => ABOUT_CITY_STRINGS.be,
+  // The dragon overlay's reaction replicas (2026-11-29): the generated
+  // full-locale projection; the SVG carries no text.
+  'native.dragon': () => DRAGON_STRINGS.be,
 };
 
 function leaf(obj, path) {

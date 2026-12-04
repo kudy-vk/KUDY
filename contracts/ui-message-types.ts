@@ -230,6 +230,33 @@ export interface GuideHintStrings {
   readonly dismiss: string;
 }
 
+// The dragon-overlay integration (2026-11-29, option A per the owner's
+// decision of 2026-11-29 — docs/design/brand/decisions.md#dragon-option-a —
+// and the accepted set local-design/dragon-overlay-2026-11-29/option-a-components/README.md).
+// The four named reactions (owner's decision of 2026-11-30, same record): one
+// declaration for the component zone and the controller zone.
+export type DragonReactionKind = "invite" | "curious" | "cheer" | "secret";
+
+// The four reaction replicas the overlay shows in its speech bubble. The words
+// are the generated projection of the canonical records plus the reviewed
+// translations (the G21.25 single-source idiom); the SVG carries no text.
+// The secret replica's real trigger event is still pending (decision B10 in
+// docs/design/brand/decisions.md) — the words exist ahead of that event.
+export interface DragonStrings {
+  readonly invite: string;
+  readonly curious: string;
+  readonly cheer: string;
+  readonly secret: string;
+  // The demo-trigger labels (EXPO_PUBLIC_DEMO_MODE builds only): the four
+  // scene names from the accepted mockup's choice buttons plus the
+  // anatomy-check button (head without paws, the solid chin).
+  readonly demoInvite: string;
+  readonly demoCurious: string;
+  readonly demoCheer: string;
+  readonly demoSecret: string;
+  readonly demoHeadOnly: string;
+}
+
 // Issue #200/#252 — the words of the «Пра горад» guide (opened from the map
 // menu's reserve-1 fragment). The verified fact lines embed their own
 // check-date claims — the sources table beside the guide

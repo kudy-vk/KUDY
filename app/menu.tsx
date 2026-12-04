@@ -8,13 +8,17 @@ import { AdContainer } from "../components/ad-container";
 import { CityPanorama } from "../components/city-panorama";
 import { LanguageOnboardingSheet } from "../components/language-onboarding-sheet";
 import { HomeMapMenu, cityMenuConfig } from "../components/city-map-menu";
+import { DragonOverlayMount, dragonStrings } from "../components/dragon-overlay";
 import { tokens } from "../components/design-tokens";
+import { PressableSurface } from "../components/pressable-surface";
 import { ScaledText } from "../components/scaled-text";
 import { useScreenStyles } from "../components/screen-styles";
 import { useThemeTokens } from "../components/theme";
 import { WalkButton } from "../components/walk-button";
 import { uiStrings } from "../components/ui-strings";
 import { ScreenSurface } from "../components/screen-surface";
+import { dragonOverlayStore, showDragonCheer, showDragonCurious, showDragonInvite, showDragonReaction, showDragonSecret } from "../controllers/dragon/dragonOverlayController";
+import type { DragonReactionKind } from "../contracts/ui-message-types.ts";
 
 // Issue #216 (M11) — the main screen per the approved mocket menu.html:
 // the header (brand, city name on the right, the walk button), the «Куды
@@ -24,7 +28,11 @@ import { ScreenSurface } from "../components/screen-surface";
 // free space, and the ad zone always last (M6). No scrolling: the map fits
 // its block — the square 1600×1600 drawing area is sized to the smaller of
 // the canvas sides, the letterbox stays transparent like the mockup's dark
-// phone. The screen never makes network requests and renders no dragon.
+// phone. The screen never makes network requests and renders no dragon of
+// its own; the option-A dragon overlay (components/dragon-overlay.tsx) may
+// play over the assembled screen when a reaction is triggered — while idle
+// it renders nothing and takes no taps (pointerEvents none). The demo
+// trigger row below appears only in EXPO_PUBLIC_DEMO_MODE builds.
 // M1/README verdict, pinned by a test: the block height is 5/8 of the FULL
 // screen height minus the status-bar inset.
 export function menuTopBlockHeight(height: number, statusInset: number): number {
@@ -97,8 +105,58 @@ export default function Menu() {
         </View>
         <AdContainer loaded={false} testID="menu-ad" />
       </View>
+      {/* The dragon overlay plays over the assembled screen only when a
+          reaction is triggered; idle it renders nothing. The mount owns its
+          sampling clock, so the screen itself never re-renders per frame. */}
+      <DragonOverlayMount store={dragonOverlayStore} locale={locale} />
       {needsOnboarding ? <LanguageOnboardingSheet uiLocale={services.uiLocale} /> : null}
+      {process.env.EXPO_PUBLIC_DEMO_MODE === "1" && !needsOnboarding ? <DragonDemoTriggers locale={locale} topInset={insets.top} /> : null}
     </ScreenSurface>
+  );
+}
+
+// The demo trigger row (EXPO_PUBLIC_DEMO_MODE builds only): the explicit way
+// to call each NAMED animation while nothing in production calls them yet —
+// the future events are named in the controller (the secret chain waits for
+// the B10 secret-points decision). The four scene names are the accepted
+// mockup's choice-button words; the fifth is the anatomy check (head without
+// paws — the chin stays solid). The row floats over the heading and lets
+// taps pass between its buttons (pointerEvents box-none).
+const DEMO_TRIGGERS: readonly { readonly kind: DragonReactionKind | "head-only"; readonly labelKey: "demoInvite" | "demoCurious" | "demoCheer" | "demoSecret" | "demoHeadOnly" }[] = [
+  { kind: "invite", labelKey: "demoInvite" },
+  { kind: "curious", labelKey: "demoCurious" },
+  { kind: "cheer", labelKey: "demoCheer" },
+  { kind: "secret", labelKey: "demoSecret" },
+  { kind: "head-only", labelKey: "demoHeadOnly" },
+];
+
+function DragonDemoTriggers({ locale, topInset }: { locale: string; topInset: number }) {
+  const words = dragonStrings(locale);
+  return (
+    <View pointerEvents="box-none" style={[styles.demoTriggers, { top: topInset + 52 }]} testID="dragon-demo-triggers">
+      {DEMO_TRIGGERS.map((trigger) => (
+        <PressableSurface
+          key={trigger.kind}
+          accessibilityRole="button"
+          accessibilityLabel={words[trigger.labelKey]}
+          onPress={() =>
+            trigger.kind === "head-only"
+              ? showDragonReaction("invite", { paws: false })
+              : trigger.kind === "invite"
+                ? showDragonInvite()
+                : trigger.kind === "curious"
+                  ? showDragonCurious()
+                  : trigger.kind === "cheer"
+                    ? showDragonCheer()
+                    : showDragonSecret()
+          }
+          style={styles.demoTrigger}
+          testID={`btn-dragon-demo-${trigger.kind}`}
+        >
+          <ScaledText style={styles.demoTriggerText}>{words[trigger.labelKey]}</ScaledText>
+        </PressableSurface>
+      ))}
+    </View>
   );
 }
 
@@ -113,4 +171,9 @@ const styles = StyleSheet.create({
   city: { fontSize: 13 },
   canvas: { flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center" },
   rest: { flex: 1, minHeight: 0, justifyContent: "flex-end", overflow: "hidden" },
+  // The demo trigger pills (EXPO_PUBLIC_DEMO_MODE only): they float over the
+  // heading strip, taps pass between them to the screen below.
+  demoTriggers: { position: "absolute", left: 12, right: 12, flexDirection: "row", flexWrap: "wrap", gap: 6, zIndex: 20 },
+  demoTrigger: { borderRadius: 999, borderWidth: 1, borderColor: tokens.colorLine, backgroundColor: "rgba(250,247,242,0.92)", paddingHorizontal: 10, paddingVertical: 5 },
+  demoTriggerText: { color: tokens.colorInk, fontSize: 12 },
 });
