@@ -1,7 +1,7 @@
 // The menu-screen integration of the dragon overlay (renderRouter-only
 // suite): the overlay hosts idle without rendering or shifting the menu, and
 // the EXPO_PUBLIC_DEMO_MODE trigger row plays the reactions over the same
-// screen. Lives in app/ (the render suites there may import controllers; the
+// screen — each pill its own. Lives in app/ (the render suites there may import controllers; the
 // components/ zone stays controller-free — the arch gate) and stays apart
 // from the component suite so one render mechanism (the router's) runs per
 // jest module — mixing it with plain RNTL render in one file interleaves the
@@ -12,8 +12,12 @@ import { act, fireEvent, renderRouter, screen, within } from "expo-router/testin
 // the fake clock replaces.
 import { setImmediate as nodeSetImmediate, setTimeout as nodeSetTimeout } from "timers";
 
-import { DRAGON_TOTAL_MS } from "../components/dragon-overlay";
+import { Dimensions } from "react-native";
+
+import { DRAGON_TOTAL_MS, dragonStrings } from "../components/dragon-overlay";
+import { DRAGON_MOUTHS, type DragonMouthName } from "../components/dragon-overlay-paths";
 import { tokens } from "../components/design-tokens";
+import type { DragonReactionKind } from "../contracts/ui-message-types";
 import Menu from "./menu";
 import { createServices } from "../controllers/createServices";
 import { dismissDragonReaction, dragonOverlayStore } from "../controllers/dragon/dragonOverlayController";
@@ -125,16 +129,39 @@ test("the demo build shows the trigger row and plays the reactions over the menu
   try {
     await renderRouter({ ...frameRoutes(), menu: Menu }, { initialUrl: "/menu" });
     expect(screen.getByTestId("dragon-demo-triggers")).toBeTruthy();
-    // The demo secret triggers the full chain with the finding marker; the
-    // store commit rides one async act.
-    await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-secret")); });
-    expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
-    expect(screen.getByTestId("dragon-marker")).toBeTruthy();
-    expect(screen.getByTestId("dragon-figure")).toBeTruthy();
+    // Each pill is named with the catalogue's own word for its scene and
+    // calls its own NAMED animation. The scene is identified by what it
+    // draws — the figure box, the mirror, the mouth, the finding of the
+    // secret chain — never by the store: a pill wired to a neighbour's
+    // reaction commits a kind all the same and draws the wrong dragon.
+    const { width } = Dimensions.get("window");
+    const words = dragonStrings("be");
+    const scenes: readonly (readonly [DragonReactionKind, "demoInvite" | "demoCurious" | "demoCheer" | "demoSecret", number, boolean, DragonMouthName])[] = [
+      ["invite", "demoInvite", 244, false, "smile"],
+      ["curious", "demoCurious", 244, true, "open"],
+      ["cheer", "demoCheer", 275, false, "open"],
+      ["secret", "demoSecret", 265, false, "shock"],
+    ];
+    for (const [scene, word, mockupBox, mirrored, mouth] of scenes) {
+      const pill = screen.getByTestId(`btn-dragon-demo-${scene}`);
+      expect(within(pill).getByText(words[word])).toBeTruthy();
+      // The store commit rides one async act.
+      await act(async () => { fireEvent.press(pill); });
+      // The mockup box widths are over its 344 px phone.
+      expect((flatStyle(screen.getByTestId("dragon-figure")).width as number) / width).toBeCloseTo(mockupBox / 344, 6);
+      expect(JSON.stringify(screen.getByTestId("dragon-mirror").props.matrix).includes("-")).toBe(mirrored);
+      const mouthParts = svgNodes(screen.getByTestId("dragon-mouth"));
+      expect(svgNodes(screen.getByTestId("dragon-mouth"), "RNSVGEllipse")).toHaveLength(mouth === "shock" ? 1 : 0);
+      if (mouth !== "shock") expect(mouthParts[0].props.d).toBe(DRAGON_MOUTHS[mouth][0].d);
+      expect(screen.queryByTestId("dragon-marker") !== null).toBe(scene === "secret");
+    }
+    // The scenes carry the paws (13 drawn parts — the shock mouth is the one
+    // ellipse); the anatomy check shows the head without them — 9.
+    const drawnParts = () =>
+      svgNodes(screen.getByTestId("dragon-figure")).length + svgNodes(screen.getByTestId("dragon-figure"), "RNSVGEllipse").length;
+    expect(drawnParts()).toBe(13);
     await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-head-only")); });
-    expect(svgNodes(screen.getByTestId("dragon-figure"))).toHaveLength(9);
-    await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-invite")); });
-    expect(svgNodes(screen.getByTestId("dragon-figure"))).toHaveLength(13);
+    expect(drawnParts()).toBe(9);
     // The trigger row never blocks the screen between its buttons.
     expect(screen.getByTestId("dragon-demo-triggers").props.pointerEvents).toBe("box-none");
     // The pills speak the interface's font — Caveat stays the dragon's voice alone.

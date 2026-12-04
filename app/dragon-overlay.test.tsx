@@ -1,12 +1,25 @@
 // The dragon overlay's trigger and mount behavior — the app-zone render
 // suite (it may import controllers): the pure store lifecycle, the mount
-// rendering on its own clock with the tap-transparent absolute fill, and the
-// store-driven restart semantics.
+// rendering on its own clock with the tap-transparent absolute fill, the
+// store-driven restart semantics, what one frame re-renders, and the
+// auto-hide at the total duration.
 import { afterEach, expect, jest, test } from "@jest/globals";
 import { render } from "@testing-library/react-native";
 import { act, screen } from "expo-router/testing-library";
 import { Dimensions, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
+import { createElement as mockCreateElement } from "react";
+import SvgProbe from "react-native-svg";
+
+// The probe for what a frame re-renders. The figure's Svg and the bubble's
+// tail Svg are the overlay's two Svg elements, so counting the renders of
+// the real Svg (the wrapper hands it its props unchanged) tells the
+// figure's tree from the bubble's.
+jest.mock("react-native-svg", () => {
+  const actual = jest.requireActual<typeof import("react-native-svg")>("react-native-svg");
+  const Probe = jest.fn((props: object) => mockCreateElement(actual.default, props));
+  return { ...actual, __esModule: true, default: Probe };
+});
 
 import { DRAGON_TOTAL_MS, DragonOverlayMount, dragonFramePose, dragonStrings } from "../components/dragon-overlay";
 import { tokens } from "../components/design-tokens";
@@ -17,10 +30,15 @@ import { flatStyle } from "../test/render-helpers";
 // the motion suites flip (app/animated-splash-reduced-motion.test.tsx).
 const reducedMotion = useReducedMotion as unknown as { mockReturnValue: (value: boolean) => void };
 
+const svgRenders = SvgProbe as unknown as jest.Mock;
+const rendersOf = (testID: string): number =>
+  svgRenders.mock.calls.filter(([props]) => (props as { testID?: string }).testID === testID).length;
+
 afterEach(() => {
   reducedMotion.mockReturnValue(false);
   jest.useRealTimers();
   dismissDragonReaction();
+  svgRenders.mockClear();
 });
 
 test("the trigger store restarts a playing reaction and dismisses", () => {
@@ -69,10 +87,15 @@ test("the mount renders the overlay and stays tap-transparent", async () => {
   expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
   // The words read the generated catalogue, the SVG stays text-free.
   expect(screen.getByTestId("dragon-speech").props.accessibilityLiveRegion).toBe("polite");
-  expect(screen.getByText(dragonStrings("be").invite)).toBeTruthy();
+  const words = screen.getByText(dragonStrings("be").invite);
+  expect(words).toBeTruthy();
   // The words are the dragon's voice: the Caveat family token, never the
-  // interface font (the font canon: Caveat only for dragon speech).
-  expect(flatStyle(screen.getByText(dragonStrings("be").invite)).fontFamily).toBe(tokens.fontFamilyDragon);
+  // interface font (the font canon: Caveat only for dragon speech), in the
+  // mockup's ink — and user-facing Text: capped at the canon's big-text
+  // factor (G06.05 — ScaledText, never the raw Text).
+  expect(flatStyle(words).fontFamily).toBe(tokens.fontFamilyDragon);
+  expect(flatStyle(words).color).toBe("#743d25");
+  expect(words.props.maxFontSizeMultiplier).toBe(tokens.fontBigTextFactor);
   // The overlay rides above the screen: absolute fill, no taps ever.
   const overlayStyle = flatStyle(screen.getByTestId("dragon-overlay"));
   expect(overlayStyle.position).toBe("absolute");
@@ -89,8 +112,10 @@ test("the mount renders the overlay and stays tap-transparent", async () => {
 
 // The clock belongs to the mount (voka #553: a screen-owned clock re-rendered
 // the whole host screen on every sample). Each sample moves the figure inside
-// the mount; the host renders for the trigger commit only — never per frame.
-test("the mount's clock re-renders the overlay alone — the host screen stays still between frames", async () => {
+// the mount; the host renders for the trigger commit only — never per frame,
+// and neither does the figure's Svg tree: its props are stable from frame to
+// frame (the pose rides the container above it), so its memo skips the frame.
+test("one frame re-renders the pose container alone — the host screen and the figure's tree stay still", async () => {
   jest.useFakeTimers();
   let hostRenders = 0;
   function Host() {
@@ -106,6 +131,9 @@ test("the mount's clock re-renders the overlay alone — the host screen stays s
   await act(async () => { showDragonReaction("invite"); });
   const rendersAtTrigger = hostRenders;
   expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
+  // The trigger mounted the figure's Svg tree once.
+  const svgRendersAtTrigger = svgRenders.mock.calls.length;
+  expect(rendersOf("dragon-figure-svg")).toBe(1);
   const pose = (): string => JSON.stringify(flatStyle(screen.getByTestId("dragon-figure")).transform);
   const poseAtTrigger = pose();
   await act(async () => { jest.advanceTimersByTime(160); });
@@ -114,7 +142,34 @@ test("the mount's clock re-renders the overlay alone — the host screen stays s
   // … and the host rendered neither for the trigger nor for a sample.
   expect(rendersAtTrigger).toBe(rendersAtIdle);
   expect(hostRenders).toBe(rendersAtTrigger);
+  // The frame re-rendered the overlay (the tail's Svg rode it) …
+  expect(svgRenders.mock.calls.length).toBeGreaterThan(svgRendersAtTrigger);
+  // … and not the figure's tree: still the trigger's single render.
+  expect(rendersOf("dragon-figure-svg")).toBe(1);
   await act(async () => { dismissDragonReaction(); });
+  expect(screen.queryByTestId("dragon-overlay")).toBeNull();
+});
+
+// The auto-hide belongs to the mount's clock and fires at the total
+// duration — after the exit has run. Revert checks: a hide at the exit's
+// start unmounts the overlay while it is still fading, and a dropped exit
+// drop leaves the figure standing at its place mid-exit.
+test("the auto-hide waits for the exit to finish and unmounts at the total duration", async () => {
+  jest.useFakeTimers();
+  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" />);
+  await act(async () => { showDragonReaction("invite"); });
+  expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
+  // Inside the exit, 120 ms before the total duration: still mounted and
+  // mid-fade …
+  await act(async () => { jest.advanceTimersByTime(DRAGON_TOTAL_MS - 120); });
+  const fading = flatStyle(screen.getByTestId("dragon-overlay"));
+  expect(fading.opacity).toBeGreaterThan(0);
+  expect(fading.opacity).toBeLessThan(1);
+  // … and mid-drop: the figure has fallen below its place.
+  const dropping = flatStyle(screen.getByTestId("dragon-figure")).transform as { translateY: number }[];
+  expect(dropping[1].translateY).toBeGreaterThan(0);
+  // The total duration ends it with nobody calling dismiss.
+  await act(async () => { jest.advanceTimersByTime(120 + 32); });
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });
 
@@ -140,10 +195,19 @@ test("the mount answers reduced motion with the final pose and no clock", async 
   ]));
   expect(flatStyle(screen.getByTestId("dragon-speech")).opacity).toBe(1);
   expect(flatStyle(screen.getByTestId("dragon-shock")).opacity).toBe(1);
-  // No sampling while the scene holds …
-  await act(async () => { jest.advanceTimersByTime(200); });
+  // No sampling while the scene holds: a second of clock adds no render to
+  // the trigger's (a sampling loop re-renders the mount per frame) and
+  // leaves the final pose standing through a moment where the full motion
+  // would be mid-entrance …
+  const svgRendersAtTrigger = svgRenders.mock.calls.length;
+  expect(svgRendersAtTrigger).toBeGreaterThan(0);
+  await act(async () => { jest.advanceTimersByTime(1_000); });
   expect(figureTransform()).toBe(opened);
-  // … and the auto-hide still ends the reaction at the total duration.
-  await act(async () => { jest.advanceTimersByTime(DRAGON_TOTAL_MS); });
+  expect(svgRenders.mock.calls.length).toBe(svgRendersAtTrigger);
+  // … and the auto-hide still waits for the total duration: 120 ms before
+  // it the final pose is up, and the total duration ends the reaction.
+  await act(async () => { jest.advanceTimersByTime(DRAGON_TOTAL_MS - 1_000 - 120); });
+  expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
+  await act(async () => { jest.advanceTimersByTime(120 + 32); });
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });

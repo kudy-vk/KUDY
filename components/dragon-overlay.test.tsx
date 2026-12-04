@@ -1,14 +1,20 @@
 // The dragon-overlay integration (2026-11-29, option A): the anatomy and
 // motion contracts of the accepted set, pinned so a revert fails — the ONE
-// Svg with the manifest viewBox, the layer order with the legs last, the
-// solid chin without paws, the three mouths, the mockup's reaction beats,
-// the sampling windows, the trigger store lifecycle, and the over-screen
-// safety (pointerEvents none, absolute fill — no layout slot, no taps).
+// Svg with the manifest viewBox, the set's layer data verbatim, the source
+// SVG's icon-space conversion on the layers drawn in the icon's space, the
+// layer order with the legs last,
+// the solid chin without paws, the three mouths, the mockup's reaction beats
+// and keyframes, the marks' spots, tones and pops, the sampling windows, and
+// the bubble's anchors, rise and tail. The over-screen safety (pointerEvents
+// none, absolute fill — no layout slot, no taps) and the trigger store
+// lifecycle live with the mount (app/dragon-overlay.test.tsx).
 // The words render through the generated catalogue with the be fallback.
 import { expect, jest, test } from "@jest/globals";
-import { render } from "@testing-library/react-native";
+import { createHash } from "node:crypto";
+import { render, within } from "@testing-library/react-native";
 import { screen } from "expo-router/testing-library";
 
+import splashPaths from "../assets/kudy-splash/dragon-paths.json";
 import {
   DRAGON_TOTAL_MS,
   DragonFigure,
@@ -18,11 +24,19 @@ import {
   dragonStrings,
   nextDragonSampleMs,
 } from "./dragon-overlay";
-import { DRAGON_LAYER_ORDER, DRAGON_LAYERS, DRAGON_MOUTHS, type DragonLayerName, type DragonMouthName } from "./dragon-overlay-paths";
+import {
+  DRAGON_LAYER_ORDER,
+  DRAGON_LAYERS,
+  DRAGON_MOUTHS,
+  type DragonLayerName,
+  type DragonMouthName,
+  type DragonVectorPath,
+} from "./dragon-overlay-paths";
 import { DRAGON_STRINGS } from "./dragon-strings.generated";
+import { tokens } from "./design-tokens";
 import type { DragonReactionKind } from "../contracts/ui-message-types";
 import { COMPLETE_UI_LOCALES } from "../contracts/ui-locales";
-import { flatStyle, svgNodes } from "../test/render-helpers";
+import { flatStyle, queryAllByType, svgNodes } from "../test/render-helpers";
 
 // The accepted set's chin path, verbatim (option-a-components/chin.svg): ONE
 // closed contour, no cutout. Pinned as a literal — a cutout edit in the
@@ -97,6 +111,47 @@ test("the chin stays solid without paws and the legs both vanish", async () => {
   for (const path of paths) expect(legDs).not.toContain((path.props as { d: string }).d);
 });
 
+// The rest of the set's data, part by part. Every d, fill and stroke of the
+// layers and mouths is the verbatim copy of the accepted set's component
+// files (option-a-components/*.svg: the attributes of their path and ellipse
+// elements in file order); the table holds each part's digest computed from
+// those files, never from the module — an edited contour, tone or stroke
+// width fails its part here. The chin keeps its readable literal above.
+const ACCEPTED_PARTS: Record<DragonLayerName | DragonMouthName, string> = {
+  hornNear: "709327e730235c1a",
+  hornFar: "cdc76de12f15afab",
+  chin: "8734772f5d3108ee",
+  face: "aab032e8f9dcd85a",
+  eyeWhites: "d9c2fb4e53fe704b",
+  pupils: "dcd55218424e1e7c",
+  jaw: "79dbc9d80f7de659",
+  eyeRim: "64aedbd7f27e9275",
+  legLeft: "d72babbb1773f985",
+  legRight: "a8473bc0e123f8f1",
+  smile: "7451405901b44067",
+  open: "8a5d73abb60920b5",
+  shock: "361ba62c25f1b701",
+};
+
+// sha256 (16 hex) over a part's records as canonical JSON: keys sorted, a
+// path's whitespace runs collapsed — the way an SVG parser reads it.
+function partDigest(parts: readonly DragonVectorPath[]): string {
+  const canonical = JSON.stringify(parts, (key: string, value: unknown) => {
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+    }
+    return key === "d" && typeof value === "string" ? value.replace(/\s+/g, " ").trim() : value;
+  });
+  return createHash("sha256").update(canonical).digest("hex").slice(0, 16);
+}
+
+test("every layer and mouth is the accepted set's data, verbatim", () => {
+  const edited = (Object.entries({ ...DRAGON_LAYERS, ...DRAGON_MOUTHS }) as [DragonLayerName | DragonMouthName, readonly DragonVectorPath[]][])
+    .filter(([name, parts]) => partDigest(parts) !== ACCEPTED_PARTS[name])
+    .map(([name]) => name);
+  expect(edited).toEqual([]);
+});
+
 test("the mouth switches between the three prepared expressions", async () => {
   await render(<DragonFigure mouth="shock" paws mirrored={false} />);
   const shockSvg = screen.getByTestId("dragon-figure-svg");
@@ -117,6 +172,50 @@ test("the mirror flips the whole figure as one group", async () => {
   // mirrored matrix.
   expect(mirroredMatrix).not.toBe(plainMatrix);
   expect(mirroredMatrix).toContain("-");
+});
+
+// The accepted icon's source SVG (assets/kudy-splash/dragon-paths.json)
+// draws six parts in the icon's own space and converts each of them with
+// ONE transform; the accepted set's build copied the conversion next to the
+// copied d. The layers drawn straight in the 1024 box — the near horn, the
+// chin, the legs — carry none. A dropped flip (scale 0.2 0.2) keeps every d
+// intact and only turns the eyes and the jaw upside down, so the conversion
+// is pinned as a literal at the data source and read back from the rendered
+// nodes (the host turns it into the node's matrix).
+const ICON_CONVERSION = "translate(0 1024) scale(0.2 -0.2)";
+const ICON_MATRIX = [0.2, 0, 0, -0.2, 0, 1024];
+const ICON_SPACE_SOURCES: Record<DragonLayerName, keyof typeof splashPaths | null> = {
+  hornFar: "hornFar",
+  face: "head",
+  eyeWhites: "eyeWhite",
+  pupils: "pupils",
+  jaw: "jaw",
+  eyeRim: "eyeRim",
+  hornNear: null,
+  chin: null,
+  legLeft: null,
+  legRight: null,
+};
+
+test("the icon-space layers carry the source SVG's conversion; the layers drawn in the box carry none", async () => {
+  for (const [layer, source] of Object.entries(ICON_SPACE_SOURCES) as [DragonLayerName, keyof typeof splashPaths | null][]) {
+    for (const part of DRAGON_LAYERS[layer]) {
+      if (source === null) {
+        expect(part.transform).toBeUndefined();
+        continue;
+      }
+      // The literal — and the splash manifest's own transform for the part.
+      expect(part.transform).toBe(ICON_CONVERSION);
+      expect(part.transform).toBe(splashPaths[source].transform);
+    }
+  }
+  await render(<DragonFigure mouth="smile" paws mirrored={false} />);
+  // The rendered nodes in the manifest order: the near horn, the far horn,
+  // the chin, the face, the eye whites, the pupils, the jaw, the smile (its
+  // manifest slot), the eye rim, then two paths per leg.
+  expect(svgNodes(screen.getByTestId("dragon-figure-svg")).map((path) => path.props.matrix ?? null)).toEqual([
+    null, ICON_MATRIX, null, ICON_MATRIX, ICON_MATRIX, ICON_MATRIX, ICON_MATRIX, null, ICON_MATRIX, null, null, null, null,
+  ]);
 });
 
 // Each scene carries the mockup's expression, and only the curious one is
@@ -213,12 +312,20 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   expect(dragonFramePose("secret", 621, W, H).figureTranslateX).toBeLessThan(
     dragonFramePose("secret", 620, W, H).figureTranslateX,
   );
-  // The dragon enters on 620–1520 and lands in the recoil rest pose.
+  // The recoil's first keyframe is the mockup's 40% of its 900 ms: the pose
+  // lands on zero exactly at 980 ms, still approaching it one millisecond
+  // before and already recoiling one millisecond after.
+  expect(dragonFramePose("secret", 980, W, H).figureTranslateX).toBeCloseTo(0, 0);
+  expect(dragonFramePose("secret", 980, W, H).figureTranslateY).toBeCloseTo(0, 0);
+  expect(dragonFramePose("secret", 979, W, H).figureTranslateX).toBeGreaterThan(0);
+  expect(dragonFramePose("secret", 981, W, H).figureTranslateX).toBeLessThan(0);
+  // The dragon enters on 620–1520: 65% of the recoil is the rest pose …
   const rest = dragonFramePose("secret", 1_205, W, H);
   expect(rest.figureTranslateX).toBeCloseTo(-12, 0);
   expect(rest.figureTranslateY).toBeCloseTo(7, 0);
   expect(rest.figureRotate).toBeCloseTo(-9, 0);
   expect(rest.figureScale).toBeCloseTo(1.1, 2);
+  // … and 100% its end pose.
   const final = dragonFramePose("secret", 1_520, W, H);
   expect(final.figureTranslateX).toBeCloseTo(-7, 0);
   expect(final.figureTranslateY).toBeCloseTo(4, 0);
@@ -315,6 +422,127 @@ test("the secret stage renders follow the frame time: finding first, replica las
     expect(mark.props.accessibilityElementsHidden).toBe(true);
     expect(mark.props.importantForAccessibility).toBe("no-hide-descendants");
   }
+});
+
+// The marks sit on the mockup's spots on its 344×618 phone (.secret-marker:
+// 19% / 58% of the screen, 48 px wide; .shock-mark: 13 px off the right edge,
+// 350 px up the screen) and keep the accepted set's fixed light tones —
+// theme-independent like the menu's medallions: the finding's paper disc
+// with its rim and glow ring, the ink of both marks, the shock's paper.
+test("the marks sit on the mockup's spots and keep the accepted set's tones", async () => {
+  await render(
+    <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={W} height={H} reduceMotion={false} speech={dragonStrings("en")} />,
+  );
+  const marker = screen.getByTestId("dragon-marker");
+  const shock = screen.getByTestId("dragon-shock");
+  const markerStyle = flatStyle(marker);
+  expect(markerStyle.left).toBeCloseTo(0.19 * W, 10);
+  expect(markerStyle.top).toBeCloseTo(0.58 * H, 10);
+  expect(markerStyle.width).toBeCloseTo(48, 10);
+  const shockStyle = flatStyle(shock);
+  expect(shockStyle.right).toBeCloseTo(13, 10);
+  expect(shockStyle.bottom).toBeCloseTo(350, 10);
+  expect(markerStyle.backgroundColor).toBe("#fff3c8");
+  expect(markerStyle.borderColor).toBe("#bd852c");
+  // The rim on the disc itself, the glow on the ring inside it.
+  const rims = queryAllByType(marker, "View").map((node) => flatStyle(node).borderColor).filter((tone) => tone !== undefined);
+  expect([...rims].sort()).toEqual(["#bd852c", "#eec66b"]);
+  const findingGlyph = within(marker).getByText("✦");
+  const shockGlyph = within(shock).getByText("?!");
+  expect(flatStyle(findingGlyph).color).toBe("#8c5b16");
+  expect(flatStyle(shockGlyph).color).toBe("#8c5b16");
+  expect(shockStyle.backgroundColor).toBe("#faf7f2");
+  // The glyphs are user-facing Text: they scale no further than the canon's
+  // big-text factor (G06.05 — ScaledText, never the raw Text).
+  for (const glyph of [findingGlyph, shockGlyph]) {
+    expect(glyph.props.maxFontSizeMultiplier).toBe(tokens.fontBigTextFactor);
+  }
+});
+
+// Each mark pops the mockup's way (pop-mark: 0 → 1.25 at 70% → 1, the
+// opacity easing in over the same 70%): the rendered opacity and scale are
+// the model's before, inside and after both pops. Inside a pop the model
+// sits at neither end, so a mark painted at a constant opacity or scale
+// fails here.
+test("the marks' rendered opacity and scale follow the model through their pops", async () => {
+  const modelAt = (elapsed: number) => dragonFramePose("secret", elapsed, W, H);
+  for (const elapsed of [100, 500, 1_000, 1_300, 1_465, 1_600]) {
+    await render(
+      <DragonOverlay kind="secret" paws startedAt={1_000} now={1_000 + elapsed} width={W} height={H} reduceMotion={false} speech={dragonStrings("en")} />,
+    );
+    const pose = modelAt(elapsed);
+    const marker = flatStyle(screen.getByTestId("dragon-marker"));
+    expect(marker.opacity).toBeCloseTo(pose.markerOpacity, 10);
+    expect(marker.transform).toEqual([{ scale: pose.markerScale }]);
+    // The shock keeps its tilt (the mockup's rotate(14deg)) under the pop.
+    const shock = flatStyle(screen.getByTestId("dragon-shock"));
+    expect(shock.opacity).toBeCloseTo(pose.shockOpacity, 10);
+    expect(shock.transform).toEqual([{ scale: pose.shockScale }, { rotate: "14deg" }]);
+  }
+  // The pins the comparison stands on: mid-pop, each mark is at neither end
+  // (the finding pops 150–800 ms, the shock 1150–1600 ms).
+  const midFinding = modelAt(500);
+  expect(midFinding.markerOpacity).toBeGreaterThan(0);
+  expect(midFinding.markerOpacity).toBeLessThan(1);
+  expect(midFinding.markerScale).toBeGreaterThan(0.2);
+  expect(midFinding.markerScale).toBeLessThan(1.25);
+  const midShock = modelAt(1_300);
+  expect(midShock.shockOpacity).toBeGreaterThan(0);
+  expect(midShock.shockOpacity).toBeLessThan(1);
+  expect(midShock.shockScale).toBeGreaterThan(0.2);
+  expect(midShock.shockScale).toBeLessThan(1.25);
+  // The pop's own marks (the mockup's keyframes): on 70% of it the opacity
+  // is complete and the scale at its overshoot — half-way through, the
+  // opacity is not.
+  const halfFinding = modelAt(475);
+  expect(halfFinding.markerOpacity).toBeGreaterThan(0);
+  expect(halfFinding.markerOpacity).toBeLessThan(1);
+  const overshoot = modelAt(605);
+  expect(overshoot.markerOpacity).toBe(1);
+  expect(overshoot.markerScale).toBeCloseTo(1.25, 6);
+});
+
+// The replica rises into its place (the mockup's `say`: 9u up while it
+// fades in) and the bubble keeps its tail — the mockup's ::after triangle
+// of the bubble's own tone under the left edge. A width other than the
+// mockup's: the rise and the tail are in figure units (× u).
+test("the bubble rises into its place and carries its tail under the left edge", async () => {
+  const width = 320;
+  const height = 640;
+  const u = width / 344;
+  const speechParts = () => {
+    const speech = screen.getByTestId("dragon-speech");
+    const [tail] = svgNodes(speech, "RNSVGSvgView");
+    return { speech, tail, triangle: svgNodes(tail)[0] };
+  };
+  await render(
+    <DragonOverlay kind="invite" paws startedAt={1_000} now={1_800} width={width} height={height} reduceMotion={false} speech={dragonStrings("be")} />,
+  );
+  // Mid-rise (80 ms into the 350 ms): the bubble sits below its place by
+  // the model's rise …
+  const rising = dragonFramePose("invite", 800, width, height);
+  expect(rising.speechRisePx).toBeGreaterThan(0);
+  expect(flatStyle(speechParts().speech).transform).toEqual([{ translateY: rising.speechRisePx * u }]);
+  // … and rests on zero once the words are in.
+  await render(
+    <DragonOverlay kind="invite" paws startedAt={1_000} now={2_500} width={width} height={height} reduceMotion={false} speech={dragonStrings("be")} />,
+  );
+  const { speech, tail, triangle } = speechParts();
+  expect(flatStyle(speech).transform).toEqual([{ translateY: 0 }]);
+  // The tail: the one small Svg inside the bubble — the mockup's triangle
+  // (10 wide, 9 tall) in the bubble's tone, 25u along the left edge and 8u
+  // below the bubble (one unit overlaps it, so no seam shows). The jest
+  // host hands a colour to a node as its ARGB payload.
+  expect(svgNodes(speech, "RNSVGSvgView")).toHaveLength(1);
+  expect(svgNodes(tail)).toHaveLength(1);
+  expect(triangle.props.d).toBe("M0 0 L10 0 L2 9 Z");
+  expect(triangle.props.fill).toEqual({ type: 0, payload: 0xfffaf7f2 });
+  expect(tail.props.width).toBeCloseTo(10 * u, 10);
+  expect(tail.props.height).toBeCloseTo(9 * u, 10);
+  const tailStyle = flatStyle(tail);
+  expect(tailStyle.position).toBe("absolute");
+  expect(tailStyle.left).toBeCloseTo(25 * u, 10);
+  expect(tailStyle.bottom).toBeCloseTo(-8 * u, 10);
 });
 
 // The speech bubble anchors to the figure box (it hugs the head). Bubbles
