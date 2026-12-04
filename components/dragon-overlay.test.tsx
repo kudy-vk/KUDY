@@ -272,10 +272,12 @@ test("the secret stage renders follow the frame time: finding first, replica las
 });
 
 // The speech bubble anchors to the figure box (it hugs the head). Bubbles
-// left of the figure (curious, secret) anchor by their RIGHT edge with the
-// width capped to the screen margin — the wrapping text never crosses the
-// left screen edge on any display width (owner's decision of 2026-11-30 —
-// docs/design/brand/decisions.md#dragon-option-a).
+// left of the figure (curious, secret) anchor by their RIGHT edge, and the
+// mockup's widths keep their left edge clear of the 12u screen margin on any
+// display width (owner's decision of 2026-11-30 —
+// docs/design/brand/decisions.md#dragon-option-a). The anchors themselves are
+// what keeps the bubble inside: a wider mockup width or a moved edge must
+// fail here — nothing downstream clamps the box.
 test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen", async () => {
   await render(
     <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={320} height={640} reduceMotion={false} speech={dragonStrings("be")} />,
@@ -284,11 +286,17 @@ test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen"
   // The figure box top on 320×640: bottom 88 + box 246 = 334 — the bubble
   // rides just above it (hugging the head), not at a screen fraction.
   expect(secretSpeech.bottom).toBeCloseTo(334.7 + 0.094 * (0.77 * 320), 0);
-  // Right-anchored: the width cap keeps the box's left edge inside the
-  // screen margin (speechRight − maxWidth ≥ 12 u).
+  // Right-anchored at the mockup's 227u; the box's left edge is 227u − 210u
+  // = 17u, five units clear of the margin.
   const right = secretSpeech.right as number;
   expect(right).toBeGreaterThan(0);
-  expect((320 - right) - (secretSpeech.maxWidth as number)).toBeGreaterThanOrEqual(11);
+  expect((320 - right) - (secretSpeech.maxWidth as number)).toBeCloseTo((17 / 344) * 320, 1);
+  // The curious bubble: 198u − 180u = 18u from the left edge.
+  await render(
+    <DragonOverlay kind="curious" paws startedAt={1_000} now={1_720} width={320} height={640} reduceMotion={false} speech={dragonStrings("be")} />,
+  );
+  const curiousSpeech = flatStyle(screen.getByTestId("dragon-speech"));
+  expect((320 - (curiousSpeech.right as number)) - (curiousSpeech.maxWidth as number)).toBeCloseTo((18 / 344) * 320, 1);
   // The invite bubble sits ~16px (figure-relative) above the head's box top
   // (bottom -14 + box 244 = 230 from the screen bottom), left-anchored.
   await render(

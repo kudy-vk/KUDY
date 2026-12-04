@@ -452,17 +452,18 @@ export function DragonOverlay({
   const figureBottomPx = anchor.bottomFraction * height;
   const figureTopPx = figureBottomPx + figureWidth;
   // Bubbles left of the figure (curious, secret) anchor by their RIGHT edge,
-  // with the width capped to the space between the screen's left margin and
-  // that right edge (width − speechRight − 12u); right-of-figure bubbles
-  // anchor by their left edge (the mockup's side, figure-relative on every
-  // screen).
+  // right-of-figure bubbles by their left edge (the mockup's side,
+  // figure-relative on every screen). The accepted anchors keep every bubble
+  // inside the screen by arithmetic: a right-anchored bubble's left edge is
+  // its right edge minus the mockup width — 227u − 210u = 17u for the secret,
+  // 198u − 180u = 18u for the curious — clear of the 12u margin on any width
+  // (every term scales with it). The placement test pins those anchors; no
+  // runtime cap is needed.
   const rightOfFigure = speechAnchor.rightOfFigure;
   const speechRight = rightOfFigure === null ? 0 : width - (figureLeft + rightOfFigure * figureWidth);
   const speechLeft = Math.max(12 * u, figureLeft + (speechAnchor.leftOfFigure ?? 0) * figureWidth);
   const speechBottom = figureTopPx + speechAnchor.aboveFigure * figureWidth;
-  const speechMaxWidth = rightOfFigure === null
-    ? speechAnchor.maxWidthFraction * width
-    : Math.min(speechAnchor.maxWidthFraction * width, width - speechRight - 12 * u);
+  const speechMaxWidth = speechAnchor.maxWidthFraction * width;
   const figureTransform: StyleProp<ViewStyle> = {
     transform: [
       { translateX: pose.figureTranslateX },
