@@ -7,15 +7,17 @@
 // jest module — mixing it with plain RNTL render in one file interleaves the
 // act scopes.
 import { afterEach, afterAll, beforeAll, expect, jest, test } from "@jest/globals";
-import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { act, fireEvent, renderRouter, screen, within } from "expo-router/testing-library";
 // Node's real timers: the worker-health guard below must bypass the globals
 // the fake clock replaces.
 import { setImmediate as nodeSetImmediate, setTimeout as nodeSetTimeout } from "timers";
 
 import { DRAGON_TOTAL_MS } from "../components/dragon-overlay";
+import { tokens } from "../components/design-tokens";
 import Menu from "./menu";
+import { createServices } from "../controllers/createServices";
 import { dismissDragonReaction, dragonOverlayStore } from "../controllers/dragon/dragonOverlayController";
-import { flatStyle, frameRoutes, svgNodes } from "../test/render-helpers";
+import { flatStyle, frameRoutes, layoutWith, svgNodes } from "../test/render-helpers";
 
 afterEach(() => {
   jest.useRealTimers();
@@ -135,6 +137,25 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     expect(svgNodes(screen.getByTestId("dragon-figure"))).toHaveLength(13);
     // The trigger row never blocks the screen between its buttons.
     expect(screen.getByTestId("dragon-demo-triggers").props.pointerEvents).toBe("box-none");
+    // The pills speak the interface's font — Caveat stays the dragon's voice alone.
+    const pillWords = within(screen.getByTestId("btn-dragon-demo-invite")).getByText(/./);
+    expect(flatStyle(pillWords).fontFamily).not.toBe(tokens.fontFamilyDragon);
+  } finally {
+    if (demoMode === undefined) delete process.env.EXPO_PUBLIC_DEMO_MODE;
+    else process.env.EXPO_PUBLIC_DEMO_MODE = demoMode;
+  }
+});
+
+// The row belongs to the assembled screen: on a first run (no locale cached
+// yet) the language sheet is up, and the demo build shows no triggers over it.
+test("the demo build shows no trigger row while the onboarding sheet is up", async () => {
+  const demoMode = process.env.EXPO_PUBLIC_DEMO_MODE;
+  process.env.EXPO_PUBLIC_DEMO_MODE = "1";
+  try {
+    const services = createServices({ uiLocalePersistence: { read: () => null, write: () => {} } });
+    await renderRouter({ ...frameRoutes(), _layout: layoutWith(services), menu: Menu }, { initialUrl: "/menu" });
+    expect(screen.getByTestId("language-onboarding-sheet")).toBeTruthy();
+    expect(screen.queryByTestId("dragon-demo-triggers")).toBeNull();
   } finally {
     if (demoMode === undefined) delete process.env.EXPO_PUBLIC_DEMO_MODE;
     else process.env.EXPO_PUBLIC_DEMO_MODE = demoMode;

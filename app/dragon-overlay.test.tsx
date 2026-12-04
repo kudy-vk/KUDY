@@ -77,6 +77,12 @@ test("the mount renders the overlay and stays tap-transparent", async () => {
   const overlayStyle = flatStyle(screen.getByTestId("dragon-overlay"));
   expect(overlayStyle.position).toBe("absolute");
   expect(screen.getByTestId("dragon-overlay").props.pointerEvents).toBe("none");
+  // The figure is decoration and the words are the content: the SVG is no
+  // accessibility element.
+  expect(screen.getByTestId("dragon-figure-svg").props.accessible).toBe(false);
+  // The secret chain's marks belong to that chain alone.
+  expect(screen.queryByTestId("dragon-marker")).toBeNull();
+  expect(screen.queryByTestId("dragon-shock")).toBeNull();
   await act(async () => { dismissDragonReaction(); });
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });

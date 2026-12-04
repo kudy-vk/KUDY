@@ -18,8 +18,9 @@ import {
   dragonStrings,
   nextDragonSampleMs,
 } from "./dragon-overlay";
-import { DRAGON_LAYER_ORDER, DRAGON_LAYERS, DRAGON_MOUTHS, type DragonLayerName } from "./dragon-overlay-paths";
+import { DRAGON_LAYER_ORDER, DRAGON_LAYERS, DRAGON_MOUTHS, type DragonLayerName, type DragonMouthName } from "./dragon-overlay-paths";
 import { DRAGON_STRINGS } from "./dragon-strings.generated";
+import type { DragonReactionKind } from "../contracts/ui-message-types";
 import { COMPLETE_UI_LOCALES } from "../contracts/ui-locales";
 import { flatStyle, svgNodes } from "../test/render-helpers";
 
@@ -118,6 +119,30 @@ test("the mirror flips the whole figure as one group", async () => {
   expect(mirroredMatrix).toContain("-");
 });
 
+// Each scene carries the mockup's expression, and only the curious one is
+// mirrored (the splash's facing idiom). The pose model never looks at the
+// figure, so a scene drawn with another mouth or unmirrored passes every
+// beat test — the rendered tree is what pins it.
+test("every scene carries its mockup mouth; only the curious one is mirrored", async () => {
+  const scenes: readonly (readonly [DragonReactionKind, DragonMouthName])[] = [
+    ["invite", "smile"],
+    ["curious", "open"],
+    ["cheer", "open"],
+    ["secret", "shock"],
+  ];
+  for (const [kind, mouth] of scenes) {
+    await render(
+      <DragonOverlay kind={kind} paws startedAt={1_000} now={2_000} width={W} height={H} reduceMotion={false} speech={dragonStrings("en")} />,
+    );
+    const mouthNode = screen.getByTestId("dragon-mouth");
+    // The shock mouth is the figure's one ellipse; the other two are paths.
+    expect(svgNodes(mouthNode, "RNSVGEllipse")).toHaveLength(mouth === "shock" ? 1 : 0);
+    if (mouth !== "shock") expect(svgNodes(mouthNode)[0].props.d).toBe(DRAGON_MOUTHS[mouth][0].d);
+    const mirrored = JSON.stringify(screen.getByTestId("dragon-mirror").props.matrix).includes("-");
+    expect(mirrored).toBe(kind === "curious");
+  }
+});
+
 test("invite peeks from below on the mockup's beat and settles breathing", () => {
   const atStart = dragonFramePose("invite", 0, W, H);
   expect(atStart.figureTranslateX).toBeCloseTo(-55, 0);
@@ -181,6 +206,13 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   expect(dragonFramePose("secret", 610, W, H).markerOpacity).toBe(1);
   expect(dragonFramePose("secret", 100, W, H).figureTranslateX).toBeCloseTo(240, 0);
   expect(dragonFramePose("secret", 100, W, H).figureTranslateY).toBeCloseTo(-35, 0);
+  // The dragon enters exactly on its beat: still at the start pose on
+  // 620 ms, already moving one millisecond later (the resting pose further
+  // on is eased, so it alone would not notice a shifted beat).
+  expect(dragonFramePose("secret", 620, W, H).figureTranslateX).toBeCloseTo(240, 0);
+  expect(dragonFramePose("secret", 621, W, H).figureTranslateX).toBeLessThan(
+    dragonFramePose("secret", 620, W, H).figureTranslateX,
+  );
   // The dragon enters on 620–1520 and lands in the recoil rest pose.
   const rest = dragonFramePose("secret", 1_205, W, H);
   expect(rest.figureTranslateX).toBeCloseTo(-12, 0);
@@ -218,6 +250,14 @@ test("reduced motion keeps the final pose with everything visible and no exit", 
 test("the reaction exits after its hold and the sample windows cover only the motion", () => {
   expect(dragonFramePose("invite", 5_300, W, H).overlayOpacity).toBeLessThan(1);
   expect(dragonFramePose("invite", DRAGON_TOTAL_MS, W, H).overlayOpacity).toBe(0);
+  // The hold keeps the scene fully on until the exit starts; the exit then
+  // fades and drops together.
+  const holding = dragonFramePose("invite", 5_199, W, H);
+  expect(holding.overlayOpacity).toBe(1);
+  expect(holding.exitDropPx).toBe(0);
+  const exiting = dragonFramePose("invite", 5_320, W, H);
+  expect(exiting.exitDropPx).toBeGreaterThan(0);
+  expect(exiting.overlayOpacity).toBeLessThan(1);
   expect(nextDragonSampleMs("invite", 0)).toBe(32);
   expect(nextDragonSampleMs("invite", 719)).toBe(720);
   expect(nextDragonSampleMs("invite", 1_070)).toBe(1_102);
@@ -269,6 +309,12 @@ test("the secret stage renders follow the frame time: finding first, replica las
   expect(flatStyle(screen.getByTestId("dragon-marker")).opacity).toBe(1);
   expect(flatStyle(screen.getByTestId("dragon-shock")).opacity).toBe(0);
   expect(flatStyle(screen.getByTestId("dragon-speech")).opacity).toBe(0);
+  // The marks are decoration: the replica (the live region) is the only
+  // thing the chain announces.
+  for (const mark of [screen.getByTestId("dragon-marker"), screen.getByTestId("dragon-shock")]) {
+    expect(mark.props.accessibilityElementsHidden).toBe(true);
+    expect(mark.props.importantForAccessibility).toBe("no-hide-descendants");
+  }
 });
 
 // The speech bubble anchors to the figure box (it hugs the head). Bubbles
@@ -291,6 +337,9 @@ test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen"
   const right = secretSpeech.right as number;
   expect(right).toBeGreaterThan(0);
   expect((320 - right) - (secretSpeech.maxWidth as number)).toBeCloseTo((17 / 344) * 320, 1);
+  // The bubble keeps the accepted set's fixed light tone (theme-independent,
+  // like the menu's medallions).
+  expect(secretSpeech.backgroundColor).toBe("#faf7f2");
   // The curious bubble: 198u − 180u = 18u from the left edge.
   await render(
     <DragonOverlay kind="curious" paws startedAt={1_000} now={1_720} width={320} height={640} reduceMotion={false} speech={dragonStrings("be")} />,
@@ -305,6 +354,14 @@ test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen"
   const inviteSpeech = flatStyle(screen.getByTestId("dragon-speech"));
   expect(inviteSpeech.bottom).toBeCloseTo(230 + 0.066 * (244 / 344 * W), 0);
   expect(inviteSpeech.left).toBeCloseTo(-37 / 344 * W + 0.652 * (244 / 344 * W), 0);
+  // The cheer bubble rides the big plan's box the same way: bottom -18 +
+  // box 275 = 257 from the screen bottom, left-anchored at the mockup's 43.
+  await render(
+    <DragonOverlay kind="cheer" paws startedAt={1_000} now={1_720} width={W} height={H} reduceMotion={false} speech={dragonStrings("be")} />,
+  );
+  const cheerSpeech = flatStyle(screen.getByTestId("dragon-speech"));
+  expect(cheerSpeech.bottom).toBeCloseTo(257 + (48 / 275) * 275, 0);
+  expect(cheerSpeech.left).toBeCloseTo(34.5 + ((43 - 34) / 275) * 275, 0);
 });
 
 test("the head-only overlay renders the figure without legs and the solid chin", async () => {
