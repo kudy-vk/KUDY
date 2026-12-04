@@ -26,17 +26,130 @@ npx jest components/dragon-overlay.test.tsx app/dragon-overlay.test.tsx app/drag
 
 ```output
 Test Suites: 3 passed, 3 total
-Tests:       25 passed, 25 total
+Tests:       27 passed, 27 total
 ```
 
-Анатомія і рух закраплены тэстамі: адзін Svg з viewBox маніфеста, парадак
+Анатамія і рух закраплены тэстамі: адзін Svg з viewBox маніфеста, парадак
 слаёў у рэальным SVG-дрэве (рот паміж сківіцай і абводкай, лапы апошнімі),
-суцэльны падбародак без лап (контур замацаваны літаралам прынятага набору),
-тры роты, скрынкі фігуркі па маце 344×618 і схаваны старт уводаў справа,
-біты макета (знаходка 150 мс, дракон 620 мс, здзіўленне 1150 мс, рэпліка
-1520 мс), sampling-вокны, мацаванне пад паменшаным рухам, трыгер-крама,
-pointerEvents="none" і абсалютнае мацаванне. Поўны пералік правіл накладкі з
-тэстам, які падае на адкат, — у табліцы ніжэй.
+дзве лапы, суцэльны падбародак без лап (контур замацаваны літаралам
+прынятага набору), тры роты і люстэрка кожнай сцэны, скрынкі фігуркі па
+маце 344×618 і схаваны старт уводаў справа, біты макета (знаходка 150 мс,
+дракон 620 мс, здзіўленне 1150 мс, рэпліка 1520 мс), sampling-вокны,
+трыманне і выхад, мацаванне пад паменшаным рухам, бурбалка над галавой ва
+ўсіх сцэнах, трыгер-крама, pointerEvents="none", абсалютнае мацаванне і
+доступнасць (фігурка — не элемент доступу, знакі схаваныя ад чытальніка).
+Поўны пералік правіл накладкі з тэстам, які падае на адкат, — у табліцы
+ніжэй.
+
+## Правілы накладкі ↔ тэст, які падае на адкат
+
+Кожнае правіла накладкі, запісанае ў каментарах кампанента, кантролера і
+дэма-стужкі, у рашэннях уладара (DR1–DR3) і ў кантролах канона рэпорта
+design-QA, праверана мутацыяй: у часовай копіі рэпо правіла адкатвалася
+адной правай у кодзе, праганяліся тры суіты дракона, файл вяртаўся. Для
+кожнай мутацыі ніжэй названы тэст, які падае на чаканым сцвярджэнні;
+мутацый, якія праходзяць усе суіты, няма. Правілы, якія адной правай не
+выражаюцца: экран-гаспадар не рэндэрыцца на кадры накладкі — яго трымае
+лічыльнік рэндэраў у тэсце мацавання; словы па-за SVG і па-за люстэркавай
+групай — яго трымаюць тыпы (`View` не бывае дзіцем `G` з `react-native-svg`).
+
+Пазначэнні суітаў: **К** — `components/dragon-overlay.test.tsx`,
+**М** — `app/dragon-overlay.test.tsx`, **Э** — `app/dragon-overlay-menu.test.tsx`.
+
+**Анатомія фігуркі (DR1 — варыянт А: галава і дзве лапы)**
+
+| Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
+|---|---|---|
+| Адзін `Svg` з агульным viewBox маніфеста (0 0 1024 1024): слаі не могуць маштабавацца асобна — загаловак `components/dragon-overlay.tsx`; каментар `DragonFigure` | M23 — viewBox маніфеста заменены | К «the figure is one Svg with the manifest viewBox and the…» |
+| Лапы — апошнія ў парадку маніфеста — загаловак кампанента; README набору | M26 — лапы не апошнія ў маніфесце | К «the figure is one Svg with the manifest viewBox and the…» |
+| Парадак слаёў маніфеста: рогі, падбародак, твар, вочы, сківіца, абводка вачэй — маніфест набору; загаловак кампанента | M02 — рогі перастаўлены | К «the figure is one Svg with the manifest viewBox and the…»; К «the rendered nodes follow the manifest order…» |
+| Рот мацуецца ў свой слот — пасля сківіцы, пад абводкай вачэй — каментар `DRAGON_MOUTH_AFTER` | M01 — рот пасля абводкі вачэй | К «the rendered nodes follow the manifest order…» |
+| Тры роты: усмешка, адкрыты, шок — загаловак кампанента | M20 — рот-шок заменены шляхам | К «the mouth switches between the three prepared…»; К «every scene carries its mockup mouth…» |
+| Кожная сцэна са сваім ротам: з'яўленне — усмешка, цікаўнасць і радасць — адкрыты, сакрэт — шок — загаловак кампанента (чатыры сцэны мака) | M30 — сакрэт з адкрытым ротам | К «every scene carries its mockup mouth…» |
+| «Цікаўнасць» — люстэркавая галава — загаловак кампанента | M29 — цікаўнасць без люстэрка | К «every scene carries its mockup mouth…» |
+| Люстэрка перагортае ўсю фігурку разам — каментар групы `dragon-mirror` | M19 — люстэрка выключана | К «the mirror flips the whole figure as one group»; К «every scene carries its mockup mouth…» |
+| Адзін знешні кантэйнер рухае ўсю фігурку — галава, рот і лапы не раз'язджаюцца — загаловак кампанента; каментар кантэйнера `dragon-figure` | M24 — фігурка без трансфарма кантэйнера | М «the mount's clock re-renders the overlay alone…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| Дзве лапы, без рук і крылаў (буйны план) — README набору (anatomy note) | M27 — трэцяя лапа | К «the figure is one Svg with the manifest viewBox and the…»; К «the rendered nodes follow the manifest order…»; К «the mouth switches between the three prepared…»; Э «the demo build shows the trigger row and plays the…» |
+| Лапы пропускаюцца разам — загаловак кампанента | M25 — правая лапа застаецца без лапак | К «the rendered nodes follow the manifest order…»; К «the chin stays solid without paws and the legs both…»; К «the head-only overlay renders the figure without legs…»; Э «the demo build shows the trigger row and plays the…» |
+| Падбародак суцэльны: адзін замкнёны контур без выраза — README набору; каментар слаёў лапак | M03 — выраз у падбародку | К «the chin stays solid without paws and the legs both…»; К «the head-only overlay renders the figure without legs…» |
+
+**Сцэны і рытм мака (DR2 — названыя анімацыі)**
+
+| Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
+|---|---|---|
+| Скрынкі фігуркі стаяць дзе ў маце: левы край −37, 145, па цэнтры, 128 пры шырыні 344 — маца `body-options.html`; каментар `FIGURE_ANCHORS` | M04 — старое мацаванне фігуркі | К «the figure boxes sit where the mockup puts them and the…»; К «the bubble hugs the figure…» |
+| Адметкі аднизу — маца (сакрэт 85/618) — каментар «Scene geometry» | M37 — сакрэт на адметцы аднизу 0 | К «the bubble hugs the figure…» |
+| З'яўленне і радасць выглядваюць знізу — загаловак кампанента | M28 — уводы збоку замест знізу | К «invite peeks from below on the mockup's beat and…» |
+| Уводы справа стартуюць цалкам за экранам — каментар `PEEK_RIGHT_FROM`; дэма | M38 — увод цікаўнасці скарочаны | К «curious enters from the right on its own beat»; К «the figure boxes sit where the mockup puts them and the…» |
+| Біт знаходкі — 0,15 с — загаловак кампанента; каментар `dragonFramePose` | M05 — біт знаходкі 150→160 | К «the secret chain plays the mockup's beats…»; К «the reaction exits after its hold and the sample…»; К «every moving moment of every reaction gets its next…» |
+| Біт дракона — 0,62 с — тамсама | M31 — біт дракона 620→640 | К «the secret chain plays the mockup's beats…» |
+| Біт здзіўлення — 1,15 с — тамсама | M32 — біт здзіўлення 1150→1200 | К «the secret chain plays the mockup's beats…» |
+| Біт рэплікі — 1,52 с — тамсама | M33 — біт рэплікі 1520→1560 | К «the secret chain plays the mockup's beats…» |
+| Словы прыходзяць сваім бітам пасля ўводу — тэст «invite peeks…»; загаловак кампанента | M53 — біт маўлення ўводаў 720→1000 | К «invite peeks from below on the mockup's beat and…»; К «curious enters from the right on its own beat»; К «cheer uses the bigger plan from below»; К «the reaction exits after its hold and the sample…» |
+| Пасля ўводу фігурка дыхае — загаловак кампанента | M52 — дыханне прыбранае | К «invite peeks from below on the mockup's beat and…»; К «cheer uses the bigger plan from below» |
+| Дзе поза рухаецца — наступны кадр не далей чым за 32 мс; стацыянарнае ўтрымліванне пераскокваецца — каментар вокнаў выбаркі | M06 — старыя вокны выбаркі | К «the reaction exits after its hold and the sample…»; К «every moving moment of every reaction gets its next…» |
+| Знак знаходкі рэндэрыцца толькі ў ланцугу сакрэту — каментар маркера | M56 — знаходка рэндэрыцца ва ўсіх рэакцыях | М «the mount renders the overlay and stays…» |
+| Трыманне: сцэна цалком на экране да пачатку выхаду — канстанта `EXIT_AT_MS`; каментар мацавання | M51 — трыманне скарочана 5200→4000 | К «the reaction exits after its hold and the sample…» |
+| Выхад: згасанне — design-QA рэпорт (выходная анімацыя) | M59 — выхад без згасання | К «the reaction exits after its hold and the sample…» |
+| Выхад: зрух долу — тамсама | M50 — выхад без падзення | К «the reaction exits after its hold and the sample…» |
+| Аўтасхаванне: на поўнай працягласці мацаванне выклікае dismiss — загаловак кантролера; каментар мацавання | M07 — аўтасхаванне выключана | М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+
+**Паменшаны рух**
+
+| Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
+|---|---|---|
+| Мадэль адразу дае фінальную позу без праляту — загаловак кампанента; README набору | M08 — reduced-галіна мадэлі выключана | М «the mount answers reduced motion with the final pose…»; К «reduced motion keeps the final pose with everything…» |
+| Налада сістэмы даходзіць да мацавання (`useReducedMotion` → проп → гадзіннік) — каментар мацавання (#575) | M09 — праводка reduceMotion у мацаванні | М «the mount answers reduced motion with the final pose…» |
+
+**Бурбалка, словы і доступнасць (DR3, канон шрыфтоў)**
+
+| Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
+|---|---|---|
+| Бурбалка прывязана да скрынкі фігуркі, а не да доляй экрана — `docs/design/brand/decisions.md` DR3; каментар `SPEECH_ANCHORS` | M44 — бурбалка па долях экрана | К «the bubble hugs the figure…» |
+| Бурбалка сакрэту — злёгку над галавой — DR3; каментар `SPEECH_ANCHORS` | M45 — бурбалка сакрэту адарвана ад галавы | К «the bubble hugs the figure…» |
+| Бурбалка радасці — злёгку над галавой — DR3; каментар `SPEECH_ANCHORS` | M47 — бурбалка радасці прылягае да галавы | К «the bubble hugs the figure…» |
+| Бурбалка справа ад фігуркі мацуецца левым краем — каментар `SPEECH_ANCHORS` | M46 — левы анкер бурбалкі з'яўлення зрушаны | К «the bubble hugs the figure…» |
+| Бурбалка злева ад фігуркі мацуецца правым краем — тамсама | M18b — правы край бурбалкі цікаўнасці зрушаны | К «the bubble hugs the figure…» |
+| Шырына бурбалкі — маца: левы край у 17u і 18u ад краю экрана — каментар каля `speechRight` | M18 — шырына бурбалкі сакрэту 210→240 | К «the bubble hugs the figure…» |
+| Тон бурбалкі — фікаваны святлы тон прынятага арту, незалежны ад тэмы — каментар тонаў; design-QA (кантролы канона) | M49 — тон бурбалкі заменены | К «the bubble hugs the figure…» |
+| Маўленне дракона — толькі Caveat — канон шрыфтоў (`docs/agent-rules/design-qa.md`); загаловак кампанента | M17 — шрыфт маўлення прыбраны | М «the mount renders the overlay and stays…» |
+| Дэма-пілы — шрыфт інтэрфейсу, не Caveat — design-QA (кандыдат «Caveat па-за маўленнем») | M48 — Caveat на дэма-пілах | Э «the demo build shows the trigger row and plays the…» |
+| Маўленне — live region `polite` — design-QA (TalkBack) | M34 — бурбалка без live region | М «the mount renders the overlay and stays…» |
+| Фігурка — дэкарацыя: `Svg` — не элемент доступу — design-QA (TalkBack) | M35 — Svg фігуркі даступны чытальніку | М «the mount renders the overlay and stays…» |
+| Знакі «✦» і «?!» схаваныя ад экраннага чытальніка — пропы маркера і знака | M36 — знаходка бачная чытальніку | К «the secret stage renders follow the frame time…» |
+| Словы — згенераваны каталог: кожная лакаль адказвае сваім наборам, невядомая — беларускім — каментар `dragonStrings` | M16 — локаць pl маўкліва падае ў be | К «every complete locale renders its own non-empty replica…» |
+
+**Трыгеры і крама (DR2)**
+
+| Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
+|---|---|---|
+| Названы трыгер выклікае сваю рэакцыю — загаловак кантролера; DR2 | M41 — названы трыгер выклікае чужую рэакцыю | М «the named animation triggers set their kind and keep…» |
+| Дракон паказваецца толькі па трыгеры: экран меню сам яго не выклікае — DR2; загаловак кантролера | M39 — меню выклікае дракона пры мантаванні | Э «the menu screen hosts the overlay idle…» |
+| Паўторны трыгер перазапускае сцэну (nonce) — каментар стану крамы | M15 — крама не павялічвае nonce | М «the trigger store restarts a playing reaction and…» |
+| Новы трыгер пачынае адлік часу нанова (`startedAt`) — тамсама | M40 — крама не абнаўляе startedAt | М «the mount renders the overlay and stays…»; М «the mount's clock re-renders the overlay alone…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| `dismiss` зачыняе накладку — кантракт крамы | M60 — dismiss нічога не робіць | М «the trigger store restarts a playing reaction and…»; М «the named animation triggers set their kind and keep…»; М «the mount renders the overlay and stays…»; М «the mount's clock re-renders the overlay alone…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| Лапы ёсць па змаўчанні — кантракт `show(kind, opts)` | M42 — лапы па змаўчанні выключаны | М «the trigger store restarts a playing reaction and…»; Э «the demo build shows the trigger row and plays the…» |
+| Мацаванне перадае сцяг лапак накладцы — каментар мацавання | M43 — мацаванне ігнаруе сцяг лапак | Э «the demo build shows the trigger row and plays the…» |
+| Кнопка «галава без лап» выклікае рэакцыю без лап — каментар дэма-стужкі | M58 — кнопка «галава без лап» з лапамі | Э «the demo build shows the trigger row and plays the…» |
+| Дэма-кнопкі выклікаюць свае рэакцыі — тамсама | M62 — дэма-кнопка выклікае чужую рэакцыю | Э «the demo build shows the trigger row and plays the…» |
+
+**Мацаванне накладкі і дэма-стужка**
+
+| Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
+|---|---|---|
+| Накладка не перахоплівае націсканні: `pointerEvents="none"` на корані выключае ўсё паддрэва — загаловак кампанента; каментар кораня | M11 — корань бярэ націсканні | М «the mount renders the overlay and stays…» |
+| Абсалютнае запаўненне: накладка не бярэ слота ў раскладцы гаспадара — тамсама | M12 — корань без absoluteFill | М «the mount renders the overlay and stays…» |
+| Idle: нічога не рэндэрыцца — каментар мацавання | M13 — idle рэндэрыць накладку | М «the mount renders the overlay and stays…»; М «the mount's clock re-renders the overlay alone…»; М «the mount answers reduced motion with the final pose…»; Э «the menu screen hosts the overlay idle…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| Гадзіннік кадраў належыць мацаванню: крок гадзінніка рухае фігурку — каментар мацавання (#553) | M10 — мёртвы гадзіннік | М «the mount's clock re-renders the overlay alone…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| Дэма-трыгеры — толькі ў зборцы `EXPO_PUBLIC_DEMO_MODE=1` — каментар `app/menu.tsx`; загаловак кантролера | M14 — дэма-стужка па-за дэма-зборкай | Э «the menu screen hosts the overlay idle…» |
+| Стужка прапускае націсканні паміж піламі (`box-none`) — каментар дэма-стужкі | M22 — стужка блакуе націсканні паміж кнопкамі | Э «the demo build shows the trigger row and plays the…» |
+| Дэма-стужка не паказваецца, пакінуўшы аркуш онбордзінгу — умова ў `app/menu.tsx` (не дакументавана як правіла) | M57 — дэма-стужка павярх онбордзінгу | Э «the demo build shows no trigger row while the…» |
+
+**Гвард здароўя воркера**
+
+| Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
+|---|---|---|
+| Тэст з фейк-таймерамі размацоўвае дрэва да пераходу на сапраўдныя таймеры — каментар гарда ў `app/dragon-overlay-menu.test.tsx` (#568) | M21 — стары цела тэста гадзінніка пад гвардам | суіта падае ў `afterAll` — гвард здароўя воркера |
 
 ## Раўнд фіксаў рэвью (2026-12-04)
 
@@ -51,7 +164,7 @@ npx jest components/dragon-overlay.test.tsx -t "every moving moment" 2>&1 | grep
 
 ```output
 PASS components/dragon-overlay.test.tsx
-Tests:       16 skipped, 1 passed, 17 total
+Tests:       17 skipped, 1 passed, 18 total
 ```
 
 Уласцівасць перабірае ўсе чатыры рэакцыі з крокам 8 мс: дзе поза рухаецца,
@@ -93,6 +206,17 @@ Tests:       4 skipped, 1 passed, 5 total
 відавочныя адразу, крок гадзінніка нічога не рухае, аўтасхаванне спрацоўвае
 на поўнай працягласці.
 
+Гэта быў трэці раўнд рэв'ю на тым жа кодзе са знаходкай таго ж класа —
+правіла без рэверт-тэсту. Замест чарговой латкі правілы накладкі
+пералічаны адным праходам (раздзел «Правілы накладкі ↔ тэст, які падае на
+адкат»): мутацыяй у часовай копіі для кожнага правіла пашуканы тэст, які
+падае на адкат. Выявіліся правілы, якія трымаліся толькі прыладнымі
+кадрамі, — люстэрка «цікаўнасці», рот кожнай сцэны, бурбалка радасці над
+галавой, тон бурбалкі, падзенне на выхадзе; а таксама біт дракона на
+мяжы, доступнасць фігуркі і знакаў, дэма-пілы без Caveat і дэма-стужка пад
+аркушам онбордзінгу. Усе закрытыя сцвярджаннямі ў тэстах; код ад гэтага не
+змяніўся.
+
 ## Раўнд 2 рэвью (2026-12-04)
 
 Другое рэв'ю знайшло памылку знаку ў мацаванні фігуркі: `right: -45px` і
@@ -107,7 +231,7 @@ npx jest components/dragon-overlay.test.tsx -t "figure boxes" 2>&1 | grep -E "^P
 
 ```output
 PASS components/dragon-overlay.test.tsx
-Tests:       16 skipped, 1 passed, 17 total
+Tests:       17 skipped, 1 passed, 18 total
 ```
 
 Тэст сцвярджае скрынкі ўсіх чатырох рэакцый і тое, што ўводы справа
@@ -123,7 +247,7 @@ npx jest components/dragon-overlay.test.tsx -t "chin stays solid" 2>&1 | grep -E
 
 ```output
 PASS components/dragon-overlay.test.tsx
-Tests:       16 skipped, 1 passed, 17 total
+Tests:       17 skipped, 1 passed, 18 total
 ```
 
 Тэст гадзінніка на меню параўноўвае позу да крока і пасля, а не з лічбай,
@@ -135,21 +259,22 @@ npx jest app/dragon-overlay-menu.test.tsx -t "overlay clock moves the peek" 2>&1
 
 ```output
 PASS app/dragon-overlay-menu.test.tsx
-Tests:       2 skipped, 1 passed, 3 total
+Tests:       3 skipped, 1 passed, 4 total
 ```
 
-Рэверт-праверкі (акладка ў часовых копіях): выраз у контуры падбародка
-падае тэсты «the chin stays solid…» і «the head-only overlay…»; старыя
-мацаванні 55 і 30 падаюць тэст скрынак (`Expected: 145`, `Received: 55`);
-мёртвы гадзіннік падае «the mount's clock…» і «the overlay clock moves the
-peek…» (`Expected: not -119.91279069767442`).
+Рэверт-праверкі гэтых выпраўленняў — у табліцы «Правілы накладкі ↔ тэст,
+які падае на адкат» (раздзел вышэй): выраз у контуры падбародка, старыя
+мацаванні скрынак, мёртвы гадзіннік — кожны са сваім тэстам.
 
 ## Кадры з рэальнай прылады
 
 Прылада: realme RMX3840, Android 16 (wireless ADB), цёмная тэма. JS —
-Metro з HEAD `94817b5a` (код раўнду 2 рэв'ю), `EXPO_PUBLIC_DEMO_MODE=1`
-(дэма-трыгеры бачныя толькі ў дэма-зборках). APK — dev-client arm64-v8a
-`by.kudy.app` (усталяваны 2026-12-03, sha256
+Metro з HEAD `929214f0` (код раўнду 3 рэв'ю; каміты пасля яго мяняюць
+толькі дакументы і кадры), `EXPO_PUBLIC_DEMO_MODE=1` (дэма-трыгеры бачныя
+толькі ў дэма-зборках). Кэш бандла на прыладзе правераны: у
+`files/DevLauncherApp-BridgelessReactNativeDevBundle.js` пяць уваходжанняў
+`VectorPaths` — рэндэрара частак фігуркі, якога ў папярэднім коде не было.
+APK — dev-client arm64-v8a `by.kudy.app` (усталяваны 2026-12-03, sha256
 `4671927c846fdaaa61a666e5b45c762804d69c8a119bd78560516a370b610a98`);
 натыўныя ўваходы білду (package.json, lockfile, app.config.js, плагіны,
 рэсурсы іконак/сплэшу) не мяняліся, таму натыўная частка супадае з білдам
@@ -168,7 +293,7 @@ Metro з HEAD `94817b5a` (код раўнду 2 рэв'ю), `EXPO_PUBLIC_DEMO_MO
 ```
 
 ```bash {image}
-![Сакрэт: знак «?!», рот-шок, галава ў адкате пры правым краі, знаходка свабодная](../design-qa/evidence/dragon-overlay-2026-11-30/4-secret-shock.png)
+![Сакрэт: знак «?!» ўсплывае, рот-шок, галава ў адкате пры правым краі, знаходка свабодная](../design-qa/evidence/dragon-overlay-2026-11-30/4-secret-shock.png)
 ```
 
 ```bash {image}
@@ -179,6 +304,11 @@ Metro з HEAD `94817b5a` (код раўнду 2 рэв'ю), `EXPO_PUBLIC_DEMO_MO
 ![Галава без лап: падбародак суцэльны](../design-qa/evidence/dragon-overlay-2026-11-30/5-head-only-chin.png)
 ```
 
+Шэсць станаў супадаюць з раундам 2 па кампазіцыі: пры піксельным
+параўнанні фігурка і бурбалка не зрушыліся (лепшы зрух — нулявы),
+адрозненні — толькі па контурах, ад фазы дыхання дракона і амбіентнага
+руху карты меню.
+
 ### Рух сакрэту: схаваны старт, бесперапынны ўвод
 
 ```bash {image}
@@ -186,29 +316,29 @@ Metro з HEAD `94817b5a` (код раўнду 2 рэв'ю), `EXPO_PUBLIC_DEMO_MO
 ```
 
 Чатырнаццаць сырых кадраў зняты на самай прыладзе адразу пасля націску
-«сакрэт» (`adb shell` з цыклам `screencap` у сыры файл, 218–274 мс на
+«сакрэт» (`adb shell` з цыклам `screencap` у сыры файл, 218–269 мс на
 кадр; таймстэмпы — `date +%s%3N` перад кожным кадрам, ад вяртання
-`input tap`, выклад самага націску 96 мс). «Зменена» — лік пікселяў,
+`input tap`, выклад самага націску 110 мс). «Зменена» — лік пікселяў,
 адрозных паміж суседнімі кадрамі (параўнанне PIL, парог 12 з 255).
 
 | кадр | старт, мс | зменена пікселяў да папярэдняга | што рухаецца |
 |---|---|---|---|
-| 0 | 26 | — | без маркера і без дракона, правы край пусты |
-| 1 | 265 | 46 103 | водгук націску кнопкі, старт маркера ✦ |
-| 2 | 522 | 26 148 | маркер ✦; правы край нерухомы |
-| 3 | 740 | 116 859 | увод дракона з правага краю |
-| 4 | 1003 | 355 443 | дракон уваходзіць — пік змен |
-| 5 | 1237 | 111 668 | адкат да пазы шоку, знак «?!» пачынае з'яўляцца |
-| 6 | 1482 | 249 777 | знак «?!» ясны, рэпліка пачынае ўсплываць |
-| 7 | 1756 | 174 020 | рэпліка ўсплывае |
-| 8 | 2000 | 145 856 | рэпліка аселая, дыханне |
-| 9 | 2246 | 7 238 | дыханне |
-| 10 | 2508 | 10 119 | дыханне |
-| 11 | 2751 | 16 517 | дыханне |
-| 12 | 3004 | 21 983 | дыханне |
-| 13 | 3237 | 18 495 | дыханне |
+| 0 | 31 | — | без маркера і без дракона, правы край пусты |
+| 1 | 255 | 49 264 | водгук націску кнопкі; правы край нерухомы |
+| 2 | 502 | 30 955 | маркер ✦; правы край нерухомы |
+| 3 | 740 | 132 860 | увод дракона з правага краю |
+| 4 | 959 | 336 275 | дракон уваходзіць — пік змен |
+| 5 | 1210 | 171 023 | адкат да пазы шоку, знак «?!» пачынае з'яўляцца |
+| 6 | 1459 | 247 514 | знак «?!» ясны, рэпліка пачынае ўсплываць |
+| 7 | 1716 | 174 596 | рэпліка ўсплывае |
+| 8 | 1934 | 143 497 | рэпліка аселая, дыханне |
+| 9 | 2178 | 9 728 | дыханне |
+| 10 | 2432 | 7 779 | дыханне |
+| 11 | 2667 | 15 617 | дыханне |
+| 12 | 2936 | 21 506 | дыханне |
+| 13 | 3188 | 19 026 | дыханне |
 
-У кадрах 0–2 (26–522 мс) змяніліся толькі вобласці з x не больш за 424 —
+У кадрах 0–2 (31–502 мс) змяніліся толькі вобласці з x не больш за 424 —
 водгук кнопкі і маркер; правы край экрана нерухомы, дракона на ім няма.
 Дракон уводзіцца з кадра 3 (740 мс) — па біце мака 620 мс. Ніводнай пары
 аднолькавых кадраў: рух бесперапынны ад уводу да дыхання.
