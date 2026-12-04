@@ -1,5 +1,5 @@
 import React,{memo} from 'react';
-import {StyleSheet,View} from 'react-native';
+import {Image,StyleSheet,View} from 'react-native';
 import type {LayoutChangeEvent,ViewStyle} from 'react-native';
 import Svg,{Circle,ClipPath,Ellipse,G,Image as SvgImage,Line,Path} from 'react-native-svg';
 import {atlasColors,BASTION_CLIP_PATH,bearingMarks,cosmosEngravings,ribbonFontSize,ribbonPadding,ribbonPaths,ribbonTail} from '../atlas-art.mjs';
@@ -36,11 +36,13 @@ export const AtlasRibbon = memo(function AtlasRibbon({id,label,size,fontScale,ca
   return <View testID={`city-menu-ribbon-${id}`} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     onLayout={onLayout}
     style={[styles.ribbon,position,{
+      flexDirection:id==='kudy'?'row':'column',
       maxWidth:canvasWidth,minWidth:Math.min(canvasWidth,53*fontScale),
       minHeight:30*fontScale,paddingHorizontal:Math.min(canvasWidth/4,wing+ribbonPadding*fontScale/2),
       paddingVertical:4*fontScale,opacity:disabled?0.75:1,
     }]}>
     {size&&<RibbonSvg id={id} size={size} fontScale={fontScale} palette={palette} ActiveRim={rim} strokeWidth={1.45+1.7*highlight}/>}
+    {id==='kudy'&&<Image source={require('../../settings-icon-523/gear.png')} resizeMode="contain" style={{width:15*fontScale,height:15*fontScale,marginRight:4*fontScale}}/>}
     <ScaledText style={[styles.label,{color:palette.ink}]}>{label}</ScaledText>
   </View>;
 },(prev,next)=>prev.id===next.id&&prev.label===next.label&&prev.size===next.size&&prev.fontScale===next.fontScale&&prev.canvasWidth===next.canvasWidth&&prev.palette===next.palette&&prev.highlight===next.highlight&&prev.disabled===next.disabled&&JSON.stringify(prev.position.transform)===JSON.stringify(next.position.transform));

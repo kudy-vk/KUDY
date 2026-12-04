@@ -206,12 +206,19 @@ function transport(ctx: AboutCitySectionContext): ReactNode {
 // back to the airport section. The map is light in both themes (DT-4).
 const ATLAS_FOLD_IDS = ["atlas-list"] as const;
 
+function aboutCityLang(strings: AboutCityStrings): string {
+  for (const [code, entry] of Object.entries(ABOUT_CITY_STRINGS)) {
+    if (entry === strings) return code;
+  }
+  return "en";
+}
+
 function city(ctx: AboutCitySectionContext): ReactNode {
   const { t, ui, setUi, toggleFold, onOpenSection } = ctx;
   return (
     <AboutCityMap
       t={t}
-      lang={ctx.strings === ABOUT_CITY_STRINGS.be ? "be" : "en"}
+      lang={aboutCityLang(ctx.strings)}
       atlas={ui.atlas}
       // The patch merges into the previous atlas on the screen side: the
       // camera commits and the picks land from the live state, never from a

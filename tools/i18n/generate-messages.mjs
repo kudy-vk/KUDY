@@ -111,18 +111,19 @@ export const DOMAINS = [
     ],
   },
   {
-    // Issue #200/#252 — the «Пра горад» practical guide behind the section
+    // Issue #200/#252/#272 — the «Пра горад» practical guide behind the section
     // wheel. Decision L1 (2026-11-12): the dictionary's base language is
     // English — a display locale without its own words shows the English
     // text, not the be base (the be fallback the #200 screen used is gone).
+    // Issue #272 extends full translations to uk, zh, sv, cs, es, fr, de.
     domain: 'native.aboutCity',
-    note: 'the «Пра горад» guide (issue #200; the #252 wheel screen); base language English per decision L1 (docs/design/brand/decisions.md) — a locale without its own words shows the English text (the be-only fallback of #200 is retired)',
+    note: 'the «Пра горад» guide (issue #200; the #252 wheel screen; full translations in #272); base language English per decision L1 (docs/design/brand/decisions.md) — a locale without its own words shows the English text',
     outputs: [
       {
         file: 'components/about-city-strings.generated.ts',
         exportName: 'ABOUT_CITY_STRINGS',
-        locales: ['be', 'en'],
-        annotation: 'Record<"be" | "en", AboutCityStrings>',
+        locales: ['be', 'en', 'uk', 'zh', 'sv', 'cs', 'es', 'fr', 'de'],
+        annotation: 'Record<"be" | "en" | "uk" | "zh" | "sv" | "cs" | "es" | "fr" | "de", AboutCityStrings>',
         imports: ['import type { AboutCityStrings } from "../contracts/ui-message-types.ts";'],
       },
     ],

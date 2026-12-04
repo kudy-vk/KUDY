@@ -212,3 +212,19 @@ Verdict: merge / merge after fixing the CRITICAL+HIGH items / needs rework — <
   asked — an agent that edits its own baseline can no longer report on it.
 - A review is not an implementation task, so it does not by itself trigger the Showboat
   policy in `showboat.md`. Fixing what the review found may.
+
+## PR body checks
+
+Enforced by: `tools/ci/pr-body-check.mjs`. A PR touching test files needs a
+nonempty `Retest focus: …` line. The line is required for features with tests
+as well as fixes. A diff above 400 added plus deleted lines needs a nonempty
+`PR size exception: …` line explaining why it cannot be split. The check does
+not decide whether either explanation is adequate; review still applies.
+
+The independent workflow guard compares the parsed PR-check workflow to its
+expected structure. A deliberate change to that workflow also updates the
+guard and its tests; formatting and comments do not affect the comparison.
+It detects accidental drift, not a malicious PR changing both files. The
+independent guard installs locked dependencies with lifecycle scripts disabled.
+The existing required `guard` job also runs the PR body check for pull request
+events, so a failed PR body check blocks merging without changing branch protection.
