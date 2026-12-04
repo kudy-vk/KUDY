@@ -1,4 +1,5 @@
-// The dragon-overlay integration (2026-11-29) — the option-A head+paws figure
+// The dragon-overlay integration (2026-11-29/30) — the option-A head+paws
+// figure (owner's decision DR1 — docs/design/brand/decisions.md#dragon-option-a)
 // playing its four reactions over an existing screen (accepted set:
 // local-design/dragon-overlay-2026-11-29/option-a-components/; accepted
 // motion: ../body-options.html). Anatomy rules of that set, pinned by tests:
@@ -21,8 +22,9 @@
 //
 // Motion follows the animated-splash idiom: phase-aware sampling windows
 // (nextDragonSampleMs) drive a state update only while something moves — no
-// Reanimated, no periodic whole-scene renderer. Reduced motion keeps the
-// final pose and the replica without the fly-through (the README's note).
+// Reanimated animation and no periodic whole-scene renderer (reduced motion is
+// only read from Reanimated's hook). Reduced motion keeps the final pose and
+// the replica without the fly-through (the README's note).
 // The whole layer is pointerEvents="none": it never shifts the host screen
 // and never intercepts its taps.
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
@@ -30,14 +32,12 @@ import { StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle }
 import Svg, { Ellipse, G, Path } from "react-native-svg";
 import { useReducedMotion } from "react-native-reanimated";
 
-import type { DragonStrings } from "../contracts/ui-message-types.ts";
+import type { DragonReactionKind, DragonStrings } from "../contracts/ui-message-types.ts";
 import { ease, segment } from "./animation-ease";
 import { DRAGON_LAYERS, DRAGON_MOUTHS, DRAGON_LAYER_ORDER, DRAGON_MOUTH_AFTER, type DragonLayerName, type DragonMouthName } from "./dragon-overlay-paths";
 import { DRAGON_STRINGS } from "./dragon-strings.generated";
 import { tokens } from "./design-tokens";
 import { ScaledText } from "./scaled-text";
-
-export type DragonReactionKind = "invite" | "curious" | "cheer" | "secret";
 
 // The words are the generated projection of the canonical records plus the
 // reviewed translations (the G21.25 idiom); an unknown locale falls back to
@@ -78,29 +78,41 @@ function popOpacity(time: number, start: number, duration: number): number {
 // ---- Scene geometry — the mockup's fractions over its 344×618 phone. ----
 interface FigureAnchor {
   readonly widthFraction: number;
+  // The box's left edge over the screen width; null centers the box.
   readonly leftFraction: number | null;
-  readonly rightFraction: number | null;
   readonly bottomFraction: number;
   readonly mirror: boolean;
   readonly mouth: DragonMouthName;
   readonly entrance: "peek-up" | "peek-right" | "recoil";
 }
 
+// The two right-side scenes are placed by the mockup as `right: -45px` and
+// `right: -49px`: the box's RIGHT edge lies 45 and 49 px beyond the screen
+// edge, which puts the left edges at 145 (344 + 45 − 244) and 128
+// (344 + 49 − 265). The dragon is cut by the right edge there and starts its
+// entrance fully off-screen.
 const FIGURE_ANCHORS: Record<DragonReactionKind, FigureAnchor> = {
-  invite: { widthFraction: 244 / 344, leftFraction: -37 / 344, rightFraction: null, bottomFraction: -14 / 618, mirror: false, mouth: "smile", entrance: "peek-up" },
-  curious: { widthFraction: 244 / 344, leftFraction: null, rightFraction: -45 / 344, bottomFraction: 96 / 618, mirror: true, mouth: "open", entrance: "peek-right" },
-  cheer: { widthFraction: 275 / 344, leftFraction: null, rightFraction: null, bottomFraction: -18 / 618, mirror: false, mouth: "open", entrance: "peek-up" },
-  secret: { widthFraction: 265 / 344, leftFraction: null, rightFraction: -49 / 344, bottomFraction: 85 / 618, mirror: false, mouth: "shock", entrance: "recoil" },
+  invite: { widthFraction: 244 / 344, leftFraction: -37 / 344, bottomFraction: -14 / 618, mirror: false, mouth: "smile", entrance: "peek-up" },
+  curious: { widthFraction: 244 / 344, leftFraction: 145 / 344, bottomFraction: 96 / 618, mirror: true, mouth: "open", entrance: "peek-right" },
+  cheer: { widthFraction: 275 / 344, leftFraction: null, bottomFraction: -18 / 618, mirror: false, mouth: "open", entrance: "peek-up" },
+  secret: { widthFraction: 265 / 344, leftFraction: 128 / 344, bottomFraction: 85 / 618, mirror: false, mouth: "shock", entrance: "recoil" },
 };
+
+// The figure box in screen px — the mockup's box scaled by the screen width.
+export function dragonFigureBox(kind: DragonReactionKind, width: number): { readonly left: number; readonly width: number } {
+  const boxWidth = FIGURE_ANCHORS[kind].widthFraction * width;
+  const leftFraction = FIGURE_ANCHORS[kind].leftFraction;
+  return { left: leftFraction === null ? (width - boxWidth) / 2 : leftFraction * width, width: boxWidth };
+}
 
 interface SpeechAnchor {
   // The bubble is anchored TO THE FIGURE BOX, not to screen fractions: the
-  // mockup places each bubble just above the head's box top (owner note
-  // 2026-11-30: screen-fraction positions hung far above the dragon on tall
-  // screens). Bubbles left of the figure (curious, secret) anchor by their
-  // RIGHT edge (rightOfFigure — the mockup's bubble right over the figure
-  // box) so the wrapping text can never cross the left screen margin;
-  // bubbles right of the figure anchor by left (leftOfFigure).
+  // mockup places each bubble just above the head's box top. Bubbles left of
+  // the figure (curious, secret) anchor by their RIGHT edge (rightOfFigure —
+  // the mockup's bubble right over the figure box) so the wrapping text can
+  // never cross the left screen margin; bubbles right of the figure anchor by
+  // left (leftOfFigure). The figure-relative anchor is the owner's decision of
+  // 2026-11-30 — docs/design/brand/decisions.md#dragon-option-a.
   readonly leftOfFigure: number | null;
   readonly rightOfFigure: number | null;
   readonly aboveFigure: number;
@@ -111,10 +123,10 @@ interface SpeechAnchor {
 const SPEECH_ANCHORS: Record<DragonReactionKind, SpeechAnchor> = {
   // Distances derived from the accepted mockup's phone (344×618): invite
   // bubble left 122 / bottom 246 over the figure box (-37, 244); curious
-  // bubble right 198 / bottom 365 over the box (55, 244); cheer left 43 /
+  // bubble right 198 / bottom 365 over the box (145, 244); cheer left 43 /
   // bottom 305; secret bubble right 227 / bottom 375 over the box (128, 265).
   invite: { leftOfFigure: (122 - -37) / 244, rightOfFigure: null, aboveFigure: 16 / 244, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
-  curious: { leftOfFigure: null, rightOfFigure: (198 - 55) / 244, aboveFigure: 25 / 244, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
+  curious: { leftOfFigure: null, rightOfFigure: (198 - 145) / 244, aboveFigure: 25 / 244, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
   cheer: { leftOfFigure: (43 - 34) / 275, rightOfFigure: null, aboveFigure: 48 / 275, maxWidthFraction: 180 / 344, atMs: ENTRANCE_MS },
   secret: { leftOfFigure: null, rightOfFigure: (227 - 128) / 265, aboveFigure: 25 / 265, maxWidthFraction: 210 / 344, atMs: SECRET_SPEECH_AT_MS },
 };
@@ -427,35 +439,24 @@ export function DragonOverlay({
   const pose = dragonFramePose(kind, Math.max(0, now - startedAt), width, height, reduceMotion);
   const anchor = FIGURE_ANCHORS[kind];
   const speechAnchor = SPEECH_ANCHORS[kind];
-  const figureWidth = anchor.widthFraction * width;
   const u = width / 344;
   // The figure box in screen px — the bubble anchors to it (just above the
   // head top), the way the mockup holds them together on any screen.
-  const figureLeft =
-    anchor.leftFraction !== null
-      ? anchor.leftFraction * width
-      : anchor.rightFraction !== null
-        ? width + anchor.rightFraction * width - figureWidth
-        : (width - figureWidth) / 2;
+  const { left: figureLeft, width: figureWidth } = dragonFigureBox(kind, width);
   const figureBottomPx = anchor.bottomFraction * height;
   const figureTopPx = figureBottomPx + figureWidth;
-  // Left-of-figure bubbles anchor by their right edge with the width capped
-  // to the space between the screen's left margin and that right edge
-  // (width − speechRight − 12u); right-of-figure bubbles anchor by their
-  // left edge (the mockup's side, figure-relative on every screen).
-  const speechRight = width - (figureLeft + speechAnchor.rightOfFigure! * figureWidth);
-  const speechMaxWidthRight = Math.min(
-    speechAnchor.maxWidthFraction * width,
-    width - speechRight - 12 * u,
-  );
-  const speechLeft = Math.max(
-    12 * u,
-    figureLeft + (speechAnchor.leftOfFigure ?? 0) * figureWidth,
-  );
+  // Bubbles left of the figure (curious, secret) anchor by their RIGHT edge,
+  // with the width capped to the space between the screen's left margin and
+  // that right edge (width − speechRight − 12u); right-of-figure bubbles
+  // anchor by their left edge (the mockup's side, figure-relative on every
+  // screen).
+  const rightOfFigure = speechAnchor.rightOfFigure;
+  const speechRight = rightOfFigure === null ? 0 : width - (figureLeft + rightOfFigure * figureWidth);
+  const speechLeft = Math.max(12 * u, figureLeft + (speechAnchor.leftOfFigure ?? 0) * figureWidth);
   const speechBottom = figureTopPx + speechAnchor.aboveFigure * figureWidth;
-  const speechMaxWidth = speechAnchor.rightOfFigure === null
+  const speechMaxWidth = rightOfFigure === null
     ? speechAnchor.maxWidthFraction * width
-    : speechMaxWidthRight;
+    : Math.min(speechAnchor.maxWidthFraction * width, width - speechRight - 12 * u);
   const figureTransform: StyleProp<ViewStyle> = {
     transform: [
       { translateX: pose.figureTranslateX },
@@ -551,8 +552,8 @@ export function DragonOverlay({
         </View>
       ) : null}
       <SpeechBubble
-        left={speechAnchor.rightOfFigure === null ? speechLeft : undefined}
-        right={speechAnchor.rightOfFigure === null ? undefined : speechRight}
+        left={rightOfFigure === null ? speechLeft : undefined}
+        right={rightOfFigure === null ? undefined : speechRight}
         bottom={speechBottom}
         maxWidth={speechMaxWidth}
         width={width}

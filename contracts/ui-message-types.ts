@@ -230,9 +230,14 @@ export interface GuideHintStrings {
   readonly dismiss: string;
 }
 
-// The dragon-overlay integration (2026-11-29, option A per
-// local-design/dragon-overlay-2026-11-29/option-a-components/README.md) — the
-// four reaction replicas the overlay shows in its speech bubble. The words
+// The dragon-overlay integration (2026-11-29, option A per the owner's
+// decision of 2026-11-29 — docs/design/brand/decisions.md#dragon-option-a —
+// and the accepted set local-design/dragon-overlay-2026-11-29/option-a-components/README.md).
+// The four named reactions (owner's decision of 2026-11-30, same record): one
+// declaration for the component zone and the controller zone.
+export type DragonReactionKind = "invite" | "curious" | "cheer" | "secret";
+
+// The four reaction replicas the overlay shows in its speech bubble. The words
 // are the generated projection of the canonical records plus the reviewed
 // translations (the G21.25 single-source idiom); the SVG carries no text.
 // The secret replica's real trigger event is still pending (decision B10 in

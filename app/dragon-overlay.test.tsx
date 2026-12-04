@@ -33,7 +33,8 @@ test("the trigger store restarts a playing reaction and dismisses", () => {
   expect(dragonOverlayStore.getState().kind).toBeNull();
 });
 
-// The NAMED animations (owner note 2026-11-30): each accepted reaction has
+// The NAMED animations (owner's decision of 2026-11-30 —
+// docs/design/brand/decisions.md#dragon-option-a): each accepted reaction has
 // its own trigger function the future events bind — the generic call stays
 // the shared path beneath them.
 test("the named animation triggers set their kind and keep the feature off until called", () => {

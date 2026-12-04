@@ -1,4 +1,6 @@
-// The option-A dragon overlay's vector parts (2026-11-29). Every d/fill/stroke
+// The option-A dragon overlay's vector parts (2026-11-29; the owner's choice
+// of variant A is decision DR1 in
+// docs/design/brand/decisions.md#dragon-option-a). Every d/fill/stroke
 // here is the verbatim copy of the accepted local-design component set —
 // local-design/dragon-overlay-2026-11-29/option-a-components/*.svg (manifest
 // layerOrder: horn-near, horn-far, chin, face, eye-whites, pupils, jaw, mouth,

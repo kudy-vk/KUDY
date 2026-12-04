@@ -1,4 +1,6 @@
-// The dragon-overlay integration (2026-11-29, option A per
+// The dragon-overlay integration (2026-11-29/30, option A per the owner's
+// decision DR1 — docs/design/brand/decisions.md#dragon-option-a — and the
+// accepted set
 // local-design/dragon-overlay-2026-11-29/option-a-components/README.md) — the
 // trigger state of the reaction overlay. Hooks-as-controller over the pinned
 // store helper (19 §2.2, the createControllerStore idiom): a pure vanilla
@@ -17,8 +19,7 @@
 // for invite/curious/cheer: future mascot moments call the matching action;
 // today only the demo trigger (EXPO_PUBLIC_DEMO_MODE) calls them.
 import { createControllerStore, type ControllerStore } from "../createControllerStore.ts";
-
-export type DragonReactionKind = "invite" | "curious" | "cheer" | "secret";
+import type { DragonReactionKind } from "../../contracts/ui-message-types.ts";
 
 export interface DragonOverlayState {
   // The playing reaction; null while the overlay is idle (nothing renders).
@@ -67,7 +68,8 @@ export function dismissDragonReaction(): void {
   dragonOverlayStore.getState().dismiss();
 }
 
-// The NAMED animations (owner note 2026-11-30: «анімацыі мусяць мець назвы,
+// The NAMED animations (owner's decision of 2026-11-30, recorded in
+// docs/design/brand/decisions.md#dragon-option-a: «анімацыі мусяць мець назвы,
 // потым мы іх будзем прывязваць на трыгеры») — one function per accepted
 // reaction, OFF in the system: nothing calls them from production today;
 // the future triggers bind these names, the demo row calls them to show the

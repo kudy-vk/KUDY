@@ -15,7 +15,7 @@ import { setImmediate as nodeSetImmediate, setTimeout as nodeSetTimeout } from "
 import { DRAGON_TOTAL_MS } from "../components/dragon-overlay";
 import Menu from "./menu";
 import { dismissDragonReaction, dragonOverlayStore } from "../controllers/dragon/dragonOverlayController";
-import { flatStyle, frameRoutes, getAllByType } from "../test/render-helpers";
+import { flatStyle, frameRoutes, svgNodes } from "../test/render-helpers";
 
 afterEach(() => {
   jest.useRealTimers();
@@ -100,10 +100,6 @@ afterAll(async () => {
   }
 });
 
-function figurePaths(root: { props: unknown } | undefined, type = "RNSVGPath") {
-  return root ? getAllByType(root as never, type) : [];
-}
-
 test("the menu screen hosts the overlay idle — nothing rendered, nothing shifted", async () => {
   const demoMode = process.env.EXPO_PUBLIC_DEMO_MODE;
   delete process.env.EXPO_PUBLIC_DEMO_MODE;
@@ -134,9 +130,9 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     expect(screen.getByTestId("dragon-marker")).toBeTruthy();
     expect(screen.getByTestId("dragon-figure")).toBeTruthy();
     await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-head-only")); });
-    expect(figurePaths(screen.getByTestId("dragon-figure"))).toHaveLength(9);
+    expect(svgNodes(screen.getByTestId("dragon-figure"))).toHaveLength(9);
     await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-invite")); });
-    expect(figurePaths(screen.getByTestId("dragon-figure"))).toHaveLength(13);
+    expect(svgNodes(screen.getByTestId("dragon-figure"))).toHaveLength(13);
     // The trigger row never blocks the screen between its buttons.
     expect(screen.getByTestId("dragon-demo-triggers").props.pointerEvents).toBe("box-none");
   } finally {
@@ -161,10 +157,13 @@ test("the overlay clock moves the peek and auto-dismisses at the total duration"
   try {
     await renderRouter({ ...frameRoutes(), menu: Menu }, { initialUrl: "/menu" });
     await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-invite")); });
+    const translateX = () => (flatStyle(screen.getByTestId("dragon-figure")).transform as { translateX: number }[])[0].translateX;
+    const poseAtTrigger = translateX();
     await act(async () => { jest.advanceTimersByTime(32); });
-    const firstTranslate = (flatStyle(screen.getByTestId("dragon-figure")).transform as { translateX: number }[] | undefined)?.[0]?.translateX;
-    // The first clock step already moved the figure off the entrance pose.
-    expect(firstTranslate).not.toBe(-0.16 * 344);
+    // One clock step moved the figure off the pose the trigger rendered.
+    // Compared with that pose itself, not with a mockup number: the pose
+    // scales with the test window's width, and a dead clock leaves it equal.
+    expect(translateX()).not.toBe(poseAtTrigger);
     await act(async () => { jest.advanceTimersByTime(DRAGON_TOTAL_MS); });
     expect(screen.queryByTestId("dragon-overlay")).toBeNull();
   } finally {

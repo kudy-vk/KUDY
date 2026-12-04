@@ -13,21 +13,20 @@ import {
   DRAGON_TOTAL_MS,
   DragonFigure,
   DragonOverlay,
+  dragonFigureBox,
   dragonFramePose,
   dragonStrings,
   nextDragonSampleMs,
 } from "./dragon-overlay";
 import { DRAGON_LAYER_ORDER, DRAGON_LAYERS, DRAGON_MOUTHS, type DragonLayerName } from "./dragon-overlay-paths";
 import { COMPLETE_UI_LOCALES } from "../contracts/ui-locales";
-import { flatStyle, getAllByType } from "../test/render-helpers";
+import { flatStyle, svgNodes } from "../test/render-helpers";
 
-function figurePaths(root: { props: unknown } | undefined, type = "RNSVGPath") {
-  return root ? getAllByType(root as never, type) : [];
-}
-
-// The rendered d of the chin path — verbatim from the accepted set's
-// chin.svg; a shape or cutout edit dies here.
-const CHIN_D = DRAGON_LAYERS.chin[0].d as string;
+// The accepted set's chin path, verbatim (option-a-components/chin.svg): ONE
+// closed contour, no cutout. Pinned as a literal — a cutout edit in the
+// layer data must fail here, which reading the value back from the module
+// under test never would.
+const CHIN_D = "M170 680 C330 650 620 680 790 690 L806 823 C740 920 625 958 520 954 C385 951 255 852 170 680Z";
 
 // The mockup's beats (body-options.html), screen 344×618 like the mockup phone.
 const W = 344;
@@ -38,12 +37,12 @@ test("the figure is one Svg with the manifest viewBox and the manifest layer ord
   const svg = screen.getByTestId("dragon-figure-svg");
   // The jest host flattens viewBox into its four components — 0 0 1024 1024.
   expect([svg.props.minX, svg.props.minY, svg.props.vbWidth, svg.props.vbHeight]).toEqual([0, 0, 1024, 1024]);
-  const paths = figurePaths(svg);
+  const paths = svgNodes(svg);
   // hornNear, hornFar, chin, face, eyeWhites, pupils, jaw, eyeRim, smile +
   // two legs (fill + toe strokes each). The shock mouth would be the one
   // ellipse instead of a path.
   expect(paths).toHaveLength(13);
-  expect(figurePaths(svg, "RNSVGEllipse")).toHaveLength(0);
+  expect(svgNodes(svg, "RNSVGEllipse")).toHaveLength(0);
   // The manifest order: the first rendered path is the near horn, the last
   // two rendered paths are the right leg's fill and its toe strokes (the
   // jest host preprocesses fill/stroke strings, so the legs are pinned by
@@ -65,7 +64,7 @@ test("the rendered nodes follow the manifest order — the mouth sits between th
   // Read the SVG tree itself, not the order array: a mouth drawn over the eye
   // rim keeps the array intact and only shows in the node sequence.
   const dOf = (parts: readonly { d?: string }[]): string[] => parts.map((part) => part.d as string);
-  const renderedDs = (): string[] => figurePaths(screen.getByTestId("dragon-mirror")).map((path) => (path.props as { d: string }).d);
+  const renderedDs = (): string[] => svgNodes(screen.getByTestId("dragon-mirror")).map((path) => (path.props as { d: string }).d);
   const headLayers: readonly DragonLayerName[] = ["hornNear", "hornFar", "chin", "face", "eyeWhites", "pupils", "jaw"];
   const head = headLayers.flatMap((name) => DRAGON_LAYERS[name]);
   const withPaws = await render(<DragonFigure mouth="open" paws mirrored={false} />);
@@ -81,10 +80,16 @@ test("the rendered nodes follow the manifest order — the mouth sits between th
 test("the chin stays solid without paws and the legs both vanish", async () => {
   await render(<DragonFigure mouth="smile" paws={false} mirrored={false} />);
   const svg = screen.getByTestId("dragon-figure-svg");
-  const paths = figurePaths(svg);
+  const paths = svgNodes(svg);
   expect(paths).toHaveLength(9);
-  const chin = paths.find((path) => (path.props as { d: string }).d === CHIN_D);
-  expect(chin).toBeTruthy();
+  // The accepted contour, unchanged: ONE closed subpath. A second subpath
+  // (a cutout for the legs), a reshaped edge or an extra chin element fails
+  // the literal.
+  expect(DRAGON_LAYERS.chin).toHaveLength(1);
+  expect(DRAGON_LAYERS.chin[0].d).toBe(CHIN_D);
+  expect(CHIN_D.match(/M/g)).toHaveLength(1);
+  expect(CHIN_D.endsWith("Z")).toBe(true);
+  expect(paths.filter((path) => (path.props as { d: string }).d === CHIN_D)).toHaveLength(1);
   // No leg geometry anywhere in the head-only figure.
   const legDs = [...DRAGON_LAYERS.legLeft, ...DRAGON_LAYERS.legRight].map((part) => part.d as string);
   for (const path of paths) expect(legDs).not.toContain((path.props as { d: string }).d);
@@ -93,8 +98,8 @@ test("the chin stays solid without paws and the legs both vanish", async () => {
 test("the mouth switches between the three prepared expressions", async () => {
   await render(<DragonFigure mouth="shock" paws mirrored={false} />);
   const shockSvg = screen.getByTestId("dragon-figure-svg");
-  expect(figurePaths(shockSvg, "RNSVGEllipse")).toHaveLength(1);
-  expect(figurePaths(shockSvg)).toHaveLength(12);
+  expect(svgNodes(shockSvg, "RNSVGEllipse")).toHaveLength(1);
+  expect(svgNodes(shockSvg)).toHaveLength(12);
   const smileMouth = DRAGON_MOUTHS.smile[0].d as string;
   const openMouth = DRAGON_MOUTHS.open[0].d as string;
   expect(smileMouth).not.toBe(openMouth);
@@ -140,6 +145,33 @@ test("cheer uses the bigger plan from below", () => {
   const pose = dragonFramePose("cheer", 900, W, H);
   expect(pose.figureTranslateX).toBe(0);
   expect(pose.figureScale).toBeGreaterThan(1);
+});
+
+// The mockup's boxes on its 344×618 phone (body-options.html): invite
+// (-37, 244); curious `right: -45px` → left 145; cheer centered; secret
+// `right: -49px` → left 128. The two right-side dragons are cut by the
+// screen edge and start their entrance fully beyond it — a box moved left
+// (voka #569) shows the dragon before its beat and drags it over the finding.
+test("the figure boxes sit where the mockup puts them and the right-side entrances start hidden", () => {
+  const boxIs = (kind: "invite" | "curious" | "cheer" | "secret", left: number, width: number) => {
+    const box = dragonFigureBox(kind, W);
+    expect(box.left).toBeCloseTo(left, 10);
+    expect(box.width).toBeCloseTo(width, 10);
+  };
+  boxIs("invite", -37, 244);
+  boxIs("curious", 145, 244);
+  boxIs("cheer", (W - 275) / 2, 275);
+  boxIs("secret", 128, 265);
+  for (const kind of ["curious", "secret"] as const) {
+    const box = dragonFigureBox(kind, W);
+    // The right edge lies beyond the screen: the dragon is cut by it …
+    expect(box.left + box.width).toBeGreaterThan(W);
+    // … and the entrance starts with the whole box past the right edge.
+    expect(box.left + dragonFramePose(kind, 0, W, H).figureTranslateX).toBeGreaterThanOrEqual(W);
+  }
+  // Every box scales with the screen width: the same fractions on a wide one.
+  expect(dragonFigureBox("secret", 1080).left).toBeCloseTo((128 / 344) * 1080, 6);
+  expect(dragonFigureBox("secret", 1080).width).toBeCloseTo((265 / 344) * 1080, 6);
 });
 
 test("the secret chain plays the mockup's beats: finding, dragon, recoil, replica", () => {
@@ -241,7 +273,8 @@ test("the secret stage renders follow the frame time: finding first, replica las
 // The speech bubble anchors to the figure box (it hugs the head). Bubbles
 // left of the figure (curious, secret) anchor by their RIGHT edge with the
 // width capped to the screen margin — the wrapping text never crosses the
-// left screen edge on any display width (owner frame 2026-11-30).
+// left screen edge on any display width (owner's decision of 2026-11-30 —
+// docs/design/brand/decisions.md#dragon-option-a).
 test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen", async () => {
   await render(
     <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={320} height={640} reduceMotion={false} speech={dragonStrings("be")} />,
@@ -270,9 +303,9 @@ test("the head-only overlay renders the figure without legs and the solid chin",
     <DragonOverlay kind="invite" paws={false} startedAt={1_000} now={1_720} width={W} height={H} reduceMotion={false} speech={dragonStrings("be")} />,
   );
   const figure = screen.getByTestId("dragon-figure");
-  expect(figurePaths(figure)).toHaveLength(9);
-  expect(figurePaths(figure, "RNSVGEllipse")).toHaveLength(0);
-  const chin = figurePaths(figure).find((path) => (path.props as { d: string }).d === CHIN_D);
+  expect(svgNodes(figure)).toHaveLength(9);
+  expect(svgNodes(figure, "RNSVGEllipse")).toHaveLength(0);
+  const chin = svgNodes(figure).find((path) => (path.props as { d: string }).d === CHIN_D);
   expect(chin).toBeTruthy();
 });
 

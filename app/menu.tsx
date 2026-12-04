@@ -17,7 +17,8 @@ import { useThemeTokens } from "../components/theme";
 import { WalkButton } from "../components/walk-button";
 import { uiStrings } from "../components/ui-strings";
 import { ScreenSurface } from "../components/screen-surface";
-import { dragonOverlayStore, showDragonCheer, showDragonCurious, showDragonInvite, showDragonReaction, showDragonSecret, type DragonReactionKind } from "../controllers/dragon/dragonOverlayController";
+import { dragonOverlayStore, showDragonCheer, showDragonCurious, showDragonInvite, showDragonReaction, showDragonSecret } from "../controllers/dragon/dragonOverlayController";
+import type { DragonReactionKind } from "../contracts/ui-message-types.ts";
 
 // Issue #216 (M11) — the main screen per the approved mocket menu.html:
 // the header (brand, city name on the right, the walk button), the «Куды
