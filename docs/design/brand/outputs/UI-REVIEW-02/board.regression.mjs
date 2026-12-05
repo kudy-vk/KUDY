@@ -92,3 +92,17 @@ test('Unsupported review locale/variant fails visibly instead of silently fallin
     /Unsupported review variant/,
   );
 });
+
+test('UI99-1 excludes only the route Info slot and keeps screen-specific actions', () => {
+  const canon = readFileSync('docs/design/brand/decisions.md', 'utf8');
+  const decision = canon.split('\n').find((line) => line.startsWith('| <a id="ui99-1"'));
+  const result = readFileSync('docs/agent-tasks/results/UI-REVIEW-02.md', 'utf8');
+  const clarification = result.split('## Удакладненне ўладальніка 2026-11-30')[1]?.split('\n## ')[0];
+  for (const text of [decision, clarification]) {
+    assert.ok(text);
+    assert.match(text, /не выключае іншыя дзеянні экрана/);
+    assert.match(text, /асобны Info-слот маршрута не патрэбны/);
+    assert.doesNotMatch(text, /патрэбны толькі/);
+  }
+  assert.doesNotMatch(readFileSync('docs/human-actions.md', 'utf8'), /^Табе зрабіць: у \[#99\].*вырашы/m);
+});
