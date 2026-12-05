@@ -13,7 +13,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { BASELINE_FILE, WAVES, buildSteps, changedFiles, chunkByBudget, main, npmRun, parseArchScript, parseBaseline, partitionBaseline, planChecks, runCommand, selectNodeTests } from './check-fast.mjs';
+import { BASELINE_FILE, WAVES, buildImportGraph, buildSteps, changedFiles, chunkByBudget, main, npmRun, parseArchScript, parseBaseline, partitionBaseline, planChecks, runCommand, selectJestTests, selectNodeTests } from './check-fast.mjs';
 import { nodeTestFlags } from './test-discovery.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -28,7 +28,7 @@ const tree = {
   'app/screens/profile.tsx': 'import { Card } from "../../components/card";\nexport default Card;',
   'tools/x/reader.mjs': 'import { api } from "../../services/api.ts";\nexport const read = api;',
   // jest owns the .tsx suite; node --test owns the rest
-  'test/render.test.tsx': 'import Profile from "../app/screens/profile";\nexport default Profile;',
+  'test/render.test.tsx': 'import Profile from "../app/screens/profile";\nimport { Card } from "../components/card";\nexport default Profile(Card);',
   'test/model.test.ts': 'import { m } from "../core/model";\nexport default m;',
   'test/card.test.ts': 'import { Card } from "../components/card.js";\nexport default Card;',
   'test/dir.test.ts': 'import { x } from "../core";\nexport default x;',
@@ -40,13 +40,16 @@ const tree = {
   'tools/x/other.test.mjs': 'import fs from "node:fs";\nconst named = "city-model.ts";',
 };
 const files = Object.keys(tree).sort();
-const select = (changed) => selectNodeTests({ changed, files, readSource: (file) => tree[file] ?? null });
+const graph = buildImportGraph(files, (file) => tree[file] ?? null);
+const select = (changed) => selectNodeTests({ changed, files, importers: graph.importers, text: graph.text });
 const arch = { zones: ['core', 'components'], inputs: ['.dependency-cruiser.cjs', 'tools/arch/baseline.json', 'package.json'] };
-const plan = (paths) => planChecks({
+const plan = (paths, jestMode = 'direct') => planChecks({
   files: paths.map((entry) => (typeof entry === 'string' ? { path: entry, deleted: false } : entry)),
   arch,
   sources: files,
-  readSource: (file) => tree[file] ?? null,
+  importers: graph.importers,
+  text: graph.text,
+  jestMode,
 });
 
 test('selection: suites that import a changed file — extensionless, explicit, .js-naming-.ts and directory index', () => {
@@ -65,6 +68,14 @@ test('selection: a longer file name does not count as a mention, and a jest .tsx
   // tools/x/other.test.mjs names `city-model.ts`; `model.ts` changed.
   assert.ok(!select(['core/model.ts']).includes('tools/x/other.test.mjs'));
   assert.deepEqual(select(['app/screens/profile.tsx']), []);
+});
+
+test('selection: jest runs the .tsx suites that import a changed file directly', () => {
+  const suites = (changed) => selectJestTests({ changed, importers: graph.importers });
+  assert.deepEqual(suites(['app/screens/profile.tsx']), ['test/render.test.tsx']);
+  assert.deepEqual(suites(['components/card.tsx']), ['test/render.test.tsx']);
+  assert.deepEqual(suites(['test/render.test.tsx']), ['test/render.test.tsx']);
+  assert.deepEqual(suites(['core/model.ts']), [], 'a file no suite imports directly selects nothing');
 });
 
 const SHA = 'c'.repeat(40);
@@ -140,12 +151,20 @@ test('plan: a prose-only change skips every step, each with its reason', () => {
   assert.match(planned.arch.skip, /no changed file in an arch:check zone/);
 });
 
-test('plan: a component change runs every step and hands jest the changed file', () => {
+test('plan: a component change runs every step — jest the suites importing it directly, node the wider set', () => {
   const planned = plan(['components/card.tsx']);
   assert.equal(planned.tsc.skip, undefined);
   assert.equal(planned.arch.skip, undefined);
-  assert.deepEqual(planned.jest, { files: ['components/card.tsx'] });
+  assert.deepEqual(planned.jest, { tests: ['test/render.test.tsx'] });
   assert.deepEqual(planned.node, { tests: ['test/card.test.ts', 'tools/x/guard.test.mjs'] });
+});
+
+test('plan: CHECK_FAST_JEST=related hands jest the changed files for the exact graph', () => {
+  assert.deepEqual(plan(['components/card.tsx'], 'related').jest, { related: ['components/card.tsx'] });
+});
+
+test('plan: no direct jest importer skips jest and names the way to the full graph', () => {
+  assert.match(plan(['core/model.ts']).jest.skip, /no jest suite imports a changed file directly — CHECK_FAST_JEST=related/);
 });
 
 test('plan: a file outside every zone skips arch, the gate own inputs do not', () => {
@@ -175,17 +194,22 @@ test('runCommand captures stdout and stderr and reports the exit status', async 
   assert.match(missing.output.join(''), /ENOENT/);
 });
 
-test('steps: jest receives --findRelatedTests with the files and --passWithNoTests', () => {
-  const planned = plan(['components/card.tsx']);
-  const [jest] = buildSteps(planned, { env: {}, flags: ['--test-timeout=60000'], jestCli: '/jest/bin/jest.js' })
-    .find((step) => step.id === 'jest').commands();
-  assert.equal(jest.file, process.execPath);
-  assert.deepEqual(jest.args, ['/jest/bin/jest.js', '--config', 'jest.config.js', '--findRelatedTests', '--passWithNoTests', 'components/card.tsx']);
+const jestCommandsOf = (planned) => buildSteps(planned, { env: {}, flags: ['--test-timeout=60000'], jestCli: '/jest/bin/jest.js' })
+  .find((step) => step.id === 'jest').commands();
+
+test('steps: jest runs the selected suites by path; related mode passes the changed files to --findRelatedTests', () => {
+  const [direct] = jestCommandsOf(plan(['components/card.tsx']));
+  assert.equal(direct.file, process.execPath);
+  assert.deepEqual(direct.args, ['/jest/bin/jest.js', '--config', 'jest.config.js', '--runTestsByPath', 'test/render.test.tsx']);
+  assert.deepEqual(direct.listed, ['test/render.test.tsx']);
+
+  const [related] = jestCommandsOf(plan(['components/card.tsx'], 'related'));
+  assert.deepEqual(related.args, ['/jest/bin/jest.js', '--config', 'jest.config.js', '--findRelatedTests', '--passWithNoTests', 'components/card.tsx']);
 });
 
 test('steps: a change set too long for one command line runs every jest suite, node chunks its files', () => {
-  const long = plan(['components/card.tsx']);
-  long.jest.files = Array.from({ length: 900 }, (_, index) => `components/very-long-directory-name/file-number-${index}.component.tsx`);
+  const long = plan(['components/card.tsx'], 'related');
+  long.jest.related = Array.from({ length: 900 }, (_, index) => `components/very-long-directory-name/file-number-${index}.component.tsx`);
   const steps = buildSteps(long, { env: {}, flags: ['--test-timeout=60000'], jestCli: '/jest/bin/jest.js' });
   const jestCommands = steps.find((step) => step.id === 'jest').commands();
   assert.match(jestCommands[0].label, /running every suite/);
@@ -234,7 +258,8 @@ const changeAnswers = (headDiff) => ({
 // main reads the sources from disk, so the scenarios use a committed node suite.
 const SUITE = 'tools/ci/test-discovery.test.mjs';
 const componentScenario = (options) => main({
-  cwd: root, exists: () => true, env: {}, baseline: null, ...options,
+  // related mode keeps jest in the scenario: a .mjs suite has no direct importer
+  cwd: root, exists: () => true, env: { CHECK_FAST_JEST: 'related' }, baseline: null, ...options,
   git: gitStub({ ...changeAnswers(`${SUITE}\0`), [LS_SOURCES]: `${SUITE}\0` }),
 });
 

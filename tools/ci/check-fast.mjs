@@ -4,15 +4,16 @@
 //
 //   changed files vs origin/main → incremental tsc (npm run typecheck)
 //                                  → arch:check (a cruised zone or the gate's own inputs)
-//                                  → jest --findRelatedTests (jest's own module graph)
-//                                  → node --test over the suites that import a changed
-//                                    file or name its path
+//                                  → jest over the suites that import a changed file directly
+//                                    (CHECK_FAST_JEST=related: --findRelatedTests, the whole graph)
+//                                  → node --test over the suites that import a changed file
+//                                    transitively or name its path
 //
-// The node selection is static: relative import specifiers resolved lexically
-// over the committed and untracked sources, plus path literals for the guards
-// that read sources with fs. A suite that reaches a change in a way the scan
-// cannot see is missed by design — every skip is printed with its reason, and
-// nothing is reported green that was not run.
+// The selection is static: relative import specifiers resolved lexically over
+// the committed and untracked sources, plus path literals for the guards that
+// read sources with fs. A suite that reaches a change in a way the scan cannot
+// see is missed by design — every skip is printed with its reason, and nothing
+// is reported green that was not run.
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -136,20 +137,15 @@ function resolveRelative(importer, specifier, files) {
 // not as a part of a longer name (`city-model.ts` does not name `model.ts`).
 const literalPattern = (token) => new RegExp(`(?<![A-Za-z0-9_.$-])${escapeRegExp(token)}(?![A-Za-z0-9_$-])`);
 
-// The node --test suites a change can reach: the changed suites themselves,
-// the suites that transitively import a changed file, and the guard suites
-// that name a changed path. `files` is every code file of the working tree.
-export function selectNodeTests({ changed, files, readSource }) {
+// The reverse import graph over every code file of the working tree:
+// target → the files importing it. Built once; both runners select from it.
+export function buildImportGraph(files, readSource) {
   const all = new Set(files);
-  const isNodeTest = (file) => TEST_FILE_PATTERN.test(file) && !/\.tsx$/.test(file);
-  const tests = files.filter(isNodeTest).sort();
   const texts = new Map();
   const text = (file) => {
     if (!texts.has(file)) texts.set(file, readSource(file));
     return texts.get(file);
   };
-
-  // Reverse import graph: target → the files importing it.
   const importers = new Map();
   for (const file of files) {
     if (!IMPORTING_FILE.test(file)) continue;
@@ -162,6 +158,28 @@ export function selectNodeTests({ changed, files, readSource }) {
       importers.get(target).push(file);
     }
   }
+  return { importers, text };
+}
+
+// jest owns the .tsx suites (node --test cannot strip tsx).
+const isJestSuite = (file) => TEST_FILE_PATTERN.test(file) && /\.tsx$/.test(file);
+
+// The jest suites that import a changed file directly, plus the changed
+// suites. The reachability of --findRelatedTests would be exact, but the
+// shared render helpers import every screen, so a change to any file below
+// them relates to nearly every suite and costs a full run (measured: 55 s of
+// a 64 s run). CHECK_FAST_JEST=related asks for that exact set instead.
+export function selectJestTests({ changed, importers }) {
+  const direct = [...changed, ...changed.flatMap((file) => importers.get(file) ?? [])];
+  return [...new Set(direct.filter(isJestSuite))].sort();
+}
+
+// The node --test suites a change can reach: the changed suites themselves,
+// the suites that transitively import a changed file, and the guard suites
+// that name a changed path. `files` is every code file of the working tree.
+export function selectNodeTests({ changed, files, importers, text }) {
+  const all = new Set(files);
+  const tests = files.filter((file) => TEST_FILE_PATTERN.test(file) && !isJestSuite(file)).sort();
 
   // Every file that reaches a changed file through imports, tests included.
   const reached = new Set();
@@ -182,19 +200,23 @@ export function selectNodeTests({ changed, files, readSource }) {
     || literals.some((literal) => literal.test(text(test) ?? '')));
 }
 
-export function planChecks({ files, arch, sources, readSource }) {
+export function planChecks({ files, arch, sources, importers, text, jestMode = 'direct' }) {
   const paths = files.map((file) => file.path);
   const code = paths.filter((file) => CODE_FILE.test(file));
   const presentCode = files.filter((file) => !file.deleted && CODE_FILE.test(file.path)).map((file) => file.path);
   const noCode = 'no TypeScript, JavaScript or JSON file changed';
   const archNeeded = paths.some((file) => arch.inputs.includes(file) || arch.zones.some((zone) => file.startsWith(`${zone}/`)));
-  const tests = selectNodeTests({ changed: code, files: sources, readSource });
+  const tests = selectNodeTests({ changed: code, files: sources, importers, text });
+  const suites = jestMode === 'related' ? null : selectJestTests({ changed: code, importers });
+  const jestSkip = code.length === 0 ? noCode
+    : presentCode.length === 0 ? 'only deleted code files — jest cannot relate a removed file; tsc reports the broken imports'
+    : suites !== null && suites.length === 0
+      ? 'no jest suite imports a changed file directly — CHECK_FAST_JEST=related also runs the suites that reach it through the module graph'
+      : undefined;
   return {
     tsc: code.length > 0 ? {} : { skip: noCode },
     arch: archNeeded ? {} : { skip: 'no changed file in an arch:check zone' },
-    jest: presentCode.length > 0 ? { files: presentCode } : {
-      skip: code.length === 0 ? noCode : 'only deleted code files — jest cannot relate a removed file; tsc reports the broken imports',
-    },
+    jest: jestSkip !== undefined ? { skip: jestSkip } : { [suites === null ? 'related' : 'tests']: suites ?? presentCode },
     node: tests.length > 0 ? { tests } : { skip: 'no node --test suite imports or names a changed file' },
   };
 }
@@ -271,7 +293,16 @@ export function buildSteps(plan, { env = process.env, flags, jestCli }) {
       id: 'jest',
       skip: plan.jest.skip,
       commands: () => {
-        const files = plan.jest.files;
+        const suites = plan.jest.tests;
+        if (suites !== undefined) {
+          return chunkByBudget(suites).map((chunk) => ({
+            label: `jest --runTestsByPath (${chunk.length} suite(s) import a changed file directly)`,
+            file: process.execPath,
+            args: [...jestArgs, '--runTestsByPath', ...chunk],
+            listed: chunk,
+          }));
+        }
+        const files = plan.jest.related;
         if (chunkByBudget(files).length > 1) {
           return [{ label: `jest — ${files.length} related file(s) exceed one command line, running every suite`, file: process.execPath, args: jestArgs }];
         }
@@ -371,11 +402,14 @@ export async function main({
   } catch (error) {
     return fail(`git failed while listing the sources: ${reason(error)}`, 2);
   }
+  const graph = buildImportGraph(sources, (file) => readSourceFile(path.join(cwd, file)));
   const plan = planChecks({
     files: changes.files,
     arch,
     sources,
-    readSource: (file) => readSourceFile(path.join(cwd, file)),
+    importers: graph.importers,
+    text: graph.text,
+    jestMode: env.CHECK_FAST_JEST === 'related' ? 'related' : 'direct',
   });
   const known = partitionBaseline(plan.node.tests ?? [], baseline === null ? [] : readBaseline(baseline));
   if (known.known.length > 0) {
@@ -410,7 +444,7 @@ export async function main({
     for (const step of running) {
       for (const command of step.commands()) {
         log(`RUN  [${step.id}] ${command.label}`);
-        // The node selection is a judgement call — show what it chose.
+        // What a runner executes is a judgement call — show what was chosen.
         for (const file of command.listed ?? []) log(`      ${file}`);
       }
     }
