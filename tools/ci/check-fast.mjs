@@ -53,7 +53,9 @@ const SPECIFIER_PATTERNS = [
   /\b(?:require|require\.resolve|jest\.(?:requireActual|requireMock|mock|doMock|unmock|doUnmock))\(\s*["']([^"']+)["']/g,
 ];
 
-const toRepoPath = (file) => file.split(path.sep).join('/');
+// Both separators, on every platform: git prints `/`, a baseline file written
+// on Windows names `\`, and the host's own separator API honors only the host.
+const toRepoPath = (file) => file.replace(/\\/g, '/');
 const reason = (error) => String(error?.stderr ?? '').trim() || String(error?.message ?? error);
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

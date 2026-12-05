@@ -337,6 +337,11 @@ test('run: no change is a clean exit, an unreadable base exits 2 before anything
 test('host baseline: comments, blank lines and Windows separators', () => {
   assert.equal(BASELINE_FILE, '.scratch/check-fast-baseline.txt');
   assert.deepEqual(parseBaseline(`# host-broken\r\n\r\n a\\b.test.mjs \r\nc/d.test.mjs\n`), ['a/b.test.mjs', 'c/d.test.mjs']);
+  // The line above is green on Windows whatever the code does — the host's
+  // separator is `\` there — so the tool is also held to the rule CI on Linux
+  // caught (PR #582): a repo path never goes through the host's separator.
+  const tool = fs.readFileSync(path.join(root, 'tools/ci/check-fast.mjs'), 'utf8');
+  assert.ok(!/path\.sep/.test(tool), 'check-fast.mjs must not use path.sep — git prints `/`, a Windows-written baseline names a backslash, on every host');
   assert.deepEqual(partitionBaseline(['a.test.mjs', 'b.test.mjs'], ['b.test.mjs']), { tests: ['a.test.mjs'], known: ['b.test.mjs'] });
 });
 
