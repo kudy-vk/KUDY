@@ -157,7 +157,7 @@ function lookUp(pick: AboutCityPick) {
 
 // A zone's way rows: the mockup appends the nearest running stop within
 // 1.5 km unless the ways already name a train.
-function zoneWayRows(zone: (typeof SHAPES.zones)[number], t: AboutCityText, lang: "be" | "en") {
+function zoneWayRows(zone: (typeof SHAPES.zones)[number], t: AboutCityText, lang: string) {
   const rows: { glyph: (typeof ABOUT_CITY_FACT_ICONS)[AboutCityFactName]; text: string }[] = [];
   const ways: readonly (readonly [AboutCityFactName, string])[] = zone.ways ? (ABOUT_CITY_ZONE_WAYS[zone.ways as keyof typeof ABOUT_CITY_ZONE_WAYS] ?? []) : [];
   for (const [sign, key] of ways) rows.push({ glyph: ABOUT_CITY_FACT_ICONS[sign], text: t(key) });
@@ -171,7 +171,7 @@ function zoneWayRows(zone: (typeof SHAPES.zones)[number], t: AboutCityText, lang
 }
 
 // The zone card body (the mockup's pickCard, zone branch).
-function ZoneCardBody({ zone, t, lang }: { zone: (typeof SHAPES.zones)[number]; t: AboutCityText; lang: "be" | "en" }) {
+function ZoneCardBody({ zone, t, lang }: { zone: (typeof SHAPES.zones)[number]; t: AboutCityText; lang: string }) {
   const styles = useThemeStyles(pickCardLight, pickCardDark);
   const palette = useThemeTokens();
   const rows = zoneWayRows(zone, t, lang);
@@ -220,7 +220,7 @@ function StationCardBody({ station, t }: { station: (typeof SHAPES.stations)[num
 
 // The card of what is picked: the head with the Polish name and its tag,
 // then the body (the mockup's pickCard).
-function PickCard({ pick, t, lang, onOpenSection }: { pick: AboutCityPick; t: AboutCityText; lang: "be" | "en"; onOpenSection: (id: "airport") => void }) {
+function PickCard({ pick, t, lang, onOpenSection }: { pick: AboutCityPick; t: AboutCityText; lang: string; onOpenSection: (id: "airport") => void }) {
   const styles = useThemeStyles(pickCardLight, pickCardDark);
   const found = lookUp(pick);
   if (found.zone) {
@@ -403,7 +403,7 @@ function clampAxis(value: number, length: number, half: number): number {
 
 export type AboutCityMapProps = {
   t: AboutCityText;
-  lang: "be" | "en";
+  lang: string;
   atlas: AboutCityAtlasState;
   setAtlas: (patch: Partial<AboutCityAtlasState>) => void;
   foldOpen: boolean;

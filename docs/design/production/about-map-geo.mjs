@@ -8,10 +8,12 @@ import { centroid, edgeDistance, inside, metres, organic, pictureFit, smooth } f
 
 export { inside, metres };
 
-// Both guide surfaces display the same one-decimal distance in BE or EN.
+const COMMA_DECIMAL_LOCALES = new Set(['be', 'uk', 'de', 'es', 'fr', 'cs', 'sv', 'pl', 'nb', 'da', 'pt', 'it']);
+
+// Guide surfaces display one decimal digit using the locale's decimal separator.
 export function formatMapKilometres(distance, lang) {
   const km = (distance / 1000).toFixed(1);
-  return lang === 'be' ? km.replace('.', ',') : km;
+  return COMMA_DECIMAL_LOCALES.has(lang) ? km.replace('.', ',') : km;
 }
 
 const stationById = new Map(STATIONS.map((station) => [station.id, station]));
