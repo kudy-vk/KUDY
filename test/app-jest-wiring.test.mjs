@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -77,6 +78,31 @@ test('guard: the reanimated base is mocked with the reduce-motion seam (G06.10.f
     /useReducedMotion/,
     'the official mock omits useReducedMotion — the motion tests need the controllable stub'
   );
+});
+
+// issue #581: expo-router's testing-library factory returns `{}` for every
+// error of require("react-native-reanimated/mock") — one cold full run died
+// with `Easing` undefined and nothing said why. The delegator logs the error
+// before it rethrows it; dropping that line must turn this guard red
+// (implementation-rules 1: the wiring itself is guarded).
+test('guard: a failed stand-in load names its cause before the factory swallows it (#581)', () => {
+  const delegator = readFileSync(join(root, 'test', 'reanimated-mock-subpath.js'), 'utf8');
+  const cause = new Error('jest: failed to cache transform results');
+  const logged = [];
+  const module = { exports: {} };
+  const load = () => runInNewContext(delegator, {
+    require: (id) => {
+      assert.equal(id, './reanimated-stand-in.js', 'the delegator loads the stand-in and nothing else');
+      throw cause;
+    },
+    module,
+    exports: module.exports,
+    console: { error: (...args) => logged.push(args) },
+  });
+  assert.throws(load, (error) => error === cause, 'the delegator must rethrow the original error');
+  assert.equal(logged.length, 1, 'the delegator must log the failure once');
+  assert.match(String(logged[0][0]), /reanimated stand-in/, 'the log line must name the stand-in');
+  assert.equal(logged[0][1], cause, 'the log line must carry the original error');
 });
 
 // #337: decode-uri-component 0.5.1 (the security-fix override) ships ESM-only;
