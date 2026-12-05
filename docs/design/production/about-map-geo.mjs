@@ -8,7 +8,7 @@ import { centroid, edgeDistance, inside, metres, organic, pictureFit, smooth } f
 
 export { inside, metres };
 
-const COMMA_DECIMAL_LOCALES = new Set(['be', 'uk', 'de', 'es', 'fr', 'cs', 'sv']);
+const COMMA_DECIMAL_LOCALES = new Set(['be', 'uk', 'de', 'es', 'fr', 'cs', 'sv', 'pl', 'nb', 'da', 'pt', 'it']);
 
 // Guide surfaces display one decimal digit using the locale's decimal separator.
 export function formatMapKilometres(distance, lang) {

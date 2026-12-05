@@ -1,0 +1,7867 @@
+{
+ "device": {
+  "serial": "emulator-5554",
+  "avd": "kudy-ci\r",
+  "model": "sdk_gphone64_x86_64",
+  "android": "15",
+  "api": "35",
+  "size": "Physical size: 1080x2340",
+  "density": "Physical density: 440\r\nOverride density: 540",
+  "fontScale": "1.3",
+  "original": {
+   "density": "Physical density: 440",
+   "font": "1.0",
+   "night": "Night mode: no"
+  }
+ },
+ "runs": [
+  {
+   "locale": "pl",
+   "theme": "light",
+   "captures": [
+    {
+     "tag": "pl-light-top",
+     "shot": "pl-light-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Z lotniska",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Na lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Wyjdź z terminala",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Wybierz połączenie",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Kup bilet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-airport",
+     "shot": "pl-light-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Z lotniska",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Na lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Wyjdź z terminala",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Wybierz połączenie",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Kup bilet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-airport-scroll1",
+     "shot": "pl-light-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Z lotniska",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Na lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Wyjdź z terminala",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Wybierz połączenie",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Kup bilet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Oficjalne linki",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-transport",
+     "shot": "pl-light-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Autobusy i tramwaje",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Pociąg SKM",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-transport-scroll1",
+     "shot": "pl-light-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Pociąg SKM",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Pociągi POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-transport-scroll2",
+     "shot": "pl-light-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Pociągi POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Oficjalne linki",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-transport-scroll3",
+     "shot": "pl-light-transport-scroll3.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Oficjalne linki",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-city",
+     "shot": "pl-light-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Przybliż",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Oddal",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Pokaż całą mapę",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Otwórz w Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-city-scroll1",
+     "shot": "pl-light-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Przybliż",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Oddal",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Pokaż całą mapę",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Otwórz w Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Miejsca do zwiedzania",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Dobra baza noclegowa",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Pociągi SKM i PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planowana linia",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Strefy, stacje i lotnisko jako lista",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-city-scroll2",
+     "shot": "pl-light-city-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Pokaż całą mapę",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Otwórz w Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Miejsca do zwiedzania",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Dobra baza noclegowa",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Pociągi SKM i PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planowana linia",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Strefy, stacje i lotnisko jako lista",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-food",
+     "shot": "pl-light-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Jak płacić",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Wymiana walut i bankomaty",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Po 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Dostawa jedzenia",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-light-food-scroll1",
+     "shot": "pl-light-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Jak płacić",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Wymiana walut i bankomaty",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Po 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Dostawa jedzenia",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "pl",
+   "theme": "dark",
+   "captures": [
+    {
+     "tag": "pl-dark-top",
+     "shot": "pl-dark-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Z lotniska",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Na lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Wyjdź z terminala",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Wybierz połączenie",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Kup bilet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-airport",
+     "shot": "pl-dark-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Z lotniska",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Na lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Wyjdź z terminala",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Wybierz połączenie",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Kup bilet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-airport-scroll1",
+     "shot": "pl-dark-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Z lotniska",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Na lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Wyjdź z terminala",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Wybierz połączenie",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Kup bilet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Oficjalne linki",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-transport",
+     "shot": "pl-dark-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Autobusy i tramwaje",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Pociąg SKM",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-transport-scroll1",
+     "shot": "pl-dark-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Pociąg SKM",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Pociągi POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-transport-scroll2",
+     "shot": "pl-dark-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Otwórz oficjalną stronę: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Oficjalne linki",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-city",
+     "shot": "pl-dark-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Przybliż",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Oddal",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Pokaż całą mapę",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Otwórz w Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-city-scroll1",
+     "shot": "pl-dark-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Przybliż",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Oddal",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Pokaż całą mapę",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Otwórz w Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Miejsca do zwiedzania",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Dobra baza noclegowa",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Pociągi SKM i PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planowana linia",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Strefy, stacje i lotnisko jako lista",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-city-scroll2",
+     "shot": "pl-dark-city-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Pokaż całą mapę",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Otwórz w Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Miejsca do zwiedzania",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Dobra baza noclegowa",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Pociągi SKM i PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planowana linia",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Strefy, stacje i lotnisko jako lista",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-food",
+     "shot": "pl-dark-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Jak płacić",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Wymiana walut i bankomaty",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Po 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Dostawa jedzenia",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pl-dark-food-scroll1",
+     "shot": "pl-dark-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Wróć",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Jedzenie i płatność",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Dzielnice i mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lotnisko",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Jak płacić",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Wymiana walut i bankomaty",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Po 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Dostawa jedzenia",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "nb",
+   "theme": "light",
+   "captures": [
+    {
+     "tag": "nb-light-top",
+     "shot": "nb-light-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Gå ut av terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Velg forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Skaff deg en billett",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-airport",
+     "shot": "nb-light-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Gå ut av terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Velg forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Skaff deg en billett",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-airport-scroll1",
+     "shot": "nb-light-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Gå ut av terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Velg forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Skaff deg en billett",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Offisielle lenker",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-transport",
+     "shot": "nb-light-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Busser og trikker",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "SKM-tog",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "POLREGIO-tog",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-transport-scroll1",
+     "shot": "nb-light-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "SKM-tog",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "POLREGIO-tog",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-transport-scroll2",
+     "shot": "nb-light-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Offisielle lenker",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-city",
+     "shot": "nb-light-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Zoom inn",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ut",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kartet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åpne i Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-city-scroll1",
+     "shot": "nb-light-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Zoom inn",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ut",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kartet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åpne i Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Steder å besøke",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Gode boligområder",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "SKM- og PKM-tog",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planlagt linje",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Soner, stasjoner og flyplassen i en liste",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-city-scroll2",
+     "shot": "nb-light-city-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ut",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kartet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åpne i Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Steder å besøke",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Gode boligområder",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "SKM- og PKM-tog",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planlagt linje",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Soner, stasjoner og flyplassen i en liste",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-food",
+     "shot": "nb-light-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Slik betaler du",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Valutaveksling og minibanker",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Etter kl. 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Matlevering",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-light-food-scroll1",
+     "shot": "nb-light-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Slik betaler du",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Valutaveksling og minibanker",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Etter kl. 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Matlevering",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "nb",
+   "theme": "dark",
+   "captures": [
+    {
+     "tag": "nb-dark-top",
+     "shot": "nb-dark-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Gå ut av terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Velg forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Skaff deg en billett",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-airport",
+     "shot": "nb-dark-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Gå ut av terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Velg forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Skaff deg en billett",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-airport-scroll1",
+     "shot": "nb-dark-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til flyplassen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Gå ut av terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Velg forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Skaff deg en billett",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Offisielle lenker",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-transport",
+     "shot": "nb-dark-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Busser og trikker",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "SKM-tog",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "POLREGIO-tog",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-transport-scroll1",
+     "shot": "nb-dark-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "SKM-tog",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "POLREGIO-tog",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-transport-scroll2",
+     "shot": "nb-dark-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "POLREGIO-tog",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Offisielle lenker",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-transport-scroll3",
+     "shot": "nb-dark-transport-scroll3.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åpne offisielt nettsted: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Offisielle lenker",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-city",
+     "shot": "nb-dark-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Zoom inn",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ut",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kartet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åpne i Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-city-scroll1",
+     "shot": "nb-dark-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Zoom inn",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ut",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kartet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åpne i Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Steder å besøke",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Gode boligområder",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "SKM- og PKM-tog",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planlagt linje",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Soner, stasjoner og flyplassen i en liste",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-city-scroll2",
+     "shot": "nb-dark-city-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ut",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kartet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åpne i Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Steder å besøke",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Gode boligområder",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "SKM- og PKM-tog",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planlagt linje",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Soner, stasjoner og flyplassen i en liste",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-food",
+     "shot": "nb-dark-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Slik betaler du",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Valutaveksling og minibanker",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Etter kl. 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Matlevering",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "nb-dark-food-scroll1",
+     "shot": "nb-dark-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbake",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mat og betaling",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydeler og kart",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Flyplass",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Slik betaler du",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Valutaveksling og minibanker",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Etter kl. 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Matlevering",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "da",
+   "theme": "light",
+   "captures": [
+    {
+     "tag": "da-light-top",
+     "shot": "da-light-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Forlad terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Vælg din forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Få en billet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-airport",
+     "shot": "da-light-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Forlad terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Vælg din forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Få en billet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-airport-scroll1",
+     "shot": "da-light-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Forlad terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Vælg din forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Få en billet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Officielle links",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-transport",
+     "shot": "da-light-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Busser og sporvogne",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "SKM-tog",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-transport-scroll1",
+     "shot": "da-light-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "SKM-tog",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "POLREGIO-tog",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-transport-scroll2",
+     "shot": "da-light-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Officielle links",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-city",
+     "shot": "da-light-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Zoom ind",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ud",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kortet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åbn i Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-city-scroll1",
+     "shot": "da-light-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kortet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åbn i Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Steder at besøge",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Gode boligområder",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "SKM- og PKM-tog",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planlagt linje",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Zoner, stationer og lufthavnen som liste",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-food",
+     "shot": "da-light-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Sådan betaler du",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Valutaveksling og pengeautomater",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Efter kl. 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Madlevering",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-light-food-scroll1",
+     "shot": "da-light-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Sådan betaler du",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Valutaveksling og pengeautomater",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Efter kl. 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Madlevering",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "da",
+   "theme": "dark",
+   "captures": [
+    {
+     "tag": "da-dark-top",
+     "shot": "da-dark-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Forlad terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Vælg din forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Få en billet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-airport",
+     "shot": "da-dark-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Forlad terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Vælg din forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Få en billet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-airport-scroll1",
+     "shot": "da-dark-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Fra lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Til lufthavnen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Forlad terminalen",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Vælg din forbindelse",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Få en billet",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Officielle links",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-transport",
+     "shot": "da-dark-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Busser og sporvogne",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "SKM-tog",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-transport-scroll1",
+     "shot": "da-dark-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Busser og sporvogne",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "SKM-tog",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "POLREGIO-tog",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Jestem z Gdańska",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-transport-scroll2",
+     "shot": "da-dark-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "POLREGIO-tog",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-transport-scroll3",
+     "shot": "da-dark-transport-scroll3.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Åbn officiel hjemmeside: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Officielle links",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-city",
+     "shot": "da-dark-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Zoom ind",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ud",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kortet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åbn i Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-city-scroll1",
+     "shot": "da-dark-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Zoom ind",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Zoom ud",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kortet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åbn i Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Steder at besøge",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Gode boligområder",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "SKM- og PKM-tog",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planlagt linje",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Zoner, stationer og lufthavnen som liste",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-city-scroll2",
+     "shot": "da-dark-city-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Vis hele kortet",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Åbn i Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Steder at besøge",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Gode boligområder",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "SKM- og PKM-tog",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Planlagt linje",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Zoner, stationer og lufthavnen som liste",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-food",
+     "shot": "da-dark-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Sådan betaler du",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Valutaveksling og pengeautomater",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Efter kl. 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Madlevering",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "da-dark-food-scroll1",
+     "shot": "da-dark-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Tilbage",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Mad og betaling",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bydele og kort",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transport",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Lufthavn",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Sådan betaler du",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Valutaveksling og pengeautomater",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Efter kl. 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Madlevering",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "pt",
+   "theme": "light",
+   "captures": [
+    {
+     "tag": "pt-light-top",
+     "shot": "pt-light-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Do aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Para o aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Saia do terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Escolha a sua ligação",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Compre um bilhete",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Abrir o site oficial: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-airport",
+     "shot": "pt-light-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Do aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Para o aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Saia do terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Escolha a sua ligação",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Compre um bilhete",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Abrir o site oficial: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-airport-scroll1",
+     "shot": "pt-light-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Do aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Para o aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Saia do terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Escolha a sua ligação",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Compre um bilhete",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Abrir o site oficial: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Ligações oficiais",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-transport",
+     "shot": "pt-light-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Autocarros e elétricos",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-transport-scroll1",
+     "shot": "pt-light-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Autocarros e elétricos",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Comboio SKM",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Comboios POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Abrir o site oficial: Jestem z Gdańska",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-transport-scroll2",
+     "shot": "pt-light-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Comboio SKM",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Comboios POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Abrir o site oficial: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-transport-scroll3",
+     "shot": "pt-light-transport-scroll3.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Abrir o site oficial: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Ligações oficiais",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-city",
+     "shot": "pt-light-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Ampliar",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Reduzir",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostrar todo o mapa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Abrir no Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-city-scroll1",
+     "shot": "pt-light-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostrar todo o mapa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Abrir no Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Locais para visitar",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Boas zonas para ficar",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Comboios SKM e PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Linha planeada",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Zonas, estações e aeroporto em lista",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-food",
+     "shot": "pt-light-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Como pagar",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Câmbio e caixas automáticas",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Depois das 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Comida ao domicílio",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-light-food-scroll1",
+     "shot": "pt-light-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Como pagar",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Câmbio e caixas automáticas",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Depois das 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Comida ao domicílio",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "pt",
+   "theme": "dark",
+   "captures": [
+    {
+     "tag": "pt-dark-top",
+     "shot": "pt-dark-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Do aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Para o aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Saia do terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Escolha a sua ligação",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Compre um bilhete",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Abrir o site oficial: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-airport",
+     "shot": "pt-dark-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Do aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Para o aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Saia do terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Escolha a sua ligação",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Compre um bilhete",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Abrir o site oficial: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-airport-scroll1",
+     "shot": "pt-dark-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Do aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Para o aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Saia do terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Escolha a sua ligação",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Compre um bilhete",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Abrir o site oficial: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Ligações oficiais",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-transport",
+     "shot": "pt-dark-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Autocarros e elétricos",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-transport-scroll1",
+     "shot": "pt-dark-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Comboio SKM",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Comboios POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Abrir o site oficial: Jestem z Gdańska",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-transport-scroll2",
+     "shot": "pt-dark-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Abrir o site oficial: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Ligações oficiais",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-transport-scroll3",
+     "shot": "pt-dark-transport-scroll3.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Abrir o site oficial: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Ligações oficiais",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-city",
+     "shot": "pt-dark-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Ampliar",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Reduzir",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostrar todo o mapa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Abrir no Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-city-scroll1",
+     "shot": "pt-dark-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostrar todo o mapa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Abrir no Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Locais para visitar",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Boas zonas para ficar",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Comboios SKM e PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Linha planeada",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Zonas, estações e aeroporto em lista",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-food",
+     "shot": "pt-dark-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Como pagar",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Câmbio e caixas automáticas",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Depois das 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Comida ao domicílio",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "pt-dark-food-scroll1",
+     "shot": "pt-dark-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Voltar",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Comida e pagamento",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Bairros e mapa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Transporte",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Como pagar",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Câmbio e caixas automáticas",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Depois das 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Comida ao domicílio",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "it",
+   "theme": "light",
+   "captures": [
+    {
+     "tag": "it-light-top",
+     "shot": "it-light-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Dall'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Verso l'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Esci dal terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Scegli la corsa",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Prendi un biglietto",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-airport",
+     "shot": "it-light-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Dall'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Verso l'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Esci dal terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Scegli la corsa",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Prendi un biglietto",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-airport-scroll1",
+     "shot": "it-light-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Dall'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Verso l'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Esci dal terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Scegli la corsa",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Prendi un biglietto",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Link ufficiali",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-transport",
+     "shot": "it-light-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Autobus e tram",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Treno SKM",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-transport-scroll1",
+     "shot": "it-light-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Treno SKM",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Treni POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-transport-scroll2",
+     "shot": "it-light-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Link ufficiali",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-city",
+     "shot": "it-light-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Ingrandisci",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Riduci",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostra tutta la mappa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Apri in Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-city-scroll1",
+     "shot": "it-light-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Ingrandisci",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Riduci",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostra tutta la mappa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Apri in Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Luoghi da visitare",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Buone zone per dormire",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Treni SKM e PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Linea in programma",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Zone, stazioni e aeroporto in elenco",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-city-scroll2",
+     "shot": "it-light-city-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostra tutta la mappa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Apri in Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Luoghi da visitare",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Buone zone per dormire",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Treni SKM e PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Linea in programma",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Zone, stazioni e aeroporto in elenco",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-food",
+     "shot": "it-light-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Come pagare",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Cambio e bancomat",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Dopo le 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Consegna del cibo",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-light-food-scroll1",
+     "shot": "it-light-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Come pagare",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Cambio e bancomat",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Dopo le 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Consegna del cibo",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  },
+  {
+   "locale": "it",
+   "theme": "dark",
+   "captures": [
+    {
+     "tag": "it-dark-top",
+     "shot": "it-dark-top.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Dall'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Verso l'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Esci dal terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Scegli la corsa",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Prendi un biglietto",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-airport",
+     "shot": "it-dark-airport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Dall'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Verso l'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Esci dal terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Scegli la corsa",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Prendi un biglietto",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Gdańska Karta Turysty",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-airport-scroll1",
+     "shot": "it-dark-airport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-from",
+       "text": "",
+       "desc": "Dall'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "seg-direction-to",
+       "text": "",
+       "desc": "Verso l'aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-1",
+       "text": "",
+       "desc": "Esci dal terminal",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-2",
+       "text": "",
+       "desc": "Scegli la corsa",
+       "selected": false
+      },
+      {
+       "testID": "fold-airport-from-step-3",
+       "text": "",
+       "desc": "Prendi un biglietto",
+       "selected": false
+      },
+      {
+       "testID": "fold-tourist-card",
+       "text": "",
+       "desc": "Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "official-card",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Gdańska Karta Turysty",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-airport",
+       "text": "",
+       "desc": "Link ufficiali",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-transport",
+     "shot": "it-dark-transport.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-ztm",
+       "text": "",
+       "desc": "Autobus e tram",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Treno SKM",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-transport-scroll1",
+     "shot": "it-dark-transport-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Treno SKM",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Treni POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-transport-scroll2",
+     "shot": "it-dark-transport-scroll2.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-skm",
+       "text": "",
+       "desc": "Treno SKM",
+       "selected": false
+      },
+      {
+       "testID": "fold-mode-rail",
+       "text": "",
+       "desc": "Treni POLREGIO",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-transport-scroll3",
+     "shot": "it-dark-transport-scroll3.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "official-resident",
+       "text": "",
+       "desc": "Apri il sito ufficiale: Jestem z Gdańska",
+       "selected": false
+      },
+      {
+       "testID": "about-app-jakdojade",
+       "text": "",
+       "desc": "Jakdojade",
+       "selected": false
+      },
+      {
+       "testID": "about-app-fala",
+       "text": "",
+       "desc": "FALA",
+       "selected": false
+      },
+      {
+       "testID": "about-app-kompas",
+       "text": "",
+       "desc": "SKM KomPas",
+       "selected": false
+      },
+      {
+       "testID": "fold-official-sources-transport",
+       "text": "",
+       "desc": "Link ufficiali",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-city",
+     "shot": "it-dark-city.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-in",
+       "text": "",
+       "desc": "Ingrandisci",
+       "selected": false
+      },
+      {
+       "testID": "city-map-zoom-out",
+       "text": "",
+       "desc": "Riduci",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostra tutta la mappa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Apri in Google Maps",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-city-scroll1",
+     "shot": "it-dark-city-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-transport",
+       "text": "",
+       "desc": "Trasporti",
+       "selected": false
+      },
+      {
+       "testID": "city-map-fit",
+       "text": "",
+       "desc": "Mostra tutta la mappa",
+       "selected": false
+      },
+      {
+       "testID": "city-map-google",
+       "text": "",
+       "desc": "Apri in Google Maps",
+       "selected": false
+      },
+      {
+       "testID": "city-map-layer-visit",
+       "text": "",
+       "desc": "Luoghi da visitare",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-stay",
+       "text": "",
+       "desc": "Buone zone per dormire",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-rail",
+       "text": "",
+       "desc": "Treni SKM e PKM",
+       "selected": true
+      },
+      {
+       "testID": "city-map-layer-plan",
+       "text": "",
+       "desc": "Linea in programma",
+       "selected": true
+      },
+      {
+       "testID": "fold-atlas-list",
+       "text": "",
+       "desc": "Zone, stazioni e aeroporto in elenco",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-food",
+     "shot": "it-dark-food.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Come pagare",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Cambio e bancomat",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Dopo le 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Consegna del cibo",
+       "selected": false
+      }
+     ]
+    },
+    {
+     "tag": "it-dark-food-scroll1",
+     "shot": "it-dark-food-scroll1.png",
+     "unnamed": [],
+     "leaks": [],
+     "clickables": [
+      {
+       "testID": "btn-about-back",
+       "text": "",
+       "desc": "Indietro",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-food",
+       "text": "",
+       "desc": "Cibo e pagamento",
+       "selected": true
+      },
+      {
+       "testID": "wheel-item-city",
+       "text": "",
+       "desc": "Quartieri e mappa",
+       "selected": false
+      },
+      {
+       "testID": "wheel-item-airport",
+       "text": "",
+       "desc": "Aeroporto",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-payment",
+       "text": "",
+       "desc": "Come pagare",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-cash",
+       "text": "",
+       "desc": "Cambio e bancomat",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-late",
+       "text": "",
+       "desc": "Dopo le 21:00",
+       "selected": false
+      },
+      {
+       "testID": "fold-food-delivery",
+       "text": "",
+       "desc": "Consegna del cibo",
+       "selected": false
+      }
+     ]
+    }
+   ],
+   "error": null
+  }
+ ]
+}
