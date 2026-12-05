@@ -15,6 +15,11 @@ import cs from "../../contracts/ui-messages/translations/cs.json";
 import es from "../../contracts/ui-messages/translations/es.json";
 import fr from "../../contracts/ui-messages/translations/fr.json";
 import de from "../../contracts/ui-messages/translations/de.json";
+import pl from "../../contracts/ui-messages/translations/pl.json";
+import nb from "../../contracts/ui-messages/translations/nb.json";
+import da from "../../contracts/ui-messages/translations/da.json";
+import pt from "../../contracts/ui-messages/translations/pt.json";
+import it from "../../contracts/ui-messages/translations/it.json";
 
 jest.mock("react-native-gesture-handler", () => {
   const { gestureHandlerMock } = require("../../test/gesture-handler-mock") as typeof import("../../test/gesture-handler-mock");
@@ -26,7 +31,7 @@ jest.mock("../../contracts/ui-locales", () => {
   return { ...actual, OPEN_UI_LOCALES: [...actual.COMPLETE_UI_LOCALES] };
 });
 
-const translations = { en, uk, zh, sv, cs, es, fr, de };
+const translations = { en, uk, zh, sv, cs, es, fr, de, pl, nb, da, pt, it };
 const records = source.records.filter(({ id }) => id.startsWith("native.aboutCity."));
 
 test("criteria 2 and 6: each source key has a translation and selects it rather than fallback", () => {
@@ -61,7 +66,7 @@ test("criterion 6: selecting every supported locale wires its catalogue to the s
     "city/[id]/about": AboutCity,
   }, { initialUrl: "/city/gdansk/about" });
 
-  for (const locale of ["be", "en", "uk", "zh", "sv", "cs", "es", "fr", "de"] as const) {
+  for (const locale of ["be", "en", "uk", "zh", "sv", "cs", "es", "fr", "de", "pl", "nb", "da", "pt", "it"] as const) {
     await act(() => services.uiLocale.set(locale));
     const airportId = "native.aboutCity.head.airport";
     const expected = locale === "be"
