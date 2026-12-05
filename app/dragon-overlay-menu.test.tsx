@@ -142,11 +142,16 @@ test("the demo build shows the trigger row and plays the reactions over the menu
       ["cheer", "demoCheer", 275, false, "open"],
       ["secret", "demoSecret", 265, false, "shock"],
     ];
+    // A scene plays the figure with its paws — 13 drawn parts (the shock
+    // mouth is the one ellipse); the anatomy check alone drops them.
+    const drawnParts = () =>
+      svgNodes(screen.getByTestId("dragon-figure")).length + svgNodes(screen.getByTestId("dragon-figure"), "RNSVGEllipse").length;
     for (const [scene, word, mockupBox, mirrored, mouth] of scenes) {
       const pill = screen.getByTestId(`btn-dragon-demo-${scene}`);
       expect(within(pill).getByText(words[word])).toBeTruthy();
       // The store commit rides one async act.
       await act(async () => { fireEvent.press(pill); });
+      expect(drawnParts()).toBe(13);
       // The mockup box widths are over its 344 px phone.
       expect((flatStyle(screen.getByTestId("dragon-figure")).width as number) / width).toBeCloseTo(mockupBox / 344, 6);
       expect(JSON.stringify(screen.getByTestId("dragon-mirror").props.matrix).includes("-")).toBe(mirrored);
@@ -155,11 +160,6 @@ test("the demo build shows the trigger row and plays the reactions over the menu
       if (mouth !== "shock") expect(mouthParts[0].props.d).toBe(DRAGON_MOUTHS[mouth][0].d);
       expect(screen.queryByTestId("dragon-marker") !== null).toBe(scene === "secret");
     }
-    // The scenes carry the paws (13 drawn parts — the shock mouth is the one
-    // ellipse); the anatomy check shows the head without them — 9.
-    const drawnParts = () =>
-      svgNodes(screen.getByTestId("dragon-figure")).length + svgNodes(screen.getByTestId("dragon-figure"), "RNSVGEllipse").length;
-    expect(drawnParts()).toBe(13);
     await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-head-only")); });
     expect(drawnParts()).toBe(9);
     // The trigger row never blocks the screen between its buttons.
@@ -183,6 +183,28 @@ test("the demo build shows no trigger row while the onboarding sheet is up", asy
     await renderRouter({ ...frameRoutes(), _layout: layoutWith(services), menu: Menu }, { initialUrl: "/menu" });
     expect(screen.getByTestId("language-onboarding-sheet")).toBeTruthy();
     expect(screen.queryByTestId("dragon-demo-triggers")).toBeNull();
+  } finally {
+    if (demoMode === undefined) delete process.env.EXPO_PUBLIC_DEMO_MODE;
+    else process.env.EXPO_PUBLIC_DEMO_MODE = demoMode;
+  }
+});
+
+// The overlay and the demo pills speak the interface's locale — the one the
+// screen read when it mounted (the idiom of app/menu.test.tsx: services
+// with a persisted locale). A mount wired to a fixed locale would answer
+// every user in Belarusian with every suite green.
+test("the overlay and the demo pills speak the UI locale", async () => {
+  const demoMode = process.env.EXPO_PUBLIC_DEMO_MODE;
+  process.env.EXPO_PUBLIC_DEMO_MODE = "1";
+  try {
+    const services = createServices({ uiLocalePersistence: { read: () => "en", write: () => {} } });
+    await renderRouter({ ...frameRoutes(), _layout: layoutWith(services), menu: Menu }, { initialUrl: "/menu" });
+    const words = dragonStrings("en");
+    expect(within(screen.getByTestId("btn-dragon-demo-curious")).getByText(words.demoCurious)).toBeTruthy();
+    // The store commit rides one async act.
+    await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-invite")); });
+    expect(screen.getByText(words.invite)).toBeTruthy();
+    expect(screen.queryByText(dragonStrings("be").invite)).toBeNull();
   } finally {
     if (demoMode === undefined) delete process.env.EXPO_PUBLIC_DEMO_MODE;
     else process.env.EXPO_PUBLIC_DEMO_MODE = demoMode;

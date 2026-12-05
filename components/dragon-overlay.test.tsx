@@ -249,6 +249,10 @@ test("invite peeks from below on the mockup's beat and settles breathing", () =>
   const settled = dragonFramePose("invite", 900, W, H);
   expect(settled.figureTranslateX).toBe(0);
   expect(settled.figureTranslateY).toBe(0);
+  // The motion interpolates with the smoothstep (animation-ease): a quarter
+  // into the entrance it has covered smoothstep(0.25) = 0.15625 of the way —
+  // a linear ease would already be at 0.25.
+  expect(dragonFramePose("invite", 180, W, H).figureTranslateY).toBeCloseTo((220 / 618) * H * (1 - 0.15625), 6);
   // The breathing hold scales past 1 after the peek settles.
   expect(settled.figureScale).toBeGreaterThan(1);
   // The speech arrives with its own beat: hidden before, risen in after.
@@ -264,12 +268,18 @@ test("curious enters from the right on its own beat", () => {
   expect(atStart.figureTranslateX).toBeCloseTo(210, 0);
   expect(atStart.figureTranslateY).toBeCloseTo(22, 0);
   expect(dragonFramePose("curious", 720, W, H).figureTranslateX).toBe(0);
+  // The words wait for the entrance, like the invite's.
+  expect(dragonFramePose("curious", 700, W, H).speechOpacity).toBe(0);
+  expect(dragonFramePose("curious", 1_070, W, H).speechOpacity).toBe(1);
 });
 
 test("cheer uses the bigger plan from below", () => {
   const pose = dragonFramePose("cheer", 900, W, H);
   expect(pose.figureTranslateX).toBe(0);
   expect(pose.figureScale).toBeGreaterThan(1);
+  // The words wait for the entrance here too.
+  expect(dragonFramePose("cheer", 700, W, H).speechOpacity).toBe(0);
+  expect(dragonFramePose("cheer", 1_070, W, H).speechOpacity).toBe(1);
 });
 
 // The mockup's boxes on its 344×618 phone (body-options.html): invite
@@ -331,6 +341,11 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   expect(final.figureTranslateY).toBeCloseTo(4, 0);
   expect(final.figureRotate).toBeCloseTo(-5, 0);
   expect(final.figureScale).toBeCloseTo(1.05, 2);
+  // The settled secret keeps breathing through the hold: 750 ms on, the
+  // breath is at its peak; 1500 ms on, back where it started.
+  const settledScale = dragonFramePose("secret", 1_520, W, H).figureScale;
+  expect(dragonFramePose("secret", 2_270, W, H).figureScale).toBeGreaterThan(settledScale);
+  expect(dragonFramePose("secret", 3_020, W, H).figureScale).toBeCloseTo(settledScale, 10);
   // The shock mark pops between the recoil and the replica.
   expect(dragonFramePose("secret", 1_100, W, H).shockOpacity).toBe(0);
   expect(dragonFramePose("secret", 1_465, W, H).shockScale).toBeGreaterThan(1.2);
@@ -352,6 +367,10 @@ test("reduced motion keeps the final pose with everything visible and no exit", 
   expect(reducedPeek.figureTranslateX).toBe(0);
   expect(reducedPeek.figureTranslateY).toBe(0);
   expect(reducedPeek.speechOpacity).toBe(1);
+  // No breathing either: the final pose is the same at any moment of the
+  // reaction — for the secret and for the peeks.
+  expect(dragonFramePose("secret", 2_270, W, H, true)).toEqual(reduced);
+  expect(dragonFramePose("invite", 900, W, H, true)).toEqual(reducedPeek);
 });
 
 test("the reaction exits after its hold and the sample windows cover only the motion", () => {
@@ -574,6 +593,10 @@ test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen"
   );
   const curiousSpeech = flatStyle(screen.getByTestId("dragon-speech"));
   expect((320 - (curiousSpeech.right as number)) - (curiousSpeech.maxWidth as number)).toBeCloseTo((18 / 344) * 320, 1);
+  // … and rides just above the curious head like the other bubbles (the
+  // mockup: bubble bottom 365 over the box top 96 + 244).
+  const curiousBox = (244 / 344) * 320;
+  expect(curiousSpeech.bottom).toBeCloseTo((96 / 618) * 640 + curiousBox + (25 / 244) * curiousBox, 6);
   // The invite bubble sits ~16px (figure-relative) above the head's box top
   // (bottom -14 + box 244 = 230 from the screen bottom), left-anchored.
   await render(
@@ -601,6 +624,77 @@ test("the head-only overlay renders the figure without legs and the solid chin",
   expect(svgNodes(figure, "RNSVGEllipse")).toHaveLength(0);
   const chin = svgNodes(figure).find((path) => (path.props as { d: string }).d === CHIN_D);
   expect(chin).toBeTruthy();
+});
+
+// The figure boxes' bottom marks are the mockup's for every scene (−14, 96,
+// −18 and 85 of its 618): the bubbles anchor to the box top, so a moved mark
+// moves the whole scene. The root fills the host on all four edges — the
+// marks' places count from them.
+test("every scene's figure box keeps the mockup's bottom mark; the root fills the host", async () => {
+  const marks: readonly (readonly [DragonReactionKind, number])[] = [["invite", -14], ["curious", 96], ["cheer", -18], ["secret", 85]];
+  for (const [kind, bottom] of marks) {
+    await render(
+      <DragonOverlay kind={kind} paws startedAt={1_000} now={2_000} width={320} height={640} reduceMotion={false} speech={dragonStrings("en")} />,
+    );
+    expect(flatStyle(screen.getByTestId("dragon-figure")).bottom).toBeCloseTo((bottom / 618) * 640, 6);
+  }
+  const root = flatStyle(screen.getByTestId("dragon-overlay"));
+  expect([root.position, root.top, root.left, root.right, root.bottom]).toEqual(["absolute", 0, 0, 0, 0]);
+});
+
+// Each scene speaks its own replica; the words live outside the SVG, and the
+// mirrored scene never mirrors them (the bubble's transform is the rise
+// alone).
+test("every scene renders its own replica, outside the SVG and never mirrored", async () => {
+  const words = dragonStrings("en");
+  for (const kind of ["invite", "curious", "cheer", "secret"] as const) {
+    await render(
+      <DragonOverlay kind={kind} paws startedAt={1_000} now={4_000} width={W} height={H} reduceMotion={false} speech={words} />,
+    );
+    const speech = screen.getByTestId("dragon-speech");
+    expect(within(speech).getByText(words[kind])).toBeTruthy();
+    expect(svgNodes(screen.getByTestId("dragon-figure-svg"), "Text")).toHaveLength(0);
+    expect(flatStyle(speech).transform).toEqual([{ translateY: 0 }]);
+  }
+});
+
+// The bubble's and the marks' own boxes are the mockup's (.speech,
+// .secret-marker and .shock-mark on its 344×618 phone), in figure units.
+test("the bubble and the marks keep the mockup's box metrics", async () => {
+  const width = 320;
+  const u = width / 344;
+  await render(
+    <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={width} height={640} reduceMotion={false} speech={dragonStrings("en")} />,
+  );
+  // .speech: radius 15, padding 9 × 12, the words 23/26.
+  const speech = flatStyle(screen.getByTestId("dragon-speech"));
+  expect(speech.borderRadius).toBeCloseTo(15 * u, 6);
+  expect(speech.paddingVertical).toBeCloseTo(9 * u, 6);
+  expect(speech.paddingHorizontal).toBeCloseTo(12 * u, 6);
+  const words = flatStyle(within(screen.getByTestId("dragon-speech")).getByText(dragonStrings("en").secret));
+  expect(words.fontSize).toBeCloseTo(23 * u, 6);
+  expect(words.lineHeight).toBeCloseTo(26 * u, 6);
+  // .secret-marker: a 48 px disc with a 2 px rim and a 29 px glyph, inside a
+  // 10 px glow ring.
+  const marker = screen.getByTestId("dragon-marker");
+  const markerStyle = flatStyle(marker);
+  expect(markerStyle.width).toBeCloseTo(48 * u, 6);
+  expect(markerStyle.height).toBeCloseTo(48 * u, 6);
+  expect(markerStyle.borderWidth).toBeCloseTo(2 * u, 6);
+  expect(markerStyle.borderRadius).toBeCloseTo(24 * u, 6);
+  expect(flatStyle(within(marker).getByText("✦")).fontSize).toBeCloseTo(29 * u, 6);
+  const glow = queryAllByType(marker, "View").map(flatStyle).find((style) => style.opacity === 0.35);
+  expect(glow?.borderWidth).toBeCloseTo(10 * u, 6);
+  expect(glow?.borderRadius).toBeCloseTo(24 * u, 6);
+  // .shock-mark: radius 12, padding 3 × 7, a 34 px bold glyph.
+  const shock = screen.getByTestId("dragon-shock");
+  const shockStyle = flatStyle(shock);
+  expect(shockStyle.borderRadius).toBeCloseTo(12 * u, 6);
+  expect(shockStyle.paddingVertical).toBeCloseTo(3 * u, 6);
+  expect(shockStyle.paddingHorizontal).toBeCloseTo(7 * u, 6);
+  const shockGlyph = flatStyle(within(shock).getByText("?!"));
+  expect(shockGlyph.fontSize).toBeCloseTo(34 * u, 6);
+  expect(shockGlyph.fontWeight).toBe("700");
 });
 
 test("every complete locale renders its own non-empty replica set, unknown falls back to be", () => {
