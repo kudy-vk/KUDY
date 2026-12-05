@@ -30,7 +30,8 @@ module.exports = {
   // lifetime. It engages only where a worker runs enough suites to cross it:
   // measured on the same host with three workers (the pool of a 4-vCPU CI
   // runner), two to three recycles per full run for 5–7 s and 7–13% less peak
-  // memory; with seven workers the limit was never reached.
+  // memory; with seven workers a cold full run recycled one worker and a
+  // warm one none.
   workerIdleMemoryLimit: "1GB",
   // SDK 58 (#339): RNGH 3.3 jestSetup mocks its native module for render suites.
   setupFiles: ["<rootDir>/node_modules/react-native-gesture-handler/jestSetup.js"],
