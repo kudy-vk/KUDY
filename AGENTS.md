@@ -9,10 +9,13 @@
   `node --test` suites that import or name a changed file, and `arch:check`. It is a
   feedback loop, not a gate: every step it skips prints its reason, and a suite it
   cannot relate to the change does not run.
-- **Before a PR, run the full checks**: `npm run typecheck`, `npm test` (every suite),
-  `npm run arch:check` and the jscpd gate. On the Linux host `npm run ci:local` runs
-  them in CI order; on Windows run them one by one (`ci:local` refuses win32).
-  A green `check:fast` never stands in for them.
+- **Before a PR, run the full checks**: `npm run typecheck`, `npm run lint`, `npm test`
+  (every suite), `npm run arch:check` and the jscpd gate. On the Linux host
+  `npm run ci:local` runs them in CI order; on Windows run them one by one
+  (`ci:local` refuses win32). A green `check:fast` never stands in for them.
+  `npm run lint` fails on a new violation and on a baseline entry that no longer
+  occurs: after fixing one, run `npm run lint:baseline` and lower the pins in
+  `tools/validate/lint.test.mjs` in the same change.
 
 ## Mandatory pre-change audit: prove the gap first (owner decision 2026-11-24)
 

@@ -1,0 +1,193 @@
+// The ESLint gate over the product zones — eslint.config.mjs, the `lint` and
+// `lint:baseline` scripts, the baseline eslint-suppressions.json and the CI
+// step that runs them — stays wired (implementation-rules 1 and 7). The
+// production pass is the required `lint` job itself and `npm run ci:local`;
+// it is not repeated here. The probes under fixtures/product/ go through the
+// same config and ESLint engine (ignore: false — a normal run ignores them).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ESLint } from 'eslint';
+import { eslintBin, repoRoot } from './tools-check.mjs';
+
+const PROBE_DIR = 'tools/validate/fixtures/product';
+const BASELINE_FILE = 'eslint-suppressions.json';
+const PRODUCT_ZONES = ['app', 'components', 'controllers', 'contracts', 'core', 'services'];
+
+// The rule groups of the product pass.
+const TYPED_RULES = [
+  '@typescript-eslint/no-floating-promises',
+  '@typescript-eslint/no-explicit-any',
+  'react-hooks/rules-of-hooks',
+  'react-hooks/exhaustive-deps',
+  'no-empty',
+];
+const FETCH_RULES = ['no-restricted-globals', 'no-restricted-properties'];
+const COLOUR_RULE = 'no-restricted-syntax';
+
+// The committed baseline per rule. Fixing violations lowers it: `npm run
+// lint:baseline` prunes the file, then lower the numbers here in the same
+// change. Raising them puts new violations into the baseline — a review
+// finding, never a fix.
+const BASELINE_BY_RULE = {
+  '@typescript-eslint/no-floating-promises': 5,
+  'no-restricted-syntax': 50,
+  'react-hooks/exhaustive-deps': 5,
+};
+
+// Each probe isolates exactly one violation and says which rule reports it;
+// clean.tsx satisfies every rule (implementation-rules 14).
+const PROBES = {
+  'clean.tsx': [],
+  'conditional-hook.tsx': ['react-hooks/rules-of-hooks'],
+  'empty-catch.ts': ['no-empty'],
+  'explicit-any.ts': ['@typescript-eslint/no-explicit-any'],
+  'fetch-in-component.tsx': ['no-restricted-globals'],
+  'floating-promise.ts': ['@typescript-eslint/no-floating-promises'],
+  'globalthis-fetch.ts': ['no-restricted-properties'],
+  'hex-literal.ts': ['no-restricted-syntax'],
+  'missing-dependency.tsx': ['react-hooks/exhaustive-deps'],
+};
+
+// One ESLint instance answers the config lookups and lints the probes: the
+// same engine the CLI drives, without a process and a config load per file.
+const eslint = new ESLint({ cwd: repoRoot, ignore: false });
+
+async function severities(relativeFile) {
+  const { rules } = await eslint.calculateConfigForFile(path.join(repoRoot, relativeFile));
+  return Object.fromEntries(Object.entries(rules).map(([id, option]) => [id, Array.isArray(option) ? option[0] : option]));
+}
+
+// The first TypeScript source of a zone in path order. Tests and declarations
+// carry other conventions.
+function firstSource(zone) {
+  const walk = (relative) => {
+    const entries = fs.readdirSync(path.join(repoRoot, relative), { withFileTypes: true })
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of entries) {
+      const child = `${relative}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (entry.name === 'fixtures' || entry.name === '__tests__') continue;
+        const found = walk(child);
+        if (found) return found;
+      } else if (/\.(ts|tsx|mts)$/.test(entry.name) && !/\.(test|spec)\.[cm]?tsx?$/.test(entry.name) && !/\.d\.[cm]?ts$/.test(entry.name)) {
+        return child;
+      }
+    }
+    return null;
+  };
+  const found = walk(zone);
+  assert.ok(found, `${zone} has no TypeScript source to sample`);
+  return found;
+}
+
+test('guard: npm scripts lint and lint:baseline run eslint over the zones', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+  assert.equal(pkg.scripts.lint, 'eslint --no-warn-ignored app components controllers contracts core services tools');
+  assert.equal(
+    pkg.scripts['lint:baseline'],
+    'eslint --no-warn-ignored app components controllers contracts core services --prune-suppressions'
+  );
+});
+
+test('guard: every product zone gets the typed rules; the two exceptions hold', async () => {
+  for (const zone of PRODUCT_ZONES) {
+    const sample = firstSource(zone);
+    const rules = await severities(sample);
+    for (const rule of TYPED_RULES) assert.equal(rules[rule], 2, `${sample}: ${rule} must be an error`);
+  }
+  // The network is reached from services/ only; everywhere else fetch is a finding.
+  const component = await severities(firstSource('components'));
+  for (const rule of [...FETCH_RULES, COLOUR_RULE]) assert.equal(component[rule], 2, `components/: ${rule} must be an error`);
+  const service = await severities(firstSource('services'));
+  for (const rule of FETCH_RULES) assert.notEqual(service[rule], 2, `services/: ${rule} must not apply — the network is reached from here`);
+  assert.equal(service[COLOUR_RULE], 2, 'services/: a colour literal is still a finding');
+  // Colours are tokens: components/design-tokens.ts is where the literals live.
+  assert.notEqual((await severities('components/design-tokens.ts'))[COLOUR_RULE], 2);
+});
+
+test('guard: each probe reports exactly its rule', async () => {
+  assert.deepEqual(
+    fs.readdirSync(path.join(repoRoot, PROBE_DIR)).sort(),
+    Object.keys(PROBES).sort(),
+    'every probe is named here'
+  );
+  const results = await eslint.lintFiles([path.join(repoRoot, PROBE_DIR)]);
+  assert.equal(results.length, Object.keys(PROBES).length, 'every probe is linted');
+  for (const result of results) {
+    const name = path.basename(result.filePath);
+    assert.deepEqual(
+      result.messages.map((message) => message.ruleId).sort(),
+      [...PROBES[name]].sort(),
+      `${name} must report exactly ${JSON.stringify(PROBES[name])}`
+    );
+  }
+});
+
+test('guard: the baseline holds the committed violations per rule', () => {
+  const baseline = JSON.parse(fs.readFileSync(path.join(repoRoot, BASELINE_FILE), 'utf8'));
+  const totals = {};
+  for (const [file, rules] of Object.entries(baseline)) {
+    assert.ok(fs.existsSync(path.join(repoRoot, file)), `${BASELINE_FILE}: ${file} is gone — run npm run lint:baseline`);
+    for (const [rule, { count }] of Object.entries(rules)) {
+      assert.ok([...TYPED_RULES, ...FETCH_RULES, COLOUR_RULE].includes(rule), `${BASELINE_FILE}: ${rule} is not a rule of the product pass`);
+      totals[rule] = (totals[rule] ?? 0) + count;
+    }
+  }
+  assert.deepEqual(
+    totals,
+    BASELINE_BY_RULE,
+    'the baseline differs from the pins: lower the pins in this file after `npm run lint:baseline`; raising them is a review finding'
+  );
+});
+
+test('guard: ESLint fails on a violation the baseline lacks and on an entry that no longer occurs', () => {
+  // ESLint's own ratchet, pinned through its CLI with a throwaway config
+  // outside the checkout: it is what makes eslint-suppressions.json a ceiling
+  // and not an allowance.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kudy-lint-baseline-'));
+  try {
+    fs.writeFileSync(
+      path.join(dir, 'eslint.config.mjs'),
+      "export default [{ files: ['**/*.ts'], rules: { 'no-restricted-globals': ['error', 'fetch'] } }];\n"
+    );
+    const probe = path.join(dir, 'probe.ts');
+    const location = path.join(dir, 'suppressions.json');
+    const lint = (args) => spawnSync(
+      process.execPath,
+      [eslintBin, '--config', path.join(dir, 'eslint.config.mjs'), '--suppressions-location', location, ...args],
+      { cwd: dir, encoding: 'utf8' }
+    );
+
+    fs.writeFileSync(probe, "export const x = fetch('/a');\n");
+    assert.equal(lint(['--suppress-all', probe]).status, 0);
+    assert.equal(lint([probe]).status, 0, 'a violation the baseline holds passes');
+
+    fs.writeFileSync(probe, 'export const x = 1;\n');
+    const stale = lint([probe]);
+    assert.notEqual(stale.status, 0, 'an entry that no longer occurs must fail — the baseline only shrinks');
+    assert.match(`${stale.stdout}${stale.stderr}`, /suppressions left that do not occur anymore/);
+    assert.equal(lint(['--prune-suppressions', probe]).status, 0);
+    assert.deepEqual(JSON.parse(fs.readFileSync(location, 'utf8')), {}, 'pruning removes the entry that no longer occurs');
+
+    const other = path.join(dir, 'other.ts');
+    fs.writeFileSync(other, "export const y = fetch('/b');\n");
+    const fresh = lint([other]);
+    assert.equal(fresh.status, 1, 'a violation the baseline does not hold fails');
+    assert.match(fresh.stdout, /no-restricted-globals/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('guard: the required lint job runs npm run lint', () => {
+  const workflow = fs.readFileSync(path.join(repoRoot, '.github', 'workflows', 'required-checks.yml'), 'utf8').replace(/\r\n/g, '\n');
+  const start = workflow.indexOf('\n  lint:');
+  const end = workflow.indexOf('\n  server-typecheck:');
+  assert.ok(start !== -1 && end > start, 'required-checks.yml has no lint job to check');
+  assert.match(workflow.slice(start, end), /run:\s*npm run lint\s*$/m);
+});

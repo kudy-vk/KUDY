@@ -26,7 +26,7 @@ If scope is genuinely ambiguous, ask once instead of producing a 40-item report.
 git diff --numstat <base>...HEAD     # size and shape of the change
 git log --oneline <base>..HEAD       # stray merges, unrelated work, secrets in messages
 npx tsc --noEmit                     # no NEW type errors vs the baseline
-npm run lint                         # if the package defines it
+npm run lint                         # typed ESLint over the product zones and tools, against the baseline
 ```
 
 Plus, by hand on the diff:
@@ -60,7 +60,10 @@ Plus, by hand on the diff:
   parallel agent work. Names must match the G01 contracts, not paraphrase them.
 - **Layer boundaries hold**: pure engine/pipeline · controllers · OS/network services · UI.
   A `fetch`, a GPS call, a filesystem write or a Supabase client inside engine or UI code is
-  a finding regardless of how well it works.
+  a finding regardless of how well it works. Enforced by: eslint `no-restricted-globals`
+  and `no-restricted-properties` for `fetch` outside `services/`; eslint
+  `no-restricted-syntax` for a colour literal outside `components/design-tokens.ts`. The GPS,
+  filesystem and Supabase cases stay a review finding.
 - **Irreplaceable progress is separated from the rebuildable cache.** Anything that writes
   to local storage must make clear which of the two it is; a change that lets a cache purge
   take user progress with it is CRITICAL.
@@ -73,14 +76,18 @@ Plus, by hand on the diff:
 ### TypeScript / React Native
 
 - No new `any` and no `as` cast that hides a real mismatch; `strict` stays on. A cast added to
-  silence `tsc` is a finding, not a fix.
+  silence `tsc` is a finding, not a fix. Enforced by: eslint
+  `@typescript-eslint/no-explicit-any`; the casts stay a review finding.
 - Errors are handled where they can be acted on: no empty `catch`, no promise left unawaited,
-  no `.catch(console.log)` standing in for real handling.
+  no `.catch(console.log)` standing in for real handling. Enforced by: eslint `no-empty` and
+  `@typescript-eslint/no-floating-promises`.
 - Cleanup on unmount — subscriptions, timers, listeners, audio and location watchers. A
   background GPS or audio watcher that outlives its screen is HIGH (battery, and it is exactly
   the native-side risk the architecture flags as un-fixable by OTA update).
 - Re-render cost: work inside `render`, a new object or arrow function passed as a prop into a
-  list row, a `useEffect` whose dependency array re-triggers every frame.
+  list row, a `useEffect` whose dependency array re-triggers every frame. Enforced by: eslint
+  `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` for the call sites of hooks
+  and their dependency arrays; the rest of the re-render cost stays a review finding.
 - Lists are virtualised and paginated; no full-collection render.
 
 ### Offline, permissions and platform
@@ -228,3 +235,17 @@ It detects accidental drift, not a malicious PR changing both files. The
 independent guard installs locked dependencies with lifecycle scripts disabled.
 The existing required `guard` job also runs the PR body check for pull request
 events, so a failed PR body check blocks merging without changing branch protection.
+
+## ESLint gate
+
+`npm run lint` is a required check (the `lint` job of `required-checks.yml`).
+The product zones — `app`, `components`, `controllers`, `contracts`, `core`,
+`services` — are linted with type information; `tools/*.mjs` keep their focused
+pass. The violations that predate the rules live in `eslint-suppressions.json`,
+ESLint's own bulk suppressions: a violation the file does not hold fails the
+check, and so does an entry that no longer occurs. The baseline therefore only
+shrinks. Fixing a violation: run `npm run lint:baseline`, then lower the numbers
+pinned in `tools/validate/lint.test.mjs` in the same change. Adding to the
+baseline is a review finding, never a fix. Enforced by:
+`tools/validate/lint.test.mjs` for the rules, the scope and the pins;
+`tools/ci/check-required-checks.mjs` for the CI step.
