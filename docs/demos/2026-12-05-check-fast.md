@@ -3,7 +3,7 @@
 *2026-12-05T13:22:41Z by Showboat 0.6.1*
 <!-- showboat-id: e54651d1-e1da-4113-918a-4de711d30820 -->
 
-Гарды праверкі: выбар сьютаў, хвалі запуску, пропускі з прычынай, базавы спіс хоста і праводка ў package.json, tsconfig і AGENTS.md.
+Гарды праверкі: выбар суіт, хвалі запуску, прапускі з прычынай, базавы спіс хоста і праводка ў package.json, tsconfig і AGENTS.md.
 
 ```bash
 node --test --test-reporter=dot tools/ci/check-fast.test.mjs tools/ci/test-discovery.test.mjs
@@ -15,7 +15,7 @@ node --test --test-reporter=dot tools/ci/check-fast.test.mjs tools/ci/test-disco
 ...................
 ```
 
-Зменена адна кампанента. check:fast бярэ змененыя файлы адносна базы (тут HEAD праз CHECK_FAST_BASE; без яе — origin/main), ганяе інкрементальны tsc разам з arch:check, потым толькі тыя jest-сьюты, якія імпартуюць зменены файл напрамую, потым node --test сьюты, якія яго імпартуюць або называюць. Час і SHA базы нармалізаваныя ў выводзе; код выхаду — сапраўдны.
+Зменена адна кампанента. check:fast бярэ змененыя файлы адносна базы (тут HEAD праз CHECK_FAST_BASE; без яе — origin/main), ганяе інкрементальны tsc разам з arch:check, потым толькі тыя jest-суіты, якія імпартуюць зменены файл напрамую, потым суіты node --test, якія яго імпартуюць або называюць. Час і SHA базы нармалізаваныя ў выводзе; код выхаду — сапраўдны.
 
 ```bash
 trap 'git checkout -- components/guide-card.tsx' EXIT
