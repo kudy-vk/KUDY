@@ -1,0 +1,371 @@
+// Guards for `npm run check:fast` (tools/ci/check-fast.mjs): how the change
+// set is read, which suites a change selects, the orchestration, and the
+// wiring the loop relies on — the script entry, incremental tsc and the jest
+// worker limits. Reverting any of them turns this suite red
+// (implementation-rules 1).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+
+import {
+  WAVES, buildSteps, changedFiles, chunkByBudget, main, npmRun, parseArchScript, planChecks, runCommand, selectNodeTests,
+} from './check-fast.mjs';
+import { nodeTestFlags } from './test-discovery.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+// An in-memory tree with every specifier shape the selection resolves.
+const tree = {
+  'core/index.ts': 'export const x = 1;',
+  'core/model.ts': 'export const m = 1;',
+  'services/api.ts': 'export const api = 1;',
+  'components/card.tsx': 'import { m } from "../core/model";\nimport { api } from "../services/api.js";\nexport const Card = 1;',
+  'app/screens/profile.tsx': 'import { Card } from "../../components/card";\nexport default Card;',
+  'tools/x/reader.mjs': 'import { api } from "../../services/api.ts";\nexport const read = api;',
+  // jest owns the .tsx suite; node --test owns the rest
+  'test/render.test.tsx': 'import Profile from "../app/screens/profile";\nexport default Profile;',
+  'test/model.test.ts': 'import { m } from "../core/model";\nexport default m;',
+  'test/card.test.ts': 'import { Card } from "../components/card.js";\nexport default Card;',
+  'test/dir.test.ts': 'import { x } from "../core";\nexport default x;',
+  'test/chain.test.ts': 'import { read } from "../tools/x/reader.mjs";\nexport default read;',
+  'test/dyn.test.ts': 'export const load = () => import("../services/api.ts");',
+  'test/req.test.mjs': 'export const api = require("../services/api.ts");',
+  'test/mock.test.ts': 'jest.mock("../services/api", () => ({}));',
+  'tools/x/guard.test.mjs': 'const card = readFileSync(join(root, "components/card.tsx"));\nconst config = readFileSync(join(root, "jest.config.js"));',
+  'tools/x/other.test.mjs': 'import fs from "node:fs";\nconst named = "city-model.ts";',
+};
+const files = Object.keys(tree).sort();
+const select = (changed) => selectNodeTests({ changed, files, readSource: (file) => tree[file] ?? null });
+const arch = { zones: ['core', 'components'], inputs: ['.dependency-cruiser.cjs', 'tools/arch/baseline.json', 'package.json'] };
+const plan = (paths) => planChecks({
+  files: paths.map((entry) => (typeof entry === 'string' ? { path: entry, deleted: false } : entry)),
+  arch,
+  sources: files,
+  readSource: (file) => tree[file] ?? null,
+});
+
+test('selection: suites that import a changed file — extensionless, explicit, .js-naming-.ts and directory index', () => {
+  assert.deepEqual(select(['core/model.ts']), ['test/card.test.ts', 'test/model.test.ts']);
+  assert.deepEqual(select(['services/api.ts']), ['test/card.test.ts', 'test/chain.test.ts', 'test/dyn.test.ts', 'test/mock.test.ts', 'test/req.test.mjs']);
+  assert.deepEqual(select(['core/index.ts']), ['test/dir.test.ts']);
+});
+
+test('selection: the changed suite itself and the guards that name a changed path', () => {
+  assert.deepEqual(select(['tools/x/other.test.mjs']), ['tools/x/other.test.mjs']);
+  assert.deepEqual(select(['components/card.tsx']), ['test/card.test.ts', 'tools/x/guard.test.mjs']);
+  assert.deepEqual(select(['jest.config.js']), ['tools/x/guard.test.mjs']);
+});
+
+test('selection: a longer file name does not count as a mention, and a jest .tsx suite is never node-selected', () => {
+  // tools/x/other.test.mjs names `city-model.ts`; `model.ts` changed.
+  assert.ok(!select(['core/model.ts']).includes('tools/x/other.test.mjs'));
+  assert.deepEqual(select(['app/screens/profile.tsx']), []);
+});
+
+const SHA = 'c'.repeat(40);
+// git stub keyed by the arguments without the trailing -z; an Error answer throws.
+const gitStub = (answers) => (command, args) => {
+  assert.equal(command, 'git');
+  const answer = answers[args.filter((arg) => arg !== '-z').join(' ')];
+  if (answer === undefined) throw new Error(`unexpected git call: ${args.join(' ')}`);
+  if (answer instanceof Error) throw answer;
+  return answer;
+};
+
+test('change set: branch commits, uncommitted edits and untracked files, deletions kept', () => {
+  const changes = changedFiles({
+    exists: (full) => !full.endsWith('gone.ts'),
+    git: gitStub({
+      'merge-base origin/main HEAD': `${SHA}\n`,
+      [`diff --name-only ${SHA} HEAD`]: 'a.ts\0b.tsx\0',
+      'diff --name-only HEAD': 'b.tsx\0c.ts\0gone.ts\0',
+      'ls-files --others --exclude-standard': 'new file.ts\0',
+    }),
+  });
+  assert.deepEqual(changes, {
+    base: SHA,
+    files: [
+      { path: 'a.ts', deleted: false },
+      { path: 'b.tsx', deleted: false },
+      { path: 'c.ts', deleted: false },
+      { path: 'gone.ts', deleted: true },
+      { path: 'new file.ts', deleted: false },
+    ],
+  });
+});
+
+test('change set: an unreadable base or change set is an error, never an empty run', () => {
+  assert.match(changedFiles({ git: gitStub({}) }).error, /git fetch origin/);
+  assert.match(changedFiles({
+    git: gitStub({ 'merge-base origin/main HEAD': SHA, [`diff --name-only ${SHA} HEAD`]: new Error('fatal: bad object') }),
+  }).error, /git failed while listing the change set: fatal: bad object/);
+});
+
+test('change set: CHECK_FAST_BASE moves the base for work that grows from another branch', async () => {
+  const run = runner();
+  const answers = {
+    ...changeAnswers('docs/overview.md\0'),
+    'merge-base origin/release HEAD': SHA,
+    [LS_SOURCES]: 'test/model.test.ts\0',
+  };
+  assert.equal(await main({
+    cwd: root, exists: () => true, env: { CHECK_FAST_BASE: 'origin/release' }, run: run.run,
+    git: (command, args) => {
+      const answer = answers[args.filter((arg) => arg !== '-z').join(' ')];
+      if (answer === undefined) throw new Error(`unexpected git call: ${args.join(' ')}`);
+      return answer;
+    },
+  }), 0);
+});
+
+test('arch zones come from the arch:check script, an unparsable script answers null', () => {
+  const parsed = parseArchScript(pkg.scripts['arch:check']);
+  assert.deepEqual(parsed.zones, ['core', 'services', 'contracts', 'tools', 'web', 'app', 'controllers', 'components', 'docs/run-model']);
+  assert.deepEqual(parsed.inputs, ['.dependency-cruiser.cjs', 'tools/arch/baseline.json', 'package.json']);
+  assert.equal(parseArchScript('node tools/arch/arch-check.mjs core'), null);
+  assert.equal(parseArchScript(undefined), null);
+});
+
+test('plan: a prose-only change skips every step, each with its reason', () => {
+  const planned = plan(['docs/overview.md', 'assets/logo.png']);
+  for (const step of ['tsc', 'arch', 'jest', 'node']) {
+    assert.match(planned[step].skip ?? '', /\S/, `${step} must carry a skip reason`);
+  }
+  assert.match(planned.tsc.skip, /no TypeScript, JavaScript or JSON file changed/);
+  assert.match(planned.arch.skip, /no changed file in an arch:check zone/);
+});
+
+test('plan: a component change runs every step and hands jest the changed file', () => {
+  const planned = plan(['components/card.tsx']);
+  assert.equal(planned.tsc.skip, undefined);
+  assert.equal(planned.arch.skip, undefined);
+  assert.deepEqual(planned.jest, { files: ['components/card.tsx'] });
+  assert.deepEqual(planned.node, { tests: ['test/card.test.ts', 'tools/x/guard.test.mjs'] });
+});
+
+test('plan: a file outside every zone skips arch, the gate own inputs do not', () => {
+  assert.match(plan(['supabase/functions/x.ts']).arch.skip, /no changed file in an arch:check zone/);
+  assert.equal(plan(['.dependency-cruiser.cjs']).arch.skip, undefined);
+});
+
+test('plan: only deleted code files — jest says why it cannot relate them', () => {
+  const planned = plan([{ path: 'services/api.ts', deleted: true }]);
+  assert.equal(planned.tsc.skip, undefined);
+  assert.match(planned.jest.skip, /only deleted code files/);
+});
+
+test('npm scripts run without a shell under npm, through the shell otherwise', () => {
+  assert.deepEqual(npmRun('typecheck', { npm_execpath: '/npm/cli.js' }), { file: process.execPath, args: ['/npm/cli.js', 'run', 'typecheck', '--silent'] });
+  assert.deepEqual(npmRun('typecheck', {}), { file: 'npm', args: ['run', 'typecheck', '--silent'], options: { shell: true } });
+});
+
+test('runCommand captures stdout and stderr and reports the exit status', async () => {
+  const node = (script) => ({ file: process.execPath, args: ['-e', script] });
+  const passed = await runCommand(node('console.log("out"); console.error("err");'), root);
+  assert.equal(passed.status, 0);
+  assert.match(passed.output.join(''), /out[\s\S]*err/);
+  assert.equal((await runCommand(node('process.exit(3)'), root)).status, 3);
+  const missing = await runCommand({ file: 'kudy-no-such-binary', args: [] }, root);
+  assert.equal(missing.status, null);
+  assert.match(missing.output.join(''), /ENOENT/);
+});
+
+test('steps: jest receives --findRelatedTests with the files and --passWithNoTests', () => {
+  const planned = plan(['components/card.tsx']);
+  const [jest] = buildSteps(planned, { env: {}, flags: ['--test-timeout=60000'], jestCli: '/jest/bin/jest.js' })
+    .find((step) => step.id === 'jest').commands();
+  assert.equal(jest.file, process.execPath);
+  assert.deepEqual(jest.args, ['/jest/bin/jest.js', '--config', 'jest.config.js', '--findRelatedTests', '--passWithNoTests', 'components/card.tsx']);
+});
+
+test('steps: a change set too long for one command line runs every jest suite, node chunks its files', () => {
+  const long = plan(['components/card.tsx']);
+  long.jest.files = Array.from({ length: 900 }, (_, index) => `components/very-long-directory-name/file-number-${index}.component.tsx`);
+  const steps = buildSteps(long, { env: {}, flags: ['--test-timeout=60000'], jestCli: '/jest/bin/jest.js' });
+  const jestCommands = steps.find((step) => step.id === 'jest').commands();
+  assert.match(jestCommands[0].label, /running every suite/);
+  assert.deepEqual(jestCommands[0].args, ['/jest/bin/jest.js', '--config', 'jest.config.js']);
+
+  const nodeCommands = steps.find((step) => step.id === 'node').commands();
+  assert.deepEqual(nodeCommands[0].args.slice(0, 2), ['--test', '--test-timeout=60000']);
+  // each file costs its length plus the quoting overhead of a command line
+  assert.deepEqual(chunkByBudget(['aaaa', 'bb', 'cc'], 13), [['aaaa', 'bb'], ['cc']]);
+  assert.deepEqual(chunkByBudget(['aaaa', 'bb', 'cc'], 8), [['aaaa'], ['bb'], ['cc']]);
+});
+
+const recorder = () => {
+  const lines = [];
+  return { lines, log: (line) => lines.push(line), logError: (line) => lines.push(line) };
+};
+// A command runner for the orchestration tests: records the commands, lets
+// each one overlap the others of its wave, answers with a fixed status.
+const stepName = (command) => {
+  if (command.args.includes('--findRelatedTests')) return 'jest';
+  if (command.args.includes('--test')) return 'node';
+  return command.args[1]; // npm run <script> [--silent]
+};
+const runner = (status = 0, output = []) => {
+  const calls = [];
+  const order = [];
+  return {
+    calls,
+    order,
+    run: async (command) => {
+      calls.push(command);
+      order.push(`start ${stepName(command)}`);
+      await new Promise((resolve) => setImmediate(resolve));
+      order.push(`end ${stepName(command)}`);
+      return { status: typeof status === 'function' ? status(command.args) : status, output };
+    },
+  };
+};
+const LS_SOURCES = 'ls-files --cached --others --exclude-standard';
+const changeAnswers = (headDiff) => ({
+  'merge-base origin/main HEAD': SHA,
+  [`diff --name-only ${SHA} HEAD`]: '',
+  'diff --name-only HEAD': headDiff,
+  'ls-files --others --exclude-standard': '',
+});
+// main reads the sources from disk, so the scenarios use a committed node suite.
+const SUITE = 'tools/ci/test-discovery.test.mjs';
+const componentScenario = (options) => main({
+  cwd: root, exists: () => true, env: {}, ...options,
+  git: gitStub({ ...changeAnswers(`${SUITE}\0`), [LS_SOURCES]: `${SUITE}\0` }),
+});
+
+test('run: a prose-only change runs nothing and says so', async () => {
+  const out = recorder();
+  const run = runner();
+  const code = await main({
+    cwd: root, exists: () => true, env: {}, ...out, run: run.run,
+    git: gitStub({ ...changeAnswers('docs/overview.md\0'), [LS_SOURCES]: 'test/model.test.ts\0' }),
+  });
+  assert.equal(code, 0);
+  assert.equal(run.calls.length, 0);
+  for (const step of ['tsc', 'arch', 'jest', 'node']) assert.ok(out.lines.includes(`SKIP [${step}] ${plan(['docs/overview.md'])[step].skip}`));
+  assert.match(out.lines.at(-1), /^check:fast: OK — 0 step\(s\) green, 4 skipped, [\d.]+ s — a loop, not the gate/);
+});
+
+test('run: the two checks overlap; each runner starts alone after the previous step', async () => {
+  const out = recorder();
+  const run = runner();
+  assert.equal(await componentScenario({ run: run.run, ...out }), 0);
+  assert.deepEqual(WAVES, [['tsc', 'arch'], ['jest'], ['node']]);
+  assert.ok(run.order.indexOf('start arch:check') < run.order.indexOf('end typecheck'), 'arch starts while tsc still runs');
+  assert.ok(run.order.indexOf('end arch:check') < run.order.indexOf('start jest'), 'jest starts after both checks');
+  assert.ok(run.order.indexOf('end jest') < run.order.indexOf('start node'), 'node starts after jest');
+});
+
+test('run: a failing step prints its whole output by name; the independent steps still run', async () => {
+  const out = recorder();
+  const run = runner((args) => (args.includes('--findRelatedTests') ? 1 : 0), ['suite output line']);
+  const code = await componentScenario({ run: run.run, ...out });
+  assert.equal(code, 1);
+  assert.deepEqual(run.calls.map(stepName), ['typecheck', 'arch:check', 'jest', 'node']);
+  assert.ok(out.lines.some((line) => /^FAIL \[jest\] exit 1 — [\d.]+ s$/.test(line)));
+  assert.ok(out.lines.includes('suite output line'));
+  assert.match(out.lines.at(-1), /^check:fast: FAIL — jest \(1 of 4 step\(s\)\) in [\d.]+ s$/);
+});
+
+test('run: a passed step keeps the tail of its output and says how much was cut', async () => {
+  const out = recorder();
+  // a stream arrives as newline-terminated chunks
+  const lines = Array.from({ length: 15 }, (_, index) => `line ${index + 1}\n`);
+  assert.equal(await componentScenario({ run: async () => ({ status: 0, output: lines }), ...out }), 0);
+  for (const step of ['tsc', 'arch', 'jest', 'node']) assert.ok(out.lines.includes(`ok   [${step}] 0.0 s`));
+  assert.ok(out.lines.includes('      … last 10 of 15 output lines'));
+  assert.ok(out.lines.includes('      line 15'));
+  assert.ok(!out.lines.includes('      line 5'));
+});
+
+test('run: no change is a clean exit, an unreadable base exits 2 before anything runs', async () => {
+  const clean = recorder();
+  const run = runner();
+  assert.equal(await main({
+    cwd: root, exists: () => true, env: {}, ...clean, run: run.run, git: gitStub(changeAnswers('')),
+  }), 0);
+  assert.match(clean.lines.at(-1), /^check:fast: OK — no changed files relative to origin\/main \(base ccccccc\)$/);
+  assert.equal(run.calls.length, 0);
+
+  const broken = recorder();
+  assert.equal(await main({ cwd: root, env: {}, ...broken, run: run.run, git: gitStub({}) }), 2);
+  assert.match(broken.lines.at(-1), /^check:fast: FAIL — cannot resolve the merge base with origin\/main/);
+  assert.equal(run.calls.length, 0);
+});
+
+// `npm run check:fast` is the entry the docs name; a dropped or renamed
+// script leaves the docs pointing at nothing.
+test('wiring: package.json exposes check:fast over the committed runner', () => {
+  assert.equal(pkg.scripts['check:fast'], 'node tools/ci/check-fast.mjs');
+  assert.ok(fs.existsSync(path.join(root, 'tools/ci/check-fast.mjs')));
+});
+
+test('wiring: every tsc pass of npm run typecheck is incremental', () => {
+  const everyPassIsIncremental = (script) => script.split('&&').every((part) => /\btsc --noEmit\b.*\s--incremental(\s|$)/.test(part));
+  assert.ok(pkg.scripts.typecheck.split('&&').length >= 3, 'the typecheck passes are pinned here so the guard keeps counting them');
+  assert.ok(everyPassIsIncremental(pkg.scripts.typecheck));
+  assert.equal(everyPassIsIncremental(pkg.scripts.typecheck.replace(' --incremental', '')), false, 'dropping one --incremental must fail the guard');
+});
+
+test('wiring: the tsbuildinfo files of all three projects stay outside git', () => {
+  for (const file of ['tsconfig.tsbuildinfo', 'services/tsconfig.tsbuildinfo', 'core/tsconfig.tsbuildinfo']) {
+    execFileSync('git', ['check-ignore', '-q', file], { cwd: root });
+  }
+});
+
+// jest.config.js sizes its pool when it loads, so the guard loads the real
+// file under stubbed memory readings.
+const require = createRequire(import.meta.url);
+const loadJestConfig = ({ freeBytes, parallelism, turbo = false }) => {
+  const os = require('node:os');
+  const originals = { freemem: os.freemem, availableParallelism: os.availableParallelism };
+  const previousTurbo = process.env.TURBO_HASH;
+  const previousTz = process.env.TZ;
+  const configPath = require.resolve('../../jest.config.js');
+  try {
+    os.freemem = () => freeBytes;
+    os.availableParallelism = () => parallelism;
+    if (turbo) process.env.TURBO_HASH = '1';
+    else delete process.env.TURBO_HASH;
+    delete require.cache[configPath];
+    return require(configPath);
+  } finally {
+    Object.assign(os, originals);
+    if (previousTurbo === undefined) delete process.env.TURBO_HASH;
+    else process.env.TURBO_HASH = previousTurbo;
+    if (previousTz === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTz;
+    delete require.cache[configPath];
+  }
+};
+const GB = 1024 ** 3;
+
+test('wiring: the jest pool is capped by the memory the host can spare; a roomy host keeps the default', () => {
+  assert.equal(loadJestConfig({ freeBytes: 7 * GB, parallelism: 8 }).maxWorkers, 4);
+  assert.equal(loadJestConfig({ freeBytes: 1 * GB, parallelism: 8 }).maxWorkers, 1);
+  assert.equal(loadJestConfig({ freeBytes: 64 * GB, parallelism: 4 }).maxWorkers, 3);
+  assert.equal(loadJestConfig({ freeBytes: 7 * GB, parallelism: 8, turbo: true }).maxWorkers, undefined, 'under Turbo the preset single-worker cap stays in force');
+  assert.match(loadJestConfig({ freeBytes: 64 * GB, parallelism: 4 }).workerIdleMemoryLimit, /^\d+(?:MB|GB)$/);
+});
+
+test('wiring: node --test keeps the flags of the npm test runner part', () => {
+  const flags = nodeTestFlags(pkg.scripts.test);
+  assert.ok(flags.includes('--experimental-strip-types'), 'a selected .ts suite needs the strip-types flag');
+  const nodePart = pkg.scripts.test.split('&&')[0];
+  for (const flag of flags) assert.ok(nodePart.split(/\s+/).includes(flag));
+  const diagnostics = ['x'];
+  assert.deepEqual(nodeTestFlags('', diagnostics), []);
+  assert.deepEqual(diagnostics, ['x', 'package.json has no test script']);
+});
+
+test('wiring: AGENTS.md names check:fast as the first command and keeps the full checks before a PR', () => {
+  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  assert.equal(agents.match(/npm (?:run [\w:-]+|test)/)[0], 'npm run check:fast');
+  assert.ok(agents.indexOf('npm run check:fast') < agents.indexOf('npm test'));
+});

@@ -5,8 +5,30 @@
 // config's scope reads the clock.
 process.env.TZ = "America/Anchorage";
 
+const os = require("os");
+
+// One jest-expo worker grows across the suites it runs (babel's and jest's
+// per-file caches are not released between files): measured 1.2–1.5 GB of
+// private memory per worker over one full cold run on the 8-thread Windows
+// host (2026-12-05), where seven default workers needed more memory than the
+// host had free and died on allocation. The pool is sized by the memory the
+// host can spare, so a loaded machine no longer oversubscribes its RAM; a host
+// with room keeps jest's own default (logical CPUs − 1). Under Turbo the
+// preset's single-worker cap stays in force. Guard:
+// tools/ci/check-fast.test.mjs.
+const WORKER_MEMORY_BUDGET = 1.5 * 1024 ** 3;
+const workersByMemory = () => Math.max(1, Math.min(
+  os.availableParallelism() - 1,
+  Math.floor(os.freemem() / WORKER_MEMORY_BUDGET),
+));
+
 module.exports = {
   preset: "jest-expo",
+  ...(process.env.TURBO_HASH ? {} : { maxWorkers: workersByMemory() }),
+  // A worker above this resident size after finishing a suite is recycled
+  // before the next one: the growth above is per worker, not per suite, so
+  // the cap stops the accumulation without touching the suites themselves.
+  workerIdleMemoryLimit: "1GB",
   // SDK 58 (#339): RNGH 3.3 jestSetup mocks its native module for render suites.
   setupFiles: ["<rootDir>/node_modules/react-native-gesture-handler/jestSetup.js"],
   // SDK 58 (#339): the reanimated/worklets jest resolver chain - see

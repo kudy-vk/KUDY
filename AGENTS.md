@@ -1,5 +1,17 @@
 # Agent instructions
 
+## Verification: the fast loop first, the full checks before a PR
+
+- **While working, run `npm run check:fast`** after every edit. It checks only
+  what the change touches — the files changed relative to `origin/main` decide:
+  incremental `tsc`, `jest --findRelatedTests`, the `node --test` suites that import
+  or name a changed file, and `arch:check`. It is a feedback loop, not a gate: every
+  step it skips prints its reason, and a suite it cannot relate to the change does not run.
+- **Before a PR, run the full checks**: `npm run typecheck`, `npm test` (every suite),
+  `npm run arch:check` and the jscpd gate. On the Linux host `npm run ci:local` runs
+  them in CI order; on Windows run them one by one (`ci:local` refuses win32).
+  A green `check:fast` never stands in for them.
+
 ## Mandatory pre-change audit: prove the gap first (owner decision 2026-11-24)
 
 **Hard stop before the first edit, generated image/asset, code change, commit, or PR.**
