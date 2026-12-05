@@ -112,6 +112,12 @@ jobs:
         # invocation is pinned by tools/ci/check-required-checks.mjs and the
         # failure semantics by the arch-check sandbox suite (tools/arch).
         run: npm run arch:check
+      - name: eslint (typed, product zones, against the baseline)
+        # New violations fail here, and so does a baseline entry that no
+        # longer occurs: eslint-suppressions.json only shrinks (`npm run
+        # lint:baseline`). Pinned by tools/ci/check-required-checks.mjs,
+        # mirrored in ci:local, rules guarded by tools/validate/lint.test.mjs.
+        run: npm run lint
   server-typecheck:
     needs: [scope]
     # Issue #134: skipped on docs-only change sets (see the scope job).
