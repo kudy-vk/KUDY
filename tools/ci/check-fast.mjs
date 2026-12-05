@@ -26,9 +26,10 @@ import { TEST_FILE_PATTERN, nodeTestFlags } from './test-discovery.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-// TypeScript, JavaScript and the JSON modules they import: the only files tsc
-// and the test runners can see at all. Other changes (prose, images) skip
-// the type and test steps.
+// TypeScript, JavaScript and the JSON modules they import: what tsc, jest and
+// the import graph can see. A change outside them (prose, images) skips the
+// type check and jest; arch:check still runs for its zones, and the node
+// suites that name the changed path still run.
 const CODE_FILE = /\.(?:[mc]?[jt]sx?|json)$/;
 const IMPORTING_FILE = /\.[mc]?[jt]sx?$/;
 const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'];
