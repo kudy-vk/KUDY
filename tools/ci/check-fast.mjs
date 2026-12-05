@@ -457,6 +457,9 @@ export async function main({
       if (!outcome.ok) {
         logError(`FAIL [${step.id}] exit ${outcome.status ?? 'could not start'} — ${outcome.seconds.toFixed(1)} s`);
         for (const line of outputLines(outcome.output)) log(line);
+        // The host baseline is the loop's one escape hatch: name it where a
+        // developer meets a suite that fails whatever the change is.
+        if (step.id === 'node') logError(`      a suite that fails on this host for reasons no change can fix belongs in ${BASELINE_FILE} — check:fast then skips it by name`);
         failed.push(step.id);
         continue;
       }

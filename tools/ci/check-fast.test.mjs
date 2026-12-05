@@ -295,6 +295,17 @@ test('run: a failing step prints its whole output by name; the independent steps
   assert.ok(out.lines.some((line) => /^FAIL \[jest\] exit 1 — [\d.]+ s$/.test(line)));
   assert.ok(out.lines.includes('suite output line'));
   assert.match(out.lines.at(-1), /^check:fast: FAIL — jest \(1 of 4 step\(s\)\) in [\d.]+ s$/);
+  assert.ok(!out.lines.some((line) => line.includes(BASELINE_FILE)), 'the host baseline is a node --test concern — a failing jest step names no baseline');
+});
+
+test('run: a failing node step names the host baseline after the output that explains the failure', async () => {
+  const out = recorder();
+  const run = runner((args) => (args.includes('--test') ? 1 : 0), ['suite output line']);
+  assert.equal(await componentScenario({ run: run.run, ...out }), 1);
+  assert.ok(out.lines.some((line) => /^FAIL \[node\] exit 1 — [\d.]+ s$/.test(line)));
+  const hint = out.lines.findIndex((line) => line.includes(`belongs in ${BASELINE_FILE}`));
+  assert.ok(hint > out.lines.indexOf('suite output line'), 'the hint follows the failing suite output');
+  assert.match(out.lines.at(-1), /^check:fast: FAIL — node \(1 of 4 step\(s\)\) in [\d.]+ s$/);
 });
 
 test('run: a passed step keeps the tail of its output and says how much was cut', async () => {

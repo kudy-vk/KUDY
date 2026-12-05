@@ -4,9 +4,11 @@
 
 - **While working, run `npm run check:fast`** after every edit. It checks only
   what the change touches — the files changed relative to `origin/main` decide:
-  incremental `tsc`, `jest --findRelatedTests`, the `node --test` suites that import
-  or name a changed file, and `arch:check`. It is a feedback loop, not a gate: every
-  step it skips prints its reason, and a suite it cannot relate to the change does not run.
+  incremental `tsc`, the jest suites that import a changed file directly
+  (`CHECK_FAST_JEST=related` runs `jest --findRelatedTests` for the whole graph), the
+  `node --test` suites that import or name a changed file, and `arch:check`. It is a
+  feedback loop, not a gate: every step it skips prints its reason, and a suite it
+  cannot relate to the change does not run.
 - **Before a PR, run the full checks**: `npm run typecheck`, `npm test` (every suite),
   `npm run arch:check` and the jscpd gate. On the Linux host `npm run ci:local` runs
   them in CI order; on Windows run them one by one (`ci:local` refuses win32).
