@@ -5,12 +5,14 @@
 // (implementation-rules 1).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 import { BASELINE_FILE, WAVES, buildImportGraph, buildSteps, changedFiles, chunkByBudget, main, npmRun, parseArchScript, parseBaseline, partitionBaseline, planChecks, runCommand, selectJestTests, selectNodeTests } from './check-fast.mjs';
@@ -36,7 +38,10 @@ const tree = {
   'test/dyn.test.ts': 'export const load = () => import("../services/api.ts");',
   'test/req.test.mjs': 'export const api = require("../services/api.ts");',
   'test/mock.test.ts': 'jest.mock("../services/api", () => ({}));',
-  'tools/x/guard.test.mjs': 'const card = readFileSync(join(root, "components/card.tsx"));\nconst config = readFileSync(join(root, "jest.config.js"));',
+  'tools/x/guard.test.mjs': 'const card = readFileSync(join(root, "components/card.tsx"));\nconst config = readFileSync(join(root, "jest.config.js"));\nconst rules = readFileSync(join(root, "AGENTS.md"));',
+  // a guard that names a document without reading any code
+  'tools/x/rules.test.mjs': 'const rules = readFileSync("AGENTS.md", "utf8");',
+  'AGENTS.md': '# Agent instructions\n',
   'tools/x/other.test.mjs': 'import fs from "node:fs";\nconst named = "city-model.ts";',
 };
 const files = Object.keys(tree).sort();
@@ -62,6 +67,13 @@ test('selection: the changed suite itself and the guards that name a changed pat
   assert.deepEqual(select(['tools/x/other.test.mjs']), ['tools/x/other.test.mjs']);
   assert.deepEqual(select(['components/card.tsx']), ['test/card.test.ts', 'tools/x/guard.test.mjs']);
   assert.deepEqual(select(['jest.config.js']), ['tools/x/guard.test.mjs']);
+});
+
+test('selection: a changed document reaches the guard suites that name it, and only them (#583)', () => {
+  assert.deepEqual(select(['AGENTS.md']), ['tools/x/guard.test.mjs', 'tools/x/rules.test.mjs']);
+  const planned = plan(['AGENTS.md']);
+  assert.deepEqual(planned.node, { tests: ['tools/x/guard.test.mjs', 'tools/x/rules.test.mjs'] });
+  assert.match(planned.tsc.skip, /no TypeScript, JavaScript or JSON file changed/, 'no code changed, the type check still skips');
 });
 
 test('selection: a longer file name does not count as a mention, and a jest .tsx suite is never node-selected', () => {
@@ -142,7 +154,7 @@ test('arch zones come from the arch:check script, an unparsable script answers n
   assert.equal(parseArchScript(undefined), null);
 });
 
-test('plan: a prose-only change skips every step, each with its reason', () => {
+test('plan: a prose-only change no suite names skips every step, each with its reason', () => {
   const planned = plan(['docs/overview.md', 'assets/logo.png']);
   for (const step of ['tsc', 'arch', 'jest', 'node']) {
     assert.match(planned[step].skip ?? '', /\S/, `${step} must carry a skip reason`);
@@ -192,6 +204,15 @@ test('runCommand captures stdout and stderr and reports the exit status', async 
   const missing = await runCommand({ file: 'kudy-no-such-binary', args: [] }, root);
   assert.equal(missing.status, null);
   assert.match(missing.output.join(''), /ENOENT/);
+});
+
+test('runCommand reports the signal that ended a runner by name', async () => {
+  const child = new EventEmitter();
+  child.stdout = new PassThrough();
+  child.stderr = new PassThrough();
+  const killed = runCommand({ file: 'x', args: [] }, root, () => child);
+  child.emit('close', null, 'SIGTERM');
+  assert.deepEqual(await killed, { status: null, signal: 'SIGTERM', output: [] });
 });
 
 const jestCommandsOf = (planned) => buildSteps(planned, { env: {}, flags: ['--test-timeout=60000'], jestCli: '/jest/bin/jest.js' })
@@ -306,6 +327,65 @@ test('run: a failing node step names the host baseline after the output that exp
   const hint = out.lines.findIndex((line) => line.includes(`belongs in ${BASELINE_FILE}`));
   assert.ok(hint > out.lines.indexOf('suite output line'), 'the hint follows the failing suite output');
   assert.match(out.lines.at(-1), /^check:fast: FAIL — node \(1 of 4 step\(s\)\) in [\d.]+ s$/);
+});
+
+// issue #583: the guard suites read documents with fs — AGENTS.md, the agent
+// rules, the setup guide — so a changed document must reach the literal scan
+// although it is no code file and carries no import graph. The sources here
+// come from disk, so the scenario owns a small tree of its own.
+test('run: a changed document runs the guard suites that name it — tsc, arch:check and jest still skip (#583)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-fast-document-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({
+      scripts: { typecheck: 'tsc --noEmit', 'arch:check': pkg.scripts['arch:check'], test: 'node --test "test/*.test.mjs"' },
+    }));
+    fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# Agent instructions\n');
+    fs.mkdirSync(path.join(dir, 'test'));
+    fs.writeFileSync(path.join(dir, 'test', 'guard.test.mjs'), 'import { readFileSync } from "node:fs";\nconst rules = readFileSync("AGENTS.md", "utf8");\n');
+    fs.writeFileSync(path.join(dir, 'test', 'other.test.mjs'), 'export const x = 1;\n');
+    const out = recorder();
+    const run = runner();
+    const code = await main({
+      cwd: dir, exists: () => true, env: {}, baseline: null, ...out, run: run.run,
+      git: gitStub({ ...changeAnswers('AGENTS.md\0'), [LS_SOURCES]: 'test/guard.test.mjs\0test/other.test.mjs\0' }),
+    });
+    assert.equal(code, 0);
+    for (const step of ['tsc', 'arch', 'jest']) {
+      assert.ok(out.lines.includes(`SKIP [${step}] ${plan(['AGENTS.md'])[step].skip}`), `${step} skips with its reason`);
+    }
+    assert.deepEqual(run.calls.filter((call) => stepName(call) === 'node').flatMap((call) => call.listed),
+      ['test/guard.test.mjs'], 'the suite that names the document runs; the other one does not');
+    assert.ok(!out.lines.some((line) => /^SKIP \[node\]/.test(line)), 'the node step is no skip');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// issue #585: --passWithNoTests keeps the exit at 0 when --findRelatedTests
+// relates no suite; the step started, no suite ran.
+test('run: related mode that relates no suite is a skip with its reason, never a green jest step', async () => {
+  const outputs = (jestOutput) => async (command) => ({ status: 0, output: command.args.includes('--findRelatedTests') ? jestOutput : [] });
+  const empty = recorder();
+  assert.equal(await componentScenario({ run: outputs(['No tests found, exiting with code 0\n']), ...empty }), 0);
+  assert.ok(empty.lines.includes('SKIP [jest] jest relates no suite to a changed file (--findRelatedTests)'));
+  assert.ok(!empty.lines.some((line) => /^ok   \[jest\]/.test(line)), 'no suite ran, so jest is not green');
+  assert.match(empty.lines.at(-1), /^check:fast: OK — 3 step\(s\) green, 1 skipped, [\d.]+ s — a loop, not the gate/);
+
+  const ran = recorder();
+  assert.equal(await componentScenario({ run: outputs(['PASS test/a.test.tsx\n']), ...ran }), 0);
+  assert.ok(ran.lines.includes('ok   [jest] 0.0 s'), 'a jest run that executed suites stays green');
+});
+
+test('run: a runner ended by a signal fails by that name', async () => {
+  const out = recorder();
+  const run = {
+    run: async (command) => (command.args.includes('--findRelatedTests')
+      ? { status: null, signal: 'SIGTERM', output: [] }
+      : { status: 0, signal: null, output: [] }),
+  };
+  assert.equal(await componentScenario({ run: run.run, ...out }), 1);
+  assert.ok(out.lines.some((line) => /^FAIL \[jest\] signal SIGTERM — [\d.]+ s$/.test(line)));
+  assert.ok(!out.lines.some((line) => /could not start/.test(line)), 'a killed runner did start');
 });
 
 test('run: a passed step keeps the tail of its output and says how much was cut', async () => {
@@ -436,4 +516,16 @@ test('wiring: AGENTS.md names check:fast as the first command and keeps the full
   const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
   assert.equal(agents.match(/npm (?:run [\w:-]+|test)/)[0], 'npm run check:fast');
   assert.ok(agents.indexOf('npm run check:fast') < agents.indexOf('npm test'));
+});
+
+// issue #584: every other test calls main() in this process, so none of them
+// notices the entry line losing its exit code. Agents and CI run the command.
+test('cli: an unreadable base exits 2 and names the reason on stderr (#584)', () => {
+  const run = spawnSync(process.execPath, [path.join(root, 'tools/ci/check-fast.mjs')], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, CHECK_FAST_BASE: 'no-such-ref-check-fast' },
+  });
+  assert.equal(run.status, 2, `stderr: ${run.stderr}`);
+  assert.match(run.stderr, /check:fast: FAIL — cannot resolve the merge base with no-such-ref-check-fast/);
 });

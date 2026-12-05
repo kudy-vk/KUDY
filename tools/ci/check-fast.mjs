@@ -7,7 +7,8 @@
 //                                  → jest over the suites that import a changed file directly
 //                                    (CHECK_FAST_JEST=related: --findRelatedTests, the whole graph)
 //                                  → node --test over the suites that import a changed file
-//                                    transitively or name its path
+//                                    transitively or name its path — a changed
+//                                    document counts too
 //
 // The selection is static: relative import specifiers resolved lexically over
 // the committed and untracked sources, plus path literals for the guards that
@@ -178,7 +179,9 @@ export function selectJestTests({ changed, importers }) {
 
 // The node --test suites a change can reach: the changed suites themselves,
 // the suites that transitively import a changed file, and the guard suites
-// that name a changed path. `files` is every code file of the working tree.
+// that name a changed path. `changed` is every changed path, a document as
+// well as a source — guards read AGENTS.md and docs with fs — while `files`
+// is every code file of the working tree and carries the import graph.
 export function selectNodeTests({ changed, files, importers, text }) {
   const all = new Set(files);
   const tests = files.filter((file) => TEST_FILE_PATTERN.test(file) && !isJestSuite(file)).sort();
@@ -208,7 +211,7 @@ export function planChecks({ files, arch, sources, importers, text, jestMode = '
   const presentCode = files.filter((file) => !file.deleted && CODE_FILE.test(file.path)).map((file) => file.path);
   const noCode = 'no TypeScript, JavaScript or JSON file changed';
   const archNeeded = paths.some((file) => arch.inputs.includes(file) || arch.zones.some((zone) => file.startsWith(`${zone}/`)));
-  const tests = selectNodeTests({ changed: code, files: sources, importers, text });
+  const tests = selectNodeTests({ changed: paths, files: sources, importers, text });
   const suites = jestMode === 'related' ? null : selectJestTests({ changed: code, importers });
   const jestSkip = code.length === 0 ? noCode
     : presentCode.length === 0 ? 'only deleted code files — jest cannot relate a removed file; tsc reports the broken imports'
@@ -328,7 +331,7 @@ export function buildSteps(plan, { env = process.env, flags, jestCli }) {
 
 // One command with its captured output: the steps of a wave run side by
 // side and each prints as one block. status is null when the command could
-// not start at all.
+// not start at all or when a signal ended it — signal then names it.
 export function runCommand(command, cwd, spawnChild = spawn) {
   return new Promise((resolve) => {
     const child = spawnChild(command.file, command.args, { cwd, ...(command.options ?? {}) });
@@ -336,12 +339,12 @@ export function runCommand(command, cwd, spawnChild = spawn) {
     const collect = (chunk) => output.push(chunk.toString());
     child.stdout.on('data', collect);
     child.stderr.on('data', collect);
-    child.on('error', (error) => resolve({ status: null, output: [...output, `${error.message}\n`] }));
-    child.on('close', (status) => resolve({ status, output }));
+    child.on('error', (error) => resolve({ status: null, signal: null, output: [...output, `${error.message}\n`] }));
+    child.on('close', (status, signal) => resolve({ status, signal, output }));
   });
 }
 
-// Runs the commands of one step in order and keeps their output; stops at
+// Runs the commands of one step in order and keeps its output; stops at
 // the first failure.
 async function runStep(step, { cwd, run }) {
   const output = [];
@@ -350,13 +353,17 @@ async function runStep(step, { cwd, run }) {
     const result = await run(command, cwd);
     output.push(...result.output);
     if (result.status !== 0) {
-      return { ok: false, status: result.status, seconds: (Date.now() - started) / 1000, output };
+      return { ok: false, status: result.status, signal: result.signal, seconds: (Date.now() - started) / 1000, output };
     }
   }
   return { ok: true, seconds: (Date.now() - started) / 1000, output };
 }
 
 const outputLines = (output) => output.join('').split(/\r?\n/).map((line) => line.trimEnd()).filter((line) => line !== '');
+
+// jest's own line when --findRelatedTests relates no suite (--passWithNoTests
+// keeps the exit at 0): the step started, no suite ran.
+const NO_JEST_TESTS = /^No tests found, exiting with code 0\s*$/m;
 
 export async function main({
   cwd = REPO_ROOT,
@@ -457,12 +464,20 @@ export async function main({
     for (const [index, step] of running.entries()) {
       const outcome = outcomes[index];
       if (!outcome.ok) {
-        logError(`FAIL [${step.id}] exit ${outcome.status ?? 'could not start'} — ${outcome.seconds.toFixed(1)} s`);
+        const how = outcome.signal ? `signal ${outcome.signal}` : `exit ${outcome.status ?? 'could not start'}`;
+        logError(`FAIL [${step.id}] ${how} — ${outcome.seconds.toFixed(1)} s`);
         for (const line of outputLines(outcome.output)) log(line);
         // The host baseline is the loop's one escape hatch: name it where a
         // developer meets a suite that fails whatever the change is.
         if (step.id === 'node') logError(`      a suite that fails on this host for reasons no change can fix belongs in ${BASELINE_FILE} — check:fast then skips it by name`);
         failed.push(step.id);
+        continue;
+      }
+      // jest started in related mode and related no suite: nothing ran, so the
+      // step is a skip with its reason, not a green step.
+      if (step.id === 'jest' && plan.jest.related && NO_JEST_TESTS.test(outcome.output.join(''))) {
+        log('SKIP [jest] jest relates no suite to a changed file (--findRelatedTests)');
+        skipped++;
         continue;
       }
       log(`ok   [${step.id}] ${outcome.seconds.toFixed(1)} s`);
