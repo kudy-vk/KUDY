@@ -214,6 +214,32 @@ export function chunkByBudget(files, budget = ARGUMENT_BUDGET) {
   return chunks;
 }
 
+// The host baseline (.scratch/check-fast-baseline.txt, gitignored, one test
+// file per line, `#` starts a comment): suites that fail on this machine for
+// reasons no change can fix — the Linux-only Android runner suites on the
+// Windows host, for example. The loop does not run them and says so; it never
+// reports them green.
+export const BASELINE_FILE = '.scratch/check-fast-baseline.txt';
+
+export function parseBaseline(text) {
+  return text.split(/\r?\n/).map((line) => line.trim())
+    .filter((line) => line !== '' && !line.startsWith('#'))
+    .map(toRepoPath);
+}
+
+export function partitionBaseline(tests, baseline) {
+  const listed = new Set(baseline);
+  return { tests: tests.filter((file) => !listed.has(file)), known: tests.filter((file) => listed.has(file)) };
+}
+
+function readBaseline(fullPath) {
+  try {
+    return parseBaseline(fs.readFileSync(fullPath, 'utf8'));
+  } catch {
+    return [];
+  }
+}
+
 // `npm run <script>` without a shell when npm started this process (it
 // exports its own CLI path); the shell form is the fallback for a direct run.
 // --silent drops npm's own banner so a step shows the tool's output alone.
@@ -305,6 +331,9 @@ export async function main({
   git = execFileSync,
   exists = fs.existsSync,
   env = process.env,
+  // null disables the host baseline (the tests pass it so a developer's own
+  // baseline file cannot change what they assert).
+  baseline = path.join(cwd, ...BASELINE_FILE.split('/')),
   log = console.log,
   logError = console.error,
 } = {}) {
@@ -348,6 +377,12 @@ export async function main({
     sources,
     readSource: (file) => readSourceFile(path.join(cwd, file)),
   });
+  const known = partitionBaseline(plan.node.tests ?? [], baseline === null ? [] : readBaseline(baseline));
+  if (known.known.length > 0) {
+    plan.node = known.tests.length > 0 ? { tests: known.tests } : {
+      skip: 'every selected suite is on the host baseline',
+    };
+  }
 
   let jestCli = null;
   if (plan.jest.skip === undefined) {
@@ -378,6 +413,9 @@ export async function main({
         // The node selection is a judgement call — show what it chose.
         for (const file of command.listed ?? []) log(`      ${file}`);
       }
+    }
+    if (wave.includes('node')) {
+      for (const file of known.known) log(`SKIP [node] ${file} — on the host baseline (${BASELINE_FILE}); remove the line once it passes here`);
     }
     const outcomes = await Promise.all(running.map((step) => runStep(step, { cwd, run })));
     for (const [index, step] of running.entries()) {

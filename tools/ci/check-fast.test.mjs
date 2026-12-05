@@ -8,13 +8,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import {
-  WAVES, buildSteps, changedFiles, chunkByBudget, main, npmRun, parseArchScript, planChecks, runCommand, selectNodeTests,
-} from './check-fast.mjs';
+import { BASELINE_FILE, WAVES, buildSteps, changedFiles, chunkByBudget, main, npmRun, parseArchScript, parseBaseline, partitionBaseline, planChecks, runCommand, selectNodeTests } from './check-fast.mjs';
 import { nodeTestFlags } from './test-discovery.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -115,7 +114,7 @@ test('change set: CHECK_FAST_BASE moves the base for work that grows from anothe
     [LS_SOURCES]: 'test/model.test.ts\0',
   };
   assert.equal(await main({
-    cwd: root, exists: () => true, env: { CHECK_FAST_BASE: 'origin/release' }, run: run.run,
+    cwd: root, exists: () => true, env: { CHECK_FAST_BASE: 'origin/release' }, baseline: null, run: run.run,
     git: (command, args) => {
       const answer = answers[args.filter((arg) => arg !== '-z').join(' ')];
       if (answer === undefined) throw new Error(`unexpected git call: ${args.join(' ')}`);
@@ -235,7 +234,7 @@ const changeAnswers = (headDiff) => ({
 // main reads the sources from disk, so the scenarios use a committed node suite.
 const SUITE = 'tools/ci/test-discovery.test.mjs';
 const componentScenario = (options) => main({
-  cwd: root, exists: () => true, env: {}, ...options,
+  cwd: root, exists: () => true, env: {}, baseline: null, ...options,
   git: gitStub({ ...changeAnswers(`${SUITE}\0`), [LS_SOURCES]: `${SUITE}\0` }),
 });
 
@@ -243,7 +242,7 @@ test('run: a prose-only change runs nothing and says so', async () => {
   const out = recorder();
   const run = runner();
   const code = await main({
-    cwd: root, exists: () => true, env: {}, ...out, run: run.run,
+    cwd: root, exists: () => true, env: {}, baseline: null, ...out, run: run.run,
     git: gitStub({ ...changeAnswers('docs/overview.md\0'), [LS_SOURCES]: 'test/model.test.ts\0' }),
   });
   assert.equal(code, 0);
@@ -288,15 +287,43 @@ test('run: no change is a clean exit, an unreadable base exits 2 before anything
   const clean = recorder();
   const run = runner();
   assert.equal(await main({
-    cwd: root, exists: () => true, env: {}, ...clean, run: run.run, git: gitStub(changeAnswers('')),
+    cwd: root, exists: () => true, env: {}, baseline: null, ...clean, run: run.run, git: gitStub(changeAnswers('')),
   }), 0);
   assert.match(clean.lines.at(-1), /^check:fast: OK — no changed files relative to origin\/main \(base ccccccc\)$/);
   assert.equal(run.calls.length, 0);
 
   const broken = recorder();
-  assert.equal(await main({ cwd: root, env: {}, ...broken, run: run.run, git: gitStub({}) }), 2);
+  assert.equal(await main({ cwd: root, env: {}, baseline: null, ...broken, run: run.run, git: gitStub({}) }), 2);
   assert.match(broken.lines.at(-1), /^check:fast: FAIL — cannot resolve the merge base with origin\/main/);
   assert.equal(run.calls.length, 0);
+});
+
+test('host baseline: comments, blank lines and Windows separators', () => {
+  assert.equal(BASELINE_FILE, '.scratch/check-fast-baseline.txt');
+  assert.deepEqual(parseBaseline(`# host-broken\r\n\r\n a\\b.test.mjs \r\nc/d.test.mjs\n`), ['a/b.test.mjs', 'c/d.test.mjs']);
+  assert.deepEqual(partitionBaseline(['a.test.mjs', 'b.test.mjs'], ['b.test.mjs']), { tests: ['a.test.mjs'], known: ['b.test.mjs'] });
+});
+
+test('host baseline: a listed suite is named and not run — never reported green, never failing the loop', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-fast-baseline-'));
+  try {
+    const file = path.join(dir, 'baseline.txt');
+    fs.writeFileSync(file, `# broken on this host\r\n${SUITE}\r\n`);
+    const out = recorder();
+    const run = runner();
+    assert.equal(await componentScenario({ run: run.run, baseline: file, ...out }), 0);
+    assert.ok(!run.calls.some((call) => stepName(call) === 'node'), 'a listed suite must not run');
+    assert.ok(out.lines.includes(`SKIP [node] ${SUITE} — on the host baseline (${BASELINE_FILE}); remove the line once it passes here`));
+    assert.match(out.lines.at(-1), /^check:fast: OK — 3 step\(s\) green, 1 skipped, [\d.]+ s — a loop, not the gate/);
+
+    // a line that names nothing selected changes nothing
+    fs.writeFileSync(file, 'test/not-selected.test.mjs\n');
+    const untouched = runner();
+    assert.equal(await componentScenario({ run: untouched.run, baseline: file }), 0);
+    assert.deepEqual(untouched.calls.map(stepName), ['typecheck', 'arch:check', 'jest', 'node']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // `npm run check:fast` is the entry the docs name; a dropped or renamed
