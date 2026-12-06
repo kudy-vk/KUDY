@@ -16,7 +16,7 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, renderRouter, screen, testRouter, waitFor } from "expo-router/testing-library";
 import { act, within } from "@testing-library/react-native";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Svg } from "react-native-svg";
 
 import FeedbackForm from "./feedback";
@@ -86,6 +86,22 @@ describe("G16.03: the rating form route (issue #74)", () => {
     // The versioned purpose disclosure rides the form.
     expect(screen.getByTestId("feedback-disclosure-body")).toBeTruthy();
     expect(screen.getByTestId("feedback-disclosure-analytics")).toBeTruthy();
+  });
+
+  test("#214: Info scrolls to the measured disclosure position", async () => {
+    const { services } = feedbackServices();
+    await renderRouter(withRoutes(services), {
+      initialUrl: "/feedback?kind=guide&id=guide-route-a1&version=1&locale=be",
+    });
+    const disclosure = await screen.findByTestId("feedback-disclosure");
+    const info = within(screen.getByTestId("screen-header")).getByTestId("btn-feedback-info");
+    const scrollTo = jest.mocked(ScrollView.prototype.scrollTo);
+    for (const y of [420, 680]) {
+      await fireEvent(disclosure, "layout", { nativeEvent: { layout: { x: 0, y, width: 280, height: 24 } } });
+      await fireEvent.press(info);
+      expect(scrollTo).toHaveBeenLastCalledWith({ y, animated: true });
+    }
+    expect(scrollTo).toHaveBeenCalledTimes(2);
   });
 
   test("choosing a star enables the Send; the acked round renders «адпраўлена»", async () => {
