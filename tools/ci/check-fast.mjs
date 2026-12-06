@@ -169,10 +169,11 @@ export function buildImportGraph(files, readSource) {
 const isJestSuite = (file) => TEST_FILE_PATTERN.test(file) && /\.tsx$/.test(file);
 
 // The jest suites that import a changed file directly, plus the changed
-// suites. The reachability of --findRelatedTests would be exact, but the
-// shared render helpers import every screen, so a change to any file below
-// them relates to nearly every suite and costs a full run (measured: 55 s of
-// a 64 s run). CHECK_FAST_JEST=related asks for that exact set instead.
+// suites. Shared render helpers import every screen, so --findRelatedTests
+// can reach many indirect suites. In the 2026-12-05 measurement for
+// components/walk-progress.tsx (PR #582), it selected more than half
+// (31 of 58 suites) and ran in 53–55 s.
+// CHECK_FAST_JEST=related asks for that exact set instead.
 export function selectJestTests({ changed, importers }) {
   const direct = [...changed, ...changed.flatMap((file) => importers.get(file) ?? [])];
   return [...new Set(direct.filter(isJestSuite))].sort();

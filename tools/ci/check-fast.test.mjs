@@ -90,6 +90,16 @@ test('selection: jest runs the .tsx suites that import a changed file directly',
   assert.deepEqual(suites(['core/model.ts']), [], 'a file no suite imports directly selects nothing');
 });
 
+test('documentation: related Jest selection cites the measured example (#591)', () => {
+  const source = fs.readFileSync(path.join(root, 'tools/ci/check-fast.mjs'), 'utf8');
+  const comment = source.match(/(?:^\/\/[^\n]*\n)+(?=export function selectJestTests)/m)?.[0] ?? '';
+  assert.match(comment, /2026-12-05/);
+  assert.match(comment, /components\/walk-progress\.tsx/);
+  assert.match(comment, /31 of 58 suites/);
+  assert.match(comment, /53–55 s/);
+  assert.doesNotMatch(comment, /nearly every suite/);
+});
+
 const SHA = 'c'.repeat(40);
 // git stub keyed by the arguments without the trailing -z; an Error answer throws.
 const gitStub = (answers) => (command, args) => {
