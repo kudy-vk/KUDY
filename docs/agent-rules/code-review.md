@@ -254,4 +254,9 @@ ESLint counts violations per file/rule; replacing one with another of the same
 rule in the same file is not distinguishable by this baseline. Inline rule
 overrides are disabled; exceptions live in the committed baseline. Enforced by:
 `tools/validate/lint.test.mjs` for the rules, the scope and the pins;
-`tools/ci/check-required-checks.mjs` for the CI step.
+`tools/ci/check-required-checks.mjs` for the CI step. Next.js builds use
+`next build --no-lint` because their internal ESLint API cannot apply the root
+CLI bulk suppressions. The required root lint pass covers `web/` with the same
+baseline as the other zones; the Next build still checks types and runs the
+rendered-output scan. The build flag and the root web rules are guarded by
+`tools/validate/lint.test.mjs`.

@@ -95,6 +95,15 @@ test('guard: npm scripts lint and lint:baseline run eslint over the zones', () =
   );
 });
 
+test('guard: Next builds delegate lint to the required root pass with the shared baseline', async () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'web/package.json'), 'utf8'));
+  // Next's internal ESLint API does not apply the root CLI's bulk suppressions.
+  // Keep the build's typecheck and rendered-output scan; root lint is mandatory.
+  assert.match(pkg.scripts.build, /^next build --no-lint && /);
+  const rules = await severities('web/components/city-map.tsx');
+  for (const rule of [...TYPED_RULES, ...FETCH_RULES, COLOUR_RULE]) assert.equal(rules[rule], 2);
+});
+
 test('guard: every product zone gets the typed rules; the two exceptions hold', async () => {
   for (const zone of PRODUCT_ZONES) {
     const sample = firstSource(zone);
@@ -248,6 +257,26 @@ test('guard: the production baseline check rejects growth against the exact base
     assert.equal(moved.status, 1, 'a new file/rule pair fails even if the global count decreases');
     assert.match(moved.stderr, /baseline grew from 0 to 1/);
     assert.equal(run('0'.repeat(40)).status, 1, 'an unavailable base fails closed');
+
+    const invalid = (label, diagnostic) => {
+      const result = run(sha);
+      assert.equal(result.status, 1, `${label}: ${result.stderr}`);
+      assert.match(result.stderr, diagnostic, label);
+    };
+    fs.writeFileSync(baseline, '{');
+    invalid('malformed JSON', /lint baseline:.*(?:JSON|Unexpected end)/i);
+    for (const data of [null, [], 'invalid']) {
+      write(data);
+      invalid('invalid baseline shape', /invalid ESLint baseline/);
+    }
+    for (const rules of [null, [], 'invalid']) {
+      write({ 'a.ts': rules });
+      invalid('invalid rule map', /invalid rules: a\.ts/);
+    }
+    for (const value of [null, {}, { count: -1 }, { count: 0 }, { count: 1.5 }, { count: '1' }, { count: Number.MAX_SAFE_INTEGER + 1 }]) {
+      write({ 'a.ts': { [rule]: value } });
+      invalid('invalid count', /invalid count: a\.ts \(no-restricted-globals\)/);
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
