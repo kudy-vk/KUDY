@@ -93,3 +93,17 @@ test('files in test directory require Retest focus', (t) => {
   assert.match(run(f, '').stderr, /Retest focus/);
   assert.equal(run(f, 'Retest focus: run gesture tests').status, 0);
 });
+
+for (const path of ['supabase/tests/feedback/test-support.ts', 'src/test/helpers.ts', 'src/__tests__/helpers.ts']) {
+  test(`nested test support ${path} requires retest focus but is not runtime code`, (t) => {
+    const f = fixture(t, { [path]: 'export {};\n'.repeat(100) });
+    const rejected = run(f, '');
+    assert.equal(rejected.status, 1);
+    assert.match(rejected.stderr, /Retest focus/);
+    assert.doesNotMatch(rejected.stderr, /Showboat/);
+    assert.match(rejected.stdout, /runtime_files=0 runtime_lines=0/);
+    const accepted = run(f, 'Retest focus: run nested test suite');
+    assert.equal(accepted.status, 0, accepted.stderr);
+    assert.match(accepted.stdout, /runtime_files=0 runtime_lines=0/);
+  });
+}

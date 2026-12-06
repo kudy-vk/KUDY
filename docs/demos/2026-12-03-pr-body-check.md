@@ -8,7 +8,7 @@ node --test --test-reporter=dot tools/ci/pr-body-check.test.mjs
 ```
 
 ```output
-.........
+............
 ```
 
 The independent guard rejects disabled jobs and malformed workflow definitions.
