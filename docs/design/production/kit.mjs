@@ -165,6 +165,7 @@ export async function mountBoard({ controls = [], stringIds = [], locales = LOCA
   event.setAttribute('role', 'status');
   const fallback = el('p', { className: 'fallback-status', hidden: true });
   fallback.setAttribute('role', 'status');
+  fallback.setAttribute('lang', 'en');
   const phones = el('div', { className: 'phones' });
   const say = (text) => { event.textContent = text; };
   const fallbackLanguages = new Set();

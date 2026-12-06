@@ -180,6 +180,7 @@ test('issue #509: a failed locale switch preserves old fallback status until a l
 
   const fallback = page.locator('.board > .fallback-status');
   await page.waitForFunction(() => /Draft text:\s*English/i.test(document.querySelector('.board')?.innerText ?? ''));
+  assert.equal(await fallback.getAttribute('lang'), 'en', 'English fallback status declares its language');
   await page.waitForFunction(() => [...document.querySelectorAll('.phone')].length === 2
     && [...document.querySelectorAll('.phone')].every((phone) => phone.lang === 'nb'));
 
