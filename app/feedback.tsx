@@ -185,7 +185,6 @@ export default function FeedbackForm() {
   // never a guess (implementation-rules 14). Pure per render.
   const target = useMemo(
     () => (feedback !== null ? feedback.getState().parseTarget(params) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [feedback, paramsKey],
   );
   useEffect(() => {

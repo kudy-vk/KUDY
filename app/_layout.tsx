@@ -21,14 +21,12 @@ function createDeviceServiceSet(): ReturnType<
     sandbox: process.env.EXPO_PUBLIC_SANDBOX,
   });
   if (source === null) return null;
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
   const deviceRoot = require("../controllers/deviceRoot") as typeof import("../controllers/deviceRoot");
   return deviceRoot.createDeviceServiceSet();
 }
 
 function createDeviceLocalePersistence(): UiLocalePersistence {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const deviceRoot = require("../controllers/deviceRoot") as typeof import("../controllers/deviceRoot");
     return deviceRoot.createDeviceLocalePersistence();
   } catch {

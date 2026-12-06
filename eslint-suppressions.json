@@ -1,0 +1,100 @@
+{
+  "app/collection/[id].tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "app/discovery.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "app/feedback.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "app/map.tsx": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "app/run/[id].tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "components/about-city-food-brands.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "components/about-city-food.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "components/about-city-map.tsx": {
+    "no-restricted-syntax": {
+      "count": 9
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "components/about-city-wheel.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 2
+    }
+  },
+  "components/animated-splash.tsx": {
+    "no-restricted-syntax": {
+      "count": 20
+    }
+  },
+  "components/city-panorama.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "components/guide-card-photo.stories.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "components/run-native-map.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "services/contentRepo/demo-g0403.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "services/contentRepo/demo-g0404a.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "services/contentRepo/demo-tr3.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "services/download/demo-g0404b.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "services/download/demo-g0404c.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "web/components/city-map.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  }
+}

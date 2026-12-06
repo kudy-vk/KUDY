@@ -117,6 +117,21 @@ if (!/run:\s*npm run arch:check\s*$/m.test(text)) {
   failures.push('required-checks.yml does not run `npm run arch:check` — the real repository graph is not gated');
 }
 
+// ESLint gate revert guard — the typed pass over the product zones must stay
+// a required step (implementation-rules 1 and 7): losing the lint script or
+// its workflow step would drop the gate from CI silently, leaving only the
+// probe suite (tools/validate/lint.test.mjs). The match is limited to the
+// lint job, so the same command in another job does not count.
+if (!pkg.scripts?.lint) {
+  failures.push('package.json has no lint script');
+}
+const lintJobStart = text.indexOf('\n  lint:');
+const lintJobEnd = text.indexOf('\n  server-typecheck:');
+const lintJob = lintJobStart >= 0 && lintJobEnd > lintJobStart ? text.slice(lintJobStart, lintJobEnd) : '';
+if (!/run:\s*npm run lint\s*$/m.test(lintJob)) {
+  failures.push('missing_lint_workflow_step: required-checks.yml does not run `npm run lint` in the lint job — new lint violations are not gated');
+}
+
 // G20.17 revert guard — the portable path-boundary guards must run on Windows
 // (A26-08 — G20.00-review.md — G20.17): losing the windows-latest job would drop the main
 // development host from CI again. The portable subset is exactly the two
@@ -340,4 +355,4 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.log('guard-required-checks: OK — required-checks runs npm ci + npm test + web build + server:typecheck + arch:check + windows portable subset + docs-only scope gates');
+console.log('guard-required-checks: OK — required-checks runs npm ci + npm test + web build + server:typecheck + arch:check + eslint + windows portable subset + docs-only scope gates');

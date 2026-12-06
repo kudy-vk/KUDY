@@ -93,6 +93,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # the lint baseline is compared to the exact event base
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
@@ -112,6 +114,14 @@ jobs:
         # invocation is pinned by tools/ci/check-required-checks.mjs and the
         # failure semantics by the arch-check sandbox suite (tools/arch).
         run: npm run arch:check
+      - name: eslint (typed, product zones, against the baseline)
+        # New violations fail here, and so does a baseline entry that no
+        # longer occurs: eslint-suppressions.json only shrinks (`npm run
+        # lint:baseline`). Pinned by tools/ci/check-required-checks.mjs,
+        # mirrored in ci:local, rules guarded by tools/validate/lint.test.mjs.
+        env:
+          LINT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: npm run lint
   server-typecheck:
     needs: [scope]
     # Issue #134: skipped on docs-only change sets (see the scope job).
