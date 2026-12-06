@@ -8,7 +8,7 @@
 // config ignores is skipped with a warning, not a failure — the guard suite
 // asserts the config ignores nothing from the enforced selection.
 //
-// Product zones (app, components, controllers, contracts, core, services): a
+// Product zones (app, components, controllers, contracts, core, services, web): a
 // type-aware pass over their TypeScript sources with the rule groups the lint
 // task names. The violations that predate the rules live in
 // eslint-suppressions.json — ESLint's own bulk suppressions: `npm run lint`
@@ -21,17 +21,8 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 const PRODUCT_FILES = [
-  'app/**/*.ts',
-  'app/**/*.tsx',
-  'components/**/*.ts',
-  'components/**/*.tsx',
-  'controllers/**/*.ts',
-  'controllers/**/*.tsx',
-  'contracts/**/*.ts',
-  'contracts/**/*.tsx',
-  'contracts/**/*.mts',
-  'core/**/*.ts',
-  'services/**/*.ts',
+  ...['app', 'components', 'controllers', 'contracts', 'core', 'services', 'web']
+    .map(zone => `${zone}/**/*.{ts,tsx,mts,cts}`),
   // The guard suite's probes: the zones' rules, never a normal run.
   'tools/validate/fixtures/product/**/*.ts',
   'tools/validate/fixtures/product/**/*.tsx',
@@ -42,7 +33,10 @@ export default tseslint.config(
     // Tests run under node --test with their own conventions; fixtures carry
     // deliberate violations for the negative guards and are linted by them
     // with --no-ignore instead.
-    ignores: ['tools/**/*.test.mjs', 'tools/**/fixtures/**', '**/*.test.*', '**/*.spec.*', '**/fixtures/**'],
+    ignores: [
+      'tools/**/*.test.mjs', 'tools/**/fixtures/**', '**/*.test.*', '**/*.spec.*', '**/fixtures/**',
+      'web/.next/**', 'web/content/**', 'web/test-browser/**', 'web/e2e/**',
+    ],
   },
   {
     files: ['tools/**/*.mjs'],
@@ -60,9 +54,11 @@ export default tseslint.config(
     },
   },
   {
-    // The zones span three tsconfig projects (root, services, core): the
-    // project service takes each file's nearest one.
+    // The zones span four tsconfig projects (root, services, core, web):
+    // the project service takes each file's nearest one.
     files: PRODUCT_FILES,
+    // All exceptions belong to the committed baseline, not inline overrides.
+    linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
@@ -97,7 +93,11 @@ export default tseslint.config(
       'no-restricted-syntax': [
         'error',
         {
-          selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]',
+          selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+          message: 'A colour literal outside components/design-tokens.ts — use the token.',
+        },
+        {
+          selector: 'TemplateLiteral[expressions.length=0] > TemplateElement[value.cooked=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
           message: 'A colour literal outside components/design-tokens.ts — use the token.',
         },
       ],
@@ -106,7 +106,7 @@ export default tseslint.config(
   // The two exceptions above, each as the later object that switches its rule
   // off for the files it covers.
   {
-    files: ['services/**/*.ts', 'services/**/*.tsx', 'services/**/*.mts'],
+    files: ['services/**/*.{ts,tsx,mts,cts}'],
     rules: { 'no-restricted-globals': 'off', 'no-restricted-properties': 'off' },
   },
   {

@@ -16,7 +16,7 @@ import { eslintBin, repoRoot } from './tools-check.mjs';
 
 const PROBE_DIR = 'tools/validate/fixtures/product';
 const BASELINE_FILE = 'eslint-suppressions.json';
-const PRODUCT_ZONES = ['app', 'components', 'controllers', 'contracts', 'core', 'services'];
+const PRODUCT_ZONES = ['app', 'components', 'controllers', 'contracts', 'core', 'services', 'web'];
 
 // The rule groups of the product pass.
 const TYPED_RULES = [
@@ -35,8 +35,8 @@ const COLOUR_RULE = 'no-restricted-syntax';
 // finding, never a fix.
 const BASELINE_BY_RULE = {
   '@typescript-eslint/no-floating-promises': 5,
-  'no-restricted-syntax': 50,
-  'react-hooks/exhaustive-deps': 5,
+  'no-restricted-syntax': 53,
+  'react-hooks/exhaustive-deps': 6,
 };
 
 // Each probe isolates exactly one violation and says which rule reports it;
@@ -50,6 +50,7 @@ const PROBES = {
   'floating-promise.ts': ['@typescript-eslint/no-floating-promises'],
   'globalthis-fetch.ts': ['no-restricted-properties'],
   'hex-literal.ts': ['no-restricted-syntax'],
+  'hex-template.ts': ['no-restricted-syntax'],
   'missing-dependency.tsx': ['react-hooks/exhaustive-deps'],
 };
 
@@ -71,7 +72,7 @@ function firstSource(zone) {
     for (const entry of entries) {
       const child = `${relative}/${entry.name}`;
       if (entry.isDirectory()) {
-        if (entry.name === 'fixtures' || entry.name === '__tests__') continue;
+        if (entry.name.startsWith('.') || ['fixtures', '__tests__', 'node_modules', 'test-browser', 'e2e'].includes(entry.name) || child === 'web/content') continue;
         const found = walk(child);
         if (found) return found;
       } else if (/\.(ts|tsx|mts)$/.test(entry.name) && !/\.(test|spec)\.[cm]?tsx?$/.test(entry.name) && !/\.d\.[cm]?ts$/.test(entry.name)) {
@@ -87,10 +88,10 @@ function firstSource(zone) {
 
 test('guard: npm scripts lint and lint:baseline run eslint over the zones', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.equal(pkg.scripts.lint, 'eslint --no-warn-ignored app components controllers contracts core services tools');
+  assert.equal(pkg.scripts.lint, 'node tools/validate/lint-baseline-check.mjs && eslint --no-warn-ignored --max-warnings=0 app components controllers contracts core services web tools');
   assert.equal(
     pkg.scripts['lint:baseline'],
-    'eslint --no-warn-ignored app components controllers contracts core services --prune-suppressions'
+    'eslint --no-warn-ignored --max-warnings=0 app components controllers contracts core services web --prune-suppressions'
   );
 });
 
@@ -98,7 +99,10 @@ test('guard: every product zone gets the typed rules; the two exceptions hold', 
   for (const zone of PRODUCT_ZONES) {
     const sample = firstSource(zone);
     const rules = await severities(sample);
-    for (const rule of TYPED_RULES) assert.equal(rules[rule], 2, `${sample}: ${rule} must be an error`);
+    for (const rule of [...TYPED_RULES, COLOUR_RULE]) assert.equal(rules[rule], 2, `${sample}: ${rule} must be an error`);
+    for (const rule of FETCH_RULES) assert.equal(rules[rule], zone === 'services' ? 0 : 2, `${sample}: ${rule} has the wrong severity`);
+    const config = await eslint.calculateConfigForFile(path.join(repoRoot, sample));
+    assert.equal(config.linterOptions.noInlineConfig, true, `${sample}: inline rule overrides must be disabled`);
   }
   // The network is reached from services/ only; everywhere else fetch is a finding.
   const component = await severities(firstSource('components'));
@@ -167,6 +171,11 @@ test('guard: ESLint fails on a violation the baseline lacks and on an entry that
     assert.equal(lint(['--suppress-all', probe]).status, 0);
     assert.equal(lint([probe]).status, 0, 'a violation the baseline holds passes');
 
+    fs.writeFileSync(probe, "export const x = fetch('/a'); fetch('/b');\n");
+    const added = lint([probe]);
+    assert.equal(added.status, 1, 'another violation of the same rule in the same file must fail');
+    assert.match(added.stdout, /no-restricted-globals/);
+
     fs.writeFileSync(probe, 'export const x = 1;\n');
     const stale = lint([probe]);
     assert.notEqual(stale.status, 0, 'an entry that no longer occurs must fail — the baseline only shrinks');
@@ -189,5 +198,57 @@ test('guard: the required lint job runs npm run lint', () => {
   const start = workflow.indexOf('\n  lint:');
   const end = workflow.indexOf('\n  server-typecheck:');
   assert.ok(start !== -1 && end > start, 'required-checks.yml has no lint job to check');
-  assert.match(workflow.slice(start, end), /run:\s*npm run lint\s*$/m);
+  const job = workflow.slice(start, end);
+  assert.match(job, /run:\s*npm run lint\s*$/m);
+  assert.match(job, /fetch-depth:\s*0\b/);
+  assert.ok(job.includes('LINT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}'));
+});
+
+
+test('guard: an inline eslint-disable cannot hide a new violation', async () => {
+  const filePath = path.join(repoRoot, PROBE_DIR, 'explicit-any.ts');
+  const source = fs.readFileSync(filePath, 'utf8').replace(/^(export )/m, '// eslint-disable-next-line @typescript-eslint/no-explicit-any\n$1');
+  assert.match(source, /eslint-disable-next-line/);
+  const [result] = await eslint.lintText(source, { filePath });
+  assert.ok(result.messages.some(message => message.ruleId === '@typescript-eslint/no-explicit-any'));
+  assert.ok(result.warningCount > 0, 'inline override must be reported');
+});
+
+test('guard: the production baseline check rejects growth against the exact base', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kudy-lint-ratchet-'));
+  try {
+    const git = (...args) => {
+      const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout.trim();
+    };
+    const baseline = path.join(dir, BASELINE_FILE);
+    const write = data => fs.writeFileSync(baseline, JSON.stringify(data));
+    const commit = () => {
+      git('add', BASELINE_FILE);
+      git('-c', 'user.name=Lint fixture', '-c', 'user.email=fixture@example.invalid', '-c', `core.hooksPath=${dir}/no-hooks`, 'commit', '-qm', 'fixture');
+      return git('rev-parse', 'HEAD');
+    };
+    const run = sha => spawnSync(process.execPath, [path.join(repoRoot, 'tools/validate/lint-baseline-check.mjs')], {
+      cwd: dir, encoding: 'utf8', env: { ...process.env, LINT_BASE_SHA: sha },
+    });
+    git('init', '-q');
+    const rule = 'no-restricted-globals';
+    write({ 'a.ts': { [rule]: { count: 2 } } });
+    const sha = commit();
+    assert.equal(run(sha).status, 0, 'the original debt passes');
+    write({ 'a.ts': { [rule]: { count: 1 } } });
+    assert.equal(run(sha).status, 0, 'debt can shrink');
+    write({ 'a.ts': { [rule]: { count: 3 } } });
+    const grown = run(sha);
+    assert.equal(grown.status, 1);
+    assert.match(grown.stderr, /baseline grew from 2 to 3/);
+    write({ 'b.ts': { [rule]: { count: 1 } } });
+    const moved = run(sha);
+    assert.equal(moved.status, 1, 'a new file/rule pair fails even if the global count decreases');
+    assert.match(moved.stderr, /baseline grew from 0 to 1/);
+    assert.equal(run('0'.repeat(40)).status, 1, 'an unavailable base fails closed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -61,9 +61,10 @@ Plus, by hand on the diff:
 - **Layer boundaries hold**: pure engine/pipeline · controllers · OS/network services · UI.
   A `fetch`, a GPS call, a filesystem write or a Supabase client inside engine or UI code is
   a finding regardless of how well it works. Enforced by: eslint `no-restricted-globals`
-  and `no-restricted-properties` for `fetch` outside `services/`; eslint
-  `no-restricted-syntax` for a colour literal outside `components/design-tokens.ts`. The GPS,
-  filesystem and Supabase cases stay a review finding.
+  and `no-restricted-properties` for `fetch` outside `services/`. The GPS,
+  filesystem and Supabase cases stay review findings.
+- Colours come from design tokens, not raw hex literals. Enforced by: eslint
+  `no-restricted-syntax` outside `components/design-tokens.ts`.
 - **Irreplaceable progress is separated from the rebuildable cache.** Anything that writes
   to local storage must make clear which of the two it is; a change that lets a cache purge
   take user progress with it is CRITICAL.
@@ -80,7 +81,8 @@ Plus, by hand on the diff:
   `@typescript-eslint/no-explicit-any`; the casts stay a review finding.
 - Errors are handled where they can be acted on: no empty `catch`, no promise left unawaited,
   no `.catch(console.log)` standing in for real handling. Enforced by: eslint `no-empty` and
-  `@typescript-eslint/no-floating-promises`.
+  `@typescript-eslint/no-floating-promises`; whether a nonempty handler does useful
+  work is still a review finding.
 - Cleanup on unmount — subscriptions, timers, listeners, audio and location watchers. A
   background GPS or audio watcher that outlives its screen is HIGH (battery, and it is exactly
   the native-side risk the architecture flags as un-fixable by OTA update).
@@ -240,12 +242,16 @@ events, so a failed PR body check blocks merging without changing branch protect
 
 `npm run lint` is a required check (the `lint` job of `required-checks.yml`).
 The product zones — `app`, `components`, `controllers`, `contracts`, `core`,
-`services` — are linted with type information; `tools/*.mjs` keep their focused
+`services`, `web` — are linted with type information; `tools/*.mjs` keep their focused
 pass. The violations that predate the rules live in `eslint-suppressions.json`,
 ESLint's own bulk suppressions: a violation the file does not hold fails the
 check, and so does an entry that no longer occurs. The baseline therefore only
 shrinks. Fixing a violation: run `npm run lint:baseline`, then lower the numbers
 pinned in `tools/validate/lint.test.mjs` in the same change. Adding to the
-baseline is a review finding, never a fix. Enforced by:
+baseline is forbidden: `tools/validate/lint-baseline-check.mjs` compares counts
+per file and rule against the exact PR base (the previous main commit on push).
+ESLint counts violations per file/rule; replacing one with another of the same
+rule in the same file is not distinguishable by this baseline. Inline rule
+overrides are disabled; exceptions live in the committed baseline. Enforced by:
 `tools/validate/lint.test.mjs` for the rules, the scope and the pins;
 `tools/ci/check-required-checks.mjs` for the CI step.

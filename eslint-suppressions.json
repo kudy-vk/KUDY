@@ -9,6 +9,11 @@
       "count": 1
     }
   },
+  "app/feedback.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
   "app/map.tsx": {
     "no-restricted-syntax": {
       "count": 7
@@ -85,6 +90,11 @@
   "services/download/demo-g0404c.ts": {
     "@typescript-eslint/no-floating-promises": {
       "count": 1
+    }
+  },
+  "web/components/city-map.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
     }
   }
 }

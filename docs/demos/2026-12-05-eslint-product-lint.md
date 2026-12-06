@@ -3,6 +3,8 @@
 *2026-12-05T18:28:55Z by Showboat 0.6.1*
 <!-- showboat-id: 5f579a13-d4e4-488c-84e1-c3b295e510ca -->
 
+Аўдыт працягу, 2026-12-06 (`origin/main` — `ca719af8`): у базе `eslint.config.mjs` правяраў толькі інструменты, прадуктовай базавай лініі і кроку ESLint у job `lint` не было; тэкст `code-review.md` не меў спасылак на правілы. На WIP `5a5966e9` гэтыя часткі былі гатовыя для шасці зон, але `web/` не лінтаваўся, inline-выключэнне ў `app/feedback.tsx` хавала парушэнне, а лінію можна было падняць разам з лікамі ў тэсце. Дададзены web, забарона inline-выключэнняў і параўнанне лініі з базай PR. 64 існыя парушэнні: 53 колеры, 6 залежнасцей хукаў, 5 незачаканых Promise. UI, анімацыя і візуальныя рэсурсы — N/A (брама кода, не змяненне паводзін).
+
 Гарды брамы: правілы даходзяць да кожнай прадуктовай зоны, кожны пробнік называе сваё правіла, базавая лінія роўная лікам у тэсце, стужка ESLint (новае парушэнне — памылка; запіс без парушэння — таксама) і крок у job `lint`.
 
 ```bash
@@ -11,7 +13,7 @@ node --test --test-reporter=dot tools/validate/lint.test.mjs
 ```
 
 ```output
-......
+........
 ```
 
 Дрэва чыстае: парушэнні, якія існавалі да правіл, трымае базавая лінія `eslint-suppressions.json`, новага няма — код 0.
@@ -25,7 +27,7 @@ echo "lint exit=$?"
 ```output
 
 > kudy@0.1.0 lint
-> eslint --no-warn-ignored app components controllers contracts core services tools
+> node tools/validate/lint-baseline-check.mjs && eslint --no-warn-ignored --max-warnings=0 app components controllers contracts core services web tools
 
 lint exit=0
 ```
@@ -65,7 +67,7 @@ git status --porcelain -- "$probe" | wc -l | sed 's/^ */probe left in the tree: 
 ```output
 
 > kudy@0.1.0 lint
-> eslint --no-warn-ignored app components controllers contracts core services tools
+> node tools/validate/lint-baseline-check.mjs && eslint --no-warn-ignored --max-warnings=0 app components controllers contracts core services web tools
 
 
 components\probe-fetch.ts
