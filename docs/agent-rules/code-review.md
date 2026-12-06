@@ -225,9 +225,12 @@ Verdict: merge / merge after fixing the CRITICAL+HIGH items / needs rework — <
 ## PR body checks
 
 Enforced by: `tools/ci/pr-body-check.mjs`. A PR touching test files needs a
-nonempty `Retest focus: …` line. The line is required for features with tests
-as well as fixes. A diff above 400 added plus deleted lines needs a nonempty
-`PR size exception: …` line explaining why it cannot be split. The check does
+nonempty `Retest focus: …` line. This includes test-support files in `test/`,
+`tests/`, and `__tests__/` directories at any depth; these files also do not
+count toward the runtime file or line thresholds for Showboat. The line is
+required for features with tests as well as fixes. A diff above 400 added plus
+deleted lines needs a nonempty `PR size exception: …` line explaining why it
+cannot be split. The check does
 not decide whether either explanation is adequate; review still applies.
 
 The independent workflow guard compares the parsed PR-check workflow to its
