@@ -13,7 +13,7 @@
 
 ## Verified behavior
 
-`node --test test/design-480-labels-browser.test.mjs`: 4 passed, 0 failed, 0 skipped. On base, filter and preview label assertions fail. On the source commit, the 7 locales pass in both themes. Menu already passed on base; no menu changes. Fallback control labels have language metadata; the native app, existing design tokens, map styles and behavior are unchanged.
+`node --test test/design-480-labels-browser.test.mjs` completed successfully; see the linked Showboat demo for the captured results. On base, filter and preview label assertions fail. On the source commit, the 7 locales pass in both themes. Menu already passed on base; no menu changes. Fallback control labels have language metadata; the native app, existing design tokens, map styles and behavior are unchanged.
 
 Evidence: [filters](../evidence/480/guides-filters.png), [paid](../evidence/480/preview-paid.png), [full map](../evidence/480/preview-map.png), [expanded](../evidence/480/preview-expanded.png), [verify](../evidence/480/preview-verify.png). Captures are nb only; automated DOM assertions cover all seven locales. [Showboat](../../demos/2026-12-06-guide-preview-labels.md) verification passed on Windows.
 
