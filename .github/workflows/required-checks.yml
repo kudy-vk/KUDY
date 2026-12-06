@@ -31,7 +31,7 @@ jobs:
   tests:
     # Healthy runs finish in a few minutes (node --test about 116s on Node 24
     # in run 37713584531). 10 minutes fails a stuck file without waiting for
-    # the 360-minute default that cancelled PR #689.
+    # the 360-minute default that cancelled the historical stuck run.
     timeout-minutes: 10
     permissions:
       contents: read
@@ -78,7 +78,7 @@ jobs:
     # G21.36 (#592, windows-regressions-skipped-in-ci): the android-build
     # suite needs no SDK or emulator. The real Gradle test skips unless
     # KUDY_TEST_GRADLE_DIST and KUDY_JDK17 are set.
-    # G20.37 (#817): run the six portable suites on Windows with both locked
+    # G20.37: run the six portable suites on Windows with both locked
     # dependency trees. Scoped operator authorization: #493 (portable tests).
     # The symlink-privilege security cases stay mandatory on the Linux tests
     # job above; on an incapable host they self-skip with the limitation

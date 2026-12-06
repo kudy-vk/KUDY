@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { ROOT, BASELINE, trackedPaths, demoFiles, findFuture, scanFuture, parseBaseline, resolveCeiling, baselineViolations, baselineGrowth, previousBaseline } from './issue-citations.mjs';
 
@@ -32,6 +34,37 @@ test('future finder distinguishes issue citations from existing numbers and hex 
   ]);
   assert.deepEqual(findFuture('See ' + token(800), 800, 'docs/probe.md'), []);
   assert.equal(findFuture('See ' + token(801), 800, 'docs/probe.md').length, 1);
+});
+
+test('quoted inline comment citations are not mistaken for colours', () => {
+  const issue = token(999999);
+  const colour = token(999);
+  const lines = [
+    'const x = 1; // issue "' + issue + '"',
+    "const y = 2; /* issue '" + issue + "' */",
+    'const url = "https://example.test"; const c = "' + colour + '";',
+    'const c = "' + colour + '"; // issue "' + issue + '"',
+    'const c = "' + colour + '"; /* note */ const d = "' + colour + '";',
+  ];
+  assert.deepEqual(findFuture(lines.join('\n'), 602, 'app/probe.ts').map(hit => [hit.line, hit.number]), [[1, '999999'], [2, '999999'], [4, '999999']]);
+});
+
+test('future scanner rejects citations in both tracked YAML formats', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kudy-issue-yaml-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
+    const files = ['.github/workflows/probe.yml', 'probe.yaml'];
+    for (const file of files) {
+      fs.writeFileSync(path.join(root, file), 'name: probe # issue "' + token(999999) + '"\ncolour: "' + token(999) + '"\n');
+    }
+    execFileSync('git', ['add', '--', ...files], { cwd: root });
+    const hits = scanFuture(602, root);
+    assert.deepEqual(hits, files.map(file => ({file, line: 1, number: '999999'})));
+    assert.equal(baselineViolations(hits, {}, 602).length, 2);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('future baseline detects new, repeated, moved and removed citations', () => {

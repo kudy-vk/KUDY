@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const BASELINE = 'test/fixtures/future-issue-citations.json';
-export const SCANNED = ['*.ts', '*.tsx', '*.mts', '*.cts', '*.js', '*.jsx', '*.mjs', '*.cjs', '*.md', '*.html', '*.css', '*.json', ':(exclude)tools/docs-ledger/**'];
+export const SCANNED = ['*.ts', '*.tsx', '*.mts', '*.cts', '*.js', '*.jsx', '*.mjs', '*.cjs', '*.md', '*.html', '*.css', '*.json', '*.yml', '*.yaml', ':(exclude)tools/docs-ledger/**'];
 const PRODUCT = /^(app|components|controllers|core|services|contracts|web|supabase|modules)\//;
 const git = (args, root = ROOT) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
 
@@ -18,6 +18,21 @@ export function trackedPaths(root = ROOT, patterns = []) {
 
 export function demoFiles(files) {
   return files.filter(file => PRODUCT.test(file) && /(?:^|\/)(?:demo-[^/]+|sampleController(?:\.test)?)\.(?:[cm]?[jt]sx?)$/.test(file));
+}
+
+// Skip quoted source strings when looking for comment delimiters. A URL
+// inside a string must not turn a following colour into a comment citation.
+function inInlineComment(line, index, file) {
+  const yaml = /\.ya?ml$/i.test(file);
+  const tokens = yaml
+    ? /"(?:\\.|[^"\\])*"|'(?:''|[^'])*'|(?:^|\s)#.*$/g
+    : /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/.*$|\/\*[\s\S]*?(?:\*\/|$)|<!--[\s\S]*?(?:-->|$)/g;
+  for (const token of line.matchAll(tokens)) {
+    if (token.index > index) break;
+    if (index >= token.index + token[0].length) continue;
+    return yaml ? /^\s*#/.test(token[0]) : /^(?:\/\/|\/\*|<!--)/.test(token[0]);
+  }
+  return false;
 }
 
 // A standalone quoted hex literal in source/data or a CSS colour value is
@@ -31,9 +46,10 @@ function colorLiteral(line, match, file) {
   const before = line.slice(0, match.index);
   const after = line.slice(match.index + match[0].length);
   const quote = before.at(-1);
-  if ((quote === '"' || quote === "'") && after.startsWith(quote)) return true;
-  return /(?:[\w-]*color|fill|stroke|background|border|shadow|--[\w-]+)\s*:[^;{}]*$/i.test(before)
+  const quoted = (quote === '"' || quote === "'") && after.startsWith(quote);
+  const css = /(?:[\w-]*color|fill|stroke|background|border|shadow|--[\w-]+)\s*:[^;{}]*$/i.test(before)
     && /^(?:[\s;,)\]}"']|$)/.test(after);
+  return (quoted || css) && !inInlineComment(line, match.index, file);
 }
 
 export function findFuture(text, ceiling, file) {
