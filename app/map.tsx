@@ -22,7 +22,7 @@ import {
   type NearbyOfferFacts,
 } from "../controllers/nearby/nearbySurfaceController";
 import { useServices, useUiLocale } from "./_layout";
-import { BackButton } from "../components/back-button";
+import { ScreenHeader } from "../components/screen-header";
 import { CanonIcon } from "../components/canon-icon";
 import { AccessBadge, offerShownInTextLocale, StateBanner } from "../components/guide-card";
 import { GuideHintMount } from "../components/GuideHintCard";
@@ -36,12 +36,6 @@ import { ScreenSurface } from "../components/screen-surface";
 
 const createStyles = (palette: ThemeTokens) => StyleSheet.create({
   screen: { backgroundColor: palette.colorPaper },
-  title: {
-    color: palette.colorInk,
-    fontSize: palette.fontTitleSize,
-    fontWeight: palette.fontWeightStrong,
-    marginBottom: palette.spaceS,
-  },
   mapNote: {
     color: palette.colorMuted,
     fontSize: palette.fontBaseSize,
@@ -298,10 +292,8 @@ export default function Map() {
       }]}
       testID="screen-Map"
     >
-      {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the Nearby surface gains its one back element —
-          it never had one (AC2); the label is hosted by the shared
-          component's <Text> (the bare-string Pressable class guard). */}
-      <BackButton label={uiStrings(uiLocale).back} testID="btn-map-back" />
+      {/* #214: the fixed header stays available while browsing Nearby. */}
+      <ScreenHeader title={strings.title} locale={uiLocale} backTestID="btn-map-back" walk={services.walk} />
       <GuideHintMount
         binding={services.hints}
         locale={uiLocale}
@@ -310,7 +302,6 @@ export default function Map() {
       {/* UX 01: the offer list scrolls — the last card is
           reachable beyond the fold, never cut by the screen edge. */}
       <ScrollView testID="scroll-nearby">
-        <ScaledText style={styles.title}>{strings.title}</ScaledText>
         {process.env.EXPO_PUBLIC_DEMO_MODE === "1" ? (
           <DemoMapPreview locale={uiLocale} />
         ) : (

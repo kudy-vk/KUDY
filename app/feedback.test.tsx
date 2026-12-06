@@ -69,6 +69,7 @@ describe("G16.03: the rating form route (issue #74)", () => {
     });
     expect(await screen.findByTestId("feedback-title")).toBeTruthy();
     expect(screen.getByText(strings.formTitleGuide)).toBeTruthy();
+    expect(within(screen.getByTestId("screen-header")).getByTestId("btn-feedback-info").props.accessibilityLabel).toBe(strings.disclosureTitle);
     // The facts line names the bound target, not a catalog fact.
     expect(screen.getByTestId("feedback-target-line").props.children).toBe(strings.targetLine("be", "1"));
     // No star is preselected: every control renders its unselected outline

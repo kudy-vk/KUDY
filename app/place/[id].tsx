@@ -24,7 +24,7 @@ import type { MomentPlayBinding, MomentPlayOutcome } from "../../controllers/mom
 import { useStoreState } from "../../controllers/useControllerStore";
 import { useServices, useUiLocale } from "../_layout";
 import { AccessBadge } from "../../components/guide-card";
-import { BackButton } from "../../components/back-button";
+import { ScreenHeader } from "../../components/screen-header";
 import { uiStrings } from "../../components/ui-strings";
 import { LoadingIndicator } from "../../components/loading-indicator";
 import {
@@ -244,7 +244,6 @@ export default function PlaceDetail() {
   const strings = placeDetailStrings(locale);
   // G06.10 (results G25.04.md — іконкавы слой): the back word is the shared chrome catalog's — the
   // place dictionary holds no copy of it (one back image, one dictionary).
-  const back = uiStrings(locale).back;
   // G16.03 (issue #74): the place rating words — the action, the visit
   // confirmation and its accept.
   const feedbackWords = feedbackStrings(locale);
@@ -259,6 +258,7 @@ export default function PlaceDetail() {
   const router = useRouter();
   const facts = state !== null && state.kind === "ready" ? state.facts : null;
   const title = facts?.title ?? placeId;
+  const back = uiStrings(locale).back;
   // The rating action exists only for a card with a published content
   // version AND the locale its text rendered in — a card without both
   // offers no rating (no invented target identity, 21 §5.1).
@@ -271,7 +271,7 @@ export default function PlaceDetail() {
     <ScreenSurface style={[screenStyles.screen, { paddingTop: insets.top + tokens.spaceL, paddingBottom: insets.bottom + tokens.spaceL }]} testID="screen-Place detail">
       {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the back sits in the frame above the scroll —
           reachable while the moment cards are scrolled (AC2). */}
-      <BackButton label={back} testID="btn-place-back" />
+      <ScreenHeader title={feedbackStrings(locale).placeWord} locale={locale} backTestID="btn-place-back" walk={services.walk} />
       {/* UX 01: the detail scrolls — the last moment card is
           reachable beyond the fold. */}
       <ScrollView testID="scroll-place">

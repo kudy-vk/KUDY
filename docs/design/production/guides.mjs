@@ -104,6 +104,8 @@ function guideCard(guide, { state, strings, say, theme, draft }) {
   return el('li', {}, card);
 }
 
+const headerReview = window.location.hash === '#header-214';
+
 await mountBoard({
   controls: [
     { id: 'list', label: 'Спіс', options: [['one', 'Адзін маршрут'], ['long', 'Доўгі спіс'], ['cache', 'З кэша'], ['nolang', 'Няма гідаў на мове']] },
@@ -111,7 +113,7 @@ await mountBoard({
     { id: 'ad', label: 'Банер', options: [['loaded', 'Загрузіўся'], ['none', 'Не загрузіўся']] },
     { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
   ],
-  stringIds: Object.values(IDS),
+  stringIds: headerReview ? [...Object.values(IDS), 'native.chrome.back'] : Object.values(IDS),
   build({ body, state, strings, say, theme, markFallback }) {
     const locale = state.locale;
     const draft = (values) => {
@@ -142,15 +144,17 @@ await mountBoard({
     filter.setAttribute('aria-controls', panel.id);
 
     const bar = topbar({
-      title: city.value,
-      backLabel: strings[IDS.back],
+      title: headerReview ? plainLabel(strings[IDS.guides]) : city.value,
+      backLabel: headerReview ? strings['native.chrome.back'] : strings[IDS.back],
       onBack: () => say('Назад: вяртанне ў горад, на галоўны экран.'),
       right: [filter, ...(state.walk === 'yes' ? [walkButton(strings[IDS.walk], () => say(`Вяртанне да бягучай прагулкі («${strings[IDS.walk]}»); гучанне не спыняецца.`))] : [])],
     });
     const heading = bar.querySelector('.title');
-    heading.classList.add('g-title');
-    heading.replaceChildren(icon('route', 18), el('span', { lang: city.language, textContent: city.value }));
-    heading.setAttribute('aria-label', `${plainLabel(strings[IDS.guides])} · ${city.value}`);
+    if (!headerReview) {
+      heading.classList.add('g-title');
+      heading.replaceChildren(icon('route', 18), el('span', { lang: city.language, textContent: city.value }));
+      heading.setAttribute('aria-label', `${plainLabel(strings[IDS.guides])} · ${city.value}`);
+    }
 
     const guides = { one: [REAL], long: [REAL, ...TEST], cache: [REAL], nolang: [] }[state.list];
     const scroller = el('div', { className: 'scroll g-scroll' });

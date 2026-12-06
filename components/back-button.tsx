@@ -1,9 +1,9 @@
 // UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў) — the one back element of the navigation frame: every
 // screen except the start surface renders exactly one (AC2). G06.10 (results
-// G25.04.md — іконкавы слой): the one back image is the Lucide arrow beside the word from the one
+// G25.04.md — іконкавы слой): the one back image is the Lucide arrow; the accessible word comes from the one
 // dictionary (ui-strings) — no text arrow glyph and no per-screen caption
 // copy exists; the arrow renders through CanonIcon so the icon layer's
-// token-resolved color/size and the §9 label contract hold. The label lives
+// token-resolved color/size and the §9 label contract hold. The legacy visible label lives
 // in a <Text> child — a bare string in Pressable renders invisible and
 // throws the LogBox «Text strings must be rendered» warning (the bare-string
 // Pressable class) — and the touch target is ≥48×48dp, hitSlop adds forgiveness.
@@ -31,6 +31,7 @@ const createStyles = (palette: ThemeTokens) => StyleSheet.create({
   touchCompact: {
     marginBottom: 0,
   },
+  iconOnly: { alignItems: "center", width: 48, height: 48, flexShrink: 0, marginBottom: 0 },
   row: {
     alignItems: "center",
     columnGap: palette.spaceS,
@@ -46,11 +47,13 @@ const darkStyles = createStyles(darkTokens);
 
 export function BackButton({
   compact = false,
+  iconOnly = false,
   label,
   onPress,
   testID,
 }: {
   compact?: boolean;
+  iconOnly?: boolean;
   label: string;
   onPress?: () => void;
   testID: string;
@@ -64,12 +67,12 @@ export function BackButton({
       accessibilityRole="button"
       hitSlop={{ bottom: 8, left: 8, right: 8, top: 8 }}
       onPress={onPress ?? (() => router.back())}
-      style={compact ? [styles.touch, styles.touchCompact] : styles.touch}
+      style={iconOnly ? [styles.touch, styles.iconOnly] : compact ? [styles.touch, styles.touchCompact] : styles.touch}
       testID={testID}
     >
       <View style={styles.row}>
-        <CanonIcon glyph={ArrowLeftIcon} label={label} color={palette.colorAccent} />
-        <ScaledText style={styles.label}>{label}</ScaledText>
+        <CanonIcon glyph={ArrowLeftIcon} label={label} color={palette.colorAccent} size={iconOnly ? 22 : undefined} />
+        {!iconOnly ? <ScaledText style={styles.label}>{label}</ScaledText> : null}
       </View>
     </Pressable>
   );

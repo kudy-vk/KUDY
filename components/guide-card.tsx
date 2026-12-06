@@ -233,7 +233,7 @@ export function CityCatalogBody({
       ListHeaderComponent={
         <>
           {leading}
-          <WalkButton walk={walk} locale={locale} />
+          {variant === "city" ? <WalkButton walk={walk} locale={locale} /> : null}
           <ScaledText style={styles.cityTitle}>{CITY_TITLE}</ScaledText>
           {middle}
           <CatalogStateView state={catalog} variant={variant} locale={locale} onRetry={onRetry} />
