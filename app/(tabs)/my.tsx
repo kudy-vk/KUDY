@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { CatalogSurfaceState } from "../../controllers/catalog/catalogController";
 import { useMyKudy } from "../../controllers/myKudyController";
-import type { SessionHistorySummary, SessionRow } from "../../services/db/types";
+import type { SessionHistorySummary, SessionRow } from "../../controllers/myKudyController";
 import {
   deliveryOfView,
   feedbackDeliveryWord,
@@ -229,7 +229,7 @@ export default function My() {
       <FlatList
         testID="scroll-my"
         style={styles.list}
-        // APR-10.b (issue #959): the settings content keeps the canon content
+        // APR-10.b: the settings content keeps the canon content
         // width on wide windows (inert below the cap).
         contentContainerStyle={contentWidthStyle}
         data={ready?.rows ?? NO_ROWS}

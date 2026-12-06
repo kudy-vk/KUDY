@@ -7,8 +7,9 @@
 //
 // This module is the single owner of the ownership question: it expands the
 // actual `node --test` globs and the jest testMatch patterns, inventories the
-// committed test files, and answers with the files no runner claims. The
-// package.json test script and jest.config.js stay the only glob sources —
+// committed test files, and answers with the files no runner claims. Spikes
+// have their own opt-in runner and must never be selected by npm test.
+// The package.json scripts and jest.config.js stay the only glob sources —
 // nothing here restates them (implementation-rules 2).
 //
 // Corrupt or incomplete configuration answers with diagnostics in the result
@@ -23,8 +24,8 @@ export const TEST_FILE_PATTERN = /\.test\.(mjs|ts|tsx|cjs|cts|js|jsx)$/;
 // Justified exclusions from runner ownership (V7: «выключэнні маюць яўнага
 // ўладальніка і прычыну»). Each entry must name a committed test file; a
 // stale entry — pointing at a deleted or renamed suite — is a finding, so
-// the list cannot rot quietly. Empty today: every committed test file,
-// including the spikes/G00.* suites, is wired into `npm test`.
+// the list cannot rot quietly. Spikes are a separate runner zone, not
+// individual exceptions to the default runner.
 export const EXCLUSIONS = [];
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -41,9 +42,9 @@ function defaultTrackedFiles(root) {
 // Defaults read the real repository; a caller passing null (the delta tests)
 // gets diagnostics instead of a thrown ENOENT — a deleted config file is
 // exactly the wiring loss this guard must name.
-function defaultTestScript(root) {
+function defaultTestScript(root, name = 'test') {
   try {
-    return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts?.test ?? null;
+    return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts?.[name] ?? null;
   } catch (error) {
     console.error(`test-discovery: cannot read package.json: ${error.message}`);
     return null;
@@ -134,6 +135,7 @@ function expand(root, patterns, diagnostics, label) {
 export function discoverTests({
   root = repoRoot,
   testScript = defaultTestScript(root),
+  spikeTestScript = defaultTestScript(root, 'test:spikes'),
   jestConfigSource = defaultJestConfig(root),
   trackedFiles = defaultTrackedFiles(root),
   exclusions = EXCLUSIONS,
@@ -143,6 +145,17 @@ export function discoverTests({
   const jestPatterns = jestMatchPatterns(jestConfigSource, diagnostics);
   const nodeFiles = expand(root, nodePatterns, diagnostics, 'npm test');
   const jestFiles = expand(root, jestPatterns, diagnostics, 'jest testMatch');
+  const spikeDiagnostics = [];
+  const spikePatterns = nodeTestPatterns(spikeTestScript, spikeDiagnostics);
+  diagnostics.push(...spikeDiagnostics.map((message) => `npm run test:spikes: ${message}`));
+  const spikeFiles = expand(root, spikePatterns, diagnostics, 'npm run test:spikes');
+  const isSpike = (file) => file.startsWith(`spikes${path.sep}`);
+  for (const file of new Set([...nodeFiles, ...jestFiles])) {
+    if (isSpike(file)) diagnostics.push(`${file}: spike tests must not run in npm test`);
+  }
+  for (const file of spikeFiles) {
+    if (!isSpike(file)) diagnostics.push(`${file}: npm run test:spikes must only run spike tests`);
+  }
 
   for (const file of nodeFiles) {
     if (/\.tsx$/.test(file)) {
@@ -174,9 +187,11 @@ export function discoverTests({
   }
 
   const owned = new Set([...nodeFiles, ...jestFiles]);
-  const unowned = trackedTestFiles.filter((file) => !owned.has(file) && !exclusionPaths.has(file));
+  const unowned = trackedTestFiles.filter((file) => isSpike(file)
+    ? !spikeFiles.has(file)
+    : !owned.has(file) && !exclusionPaths.has(file));
 
-  return { nodeFiles, jestFiles, trackedTestFiles, unowned, diagnostics };
+  return { nodeFiles, jestFiles, spikeFiles, trackedTestFiles, unowned, diagnostics };
 }
 
 // Convenience for the guard test: run against the real repository.

@@ -6,7 +6,7 @@
 У кананічным каталогу адкрываецца галоўнае меню з пяццю стужкамі. Chromium правярае ўсе мовы, два маштабы тэксту, зборку і захаваныя архіўныя варыянты. Тэсты мадэлі правяраюць націск і перацягванне за межамі контуру кавалка, а таксама абрэзку сцэны.
 
 ```bash
-node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=dot docs/design/brand/outputs/menu-map-city-only/native/model.test.mjs test/menu-atlas-browser.test.mjs
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=dot components/menu-map-city-only/native/model.test.mjs test/menu-atlas-browser.test.mjs
 ```
 
 ```output

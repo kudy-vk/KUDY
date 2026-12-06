@@ -1,7 +1,7 @@
 // Type surface of the per-locale UI-message translation contract for the TS
 // side (the G21.25 generator and tests import the shapes; the implementation
 // and its rules live in translations.mjs — this file declares, it does not
-// restate). The record fields are the issue #558 criterion 1 list: message
+// restate). The record fields are the translation contract’s field list: message
 // value/forms, the reviewed source fingerprint, the review outcome.
 import type { UiMessagesSource, UiMessageDiagnostic } from './ui-messages.d.mts';
 

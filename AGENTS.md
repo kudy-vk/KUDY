@@ -10,7 +10,7 @@
   feedback loop, not a gate: every step it skips prints its reason, and a suite it
   cannot relate to the change does not run.
 - **Before a PR, run the full checks**: `npm run typecheck`, `npm run lint`, `npm test`
-  (every suite), `npm run arch:check` and the jscpd gate. On the Linux host
+  (every required suite; `spikes/` runs separately via `npm run test:spikes`), `npm run arch:check` and the jscpd gate. On the Linux host
   `npm run ci:local` runs them in CI order; on Windows run them one by one
   (`ci:local` refuses win32). A green `check:fast` never stands in for them.
   `npm run lint` fails on a new violation and on a baseline entry that no longer

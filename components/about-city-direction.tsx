@@ -1,7 +1,7 @@
 // #334, M14 — the airport route cards reuse the accepted HTML paths.
 import { StyleSheet, View } from "react-native";
 import Svg, { G, Path } from "react-native-svg";
-import { OLD_TOWN, PLANE_PATH } from "../docs/design/production/route-art-paths.mjs";
+import { OLD_TOWN, PLANE_PATH } from "./design-shared/route-art-paths.mjs";
 import { PressableSurface } from "./pressable-surface";
 import { useThemeScheme, useThemeTokens } from "./theme";
 import { tokens } from "./design-tokens";

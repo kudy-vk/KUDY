@@ -34,7 +34,7 @@ const COLOUR_RULE = 'no-restricted-syntax';
 // change. Raising them puts new violations into the baseline — a review
 // finding, never a fix.
 const BASELINE_BY_RULE = {
-  '@typescript-eslint/no-floating-promises': 5,
+
   'no-restricted-syntax': 53,
   'react-hooks/exhaustive-deps': 6,
 };

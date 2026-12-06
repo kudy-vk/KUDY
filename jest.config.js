@@ -48,7 +48,7 @@ module.exports = {
   // SDK 58 (#339): the RNTL 14 global config (test/rntl-configure.js) needs the
   // jest framework globals, so it runs in the after-env phase.
   setupFilesAfterEnv: ["<rootDir>/test/rntl-configure.js"],
-  testMatch: ["<rootDir>/app/**/*.test.tsx", "<rootDir>/components/**/*.test.tsx", "<rootDir>/docs/design/brand/outputs/menu-map-city-only/native/**/*.test.tsx"],
+  testMatch: ["<rootDir>/app/**/*.test.tsx", "<rootDir>/components/**/*.test.tsx"],
   transform: {
     "menu-map-city-only[/\\\\](magnet|amber-light|atlas-art)\\.mjs$": ["babel-jest", {
       presets: [require.resolve("babel-preset-expo", { paths: [require.resolve("expo/package.json")] })],
@@ -67,7 +67,7 @@ module.exports = {
     // components/about-city-map.test.tsx: dropping the mapping dies on the
     // ESM parse error. #334 also shares route-art-paths and kit-icons;
     // components/about-city-pages.test.tsx exercises their native import.
-    "production[/\\\\](kit-geo|about-map-data|about-map-geo|route-art-paths|kit-icons)\\.mjs$": ["babel-jest", {
+    "design-shared[/\\\\](kit-geo|about-map-data|about-map-geo|route-art-paths|kit-icons)\\.mjs$": ["babel-jest", {
       presets: [require.resolve("babel-preset-expo", { paths: [require.resolve("expo/package.json")] })],
       caller: { name: "metro", bundler: "metro", platform: "ios" },
     }],
@@ -95,7 +95,7 @@ module.exports = {
     "^@maplibre/maplibre-react-native$": "<rootDir>/test/maplibre-react-native-mock.js",
     "^react-native-reanimated$": "<rootDir>/test/reanimated-mock.js",
     "^react-native-reanimated/mock$": "<rootDir>/test/reanimated-mock-subpath.js",
-    // DQ-13 (issue #914): the route suite mounts the Storybook surface through
+    // DQ-13: the route suite mounts the Storybook surface through
     // this identity mock — the real UI root pulls the storybook runtime whose
     // dist build jest cannot parse, on top of the machine-local generated
     // requires module and native peers jest cannot host. The guard is

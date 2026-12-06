@@ -3,8 +3,8 @@ import {registerRootComponent} from 'expo';
 import {useFonts} from 'expo-font';
 import {ScrollView,StyleSheet,Text,useWindowDimensions} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
-import {CityMapMenu} from './CityMapMenu';
-import type {PieceId} from './model';
+import {CityMapMenu} from '../../../../../../components/menu-map-city-only/native/CityMapMenu';
+import type {PieceId} from '../../../../../../components/menu-map-city-only/native/model';
 import manifest from '../manifest.json';
 
 function Preview(){

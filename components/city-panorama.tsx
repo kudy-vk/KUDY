@@ -12,7 +12,7 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 
 import { darkTokens, tokens, type ThemeTokens } from "./design-tokens";
-import { panoramaPaths, PANORAMA_VIEWBOX } from "../docs/design/production/panorama-paths.mjs";
+import { panoramaPaths, PANORAMA_VIEWBOX } from "./design-shared/panorama-paths.mjs";
 import { useThemeStyles, useThemeTokens } from "./theme";
 
 // kit.css `.panorama`: the viewbox aspect (540 × 162) sizes the drawing;
