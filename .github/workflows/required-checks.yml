@@ -33,6 +33,9 @@ jobs:
     # in run 37713584531). 10 minutes fails a stuck file without waiting for
     # the 360-minute default that cancelled PR #689.
     timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
     strategy:
       fail-fast: false
       matrix:
