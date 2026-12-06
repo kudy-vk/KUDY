@@ -4,7 +4,7 @@
 // sign, the city name and the filter icon in the top bar; a card with a 64×64
 // photo place, a short annotation, text and audio languages and the access
 // tag; the ad zone under the list.
-import { adZone, el, icon, iconButton, mountBoard, panorama, plainLabel, topbar, walkButton } from './kit.mjs';
+import { adZone, el, icon, iconButton, mountBoard, panorama, plainLabel, resolveDraftString, topbar, walkButton } from './kit.mjs';
 
 const IDS = {
   back: 'native.chrome.backToCity',
@@ -75,14 +75,18 @@ const TEST = [
 // only where the catalogue has one.
 const pick = (value, locale) => (typeof value === 'string' ? value : value[locale] ?? value.be);
 
-function guideCard(guide, { state, strings, say, theme }) {
+function guideCard(guide, { state, strings, say, theme, draft }) {
   const title = pick(guide.title, state.locale), summary = pick(guide.summary, state.locale);
   const access = strings[IDS[guide.access]];
   const langsId = `${theme}-${guide.id}-langs`;
-  const languages = (iconName, label, codes) => el('span', { className: 'g-lang' },
-    icon(iconName, 16),
-    el('span', { className: 'sr', textContent: `${label}: ${codes.length ? '' : NO_AUDIO[state.locale]}` }),
-    codes.length ? codes.join(', ') : Object.assign(el('span', { textContent: '—' }), { ariaHidden: 'true' }));
+  const languages = (iconName, label, codes) => {
+    const none = codes.length ? null : draft(NO_AUDIO);
+    return el('span', { className: 'g-lang' },
+      icon(iconName, 16),
+      el('span', { className: 'sr' }, `${label}: `,
+        none ? el('span', { lang: none.language, textContent: none.value }) : null),
+      codes.length ? codes.join(', ') : Object.assign(el('span', { textContent: '—' }), { ariaHidden: 'true' }));
+  };
   const card = el('button', { className: 'card g-card', type: 'button' },
     el('span', { className: 'g-head' },
       state.photo === 'yes' ? el('span', { className: 'g-photo' }, icon('image', 20)) : null,
@@ -108,35 +112,45 @@ await mountBoard({
     { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
   ],
   stringIds: Object.values(IDS),
-  build({ body, state, strings, say, theme }) {
-    const locale = state.locale, city = CITY[locale];
-    const context = { state, strings, say, theme };
+  build({ body, state, strings, say, theme, markFallback }) {
+    const locale = state.locale;
+    const draft = (values) => {
+      const resolved = resolveDraftString(values, locale);
+      if (resolved.language !== locale) markFallback(resolved.language);
+      return resolved;
+    };
+    const city = draft(CITY);
+    const context = { state, strings, say, theme, draft };
 
     // Filters: no categories yet, so the panel names the one state there is.
-    const all = el('button', { className: 'chip', type: 'button', textContent: ALL_GUIDES[locale] });
+    const allLabel = draft(ALL_GUIDES);
+    const note = draft(FILTERS_NOTE);
+    const filterLabel = draft(FILTERS);
+    const all = el('button', { className: 'chip', type: 'button', lang: allLabel.language, textContent: allLabel.value });
     all.setAttribute('aria-pressed', 'true');
     all.addEventListener('click', () => say('Фільтр «Усе гіды» ўжо выбраны: іншых катэгорый пакуль няма.'));
     const panel = el('div', { className: 'g-filters', id: `${theme}-filters`, hidden: true },
-      all, el('p', { className: 't-secondary', textContent: FILTERS_NOTE[locale] }));
-    const filter = iconButton('sliders-horizontal', FILTERS[locale], () => {
+      all, el('p', { className: 't-secondary', lang: note.language, textContent: note.value }));
+    const filter = iconButton('sliders-horizontal', filterLabel.value, () => {
       panel.hidden = !panel.hidden;
       filter.setAttribute('aria-expanded', String(!panel.hidden));
       fit();
       say(panel.hidden ? 'Фільтры схаваныя.' : 'Адкрыліся фільтры: месца пад будучыя катэгорыі каталога.');
     });
+    filter.lang = filterLabel.language;
     filter.setAttribute('aria-expanded', 'false');
     filter.setAttribute('aria-controls', panel.id);
 
     const bar = topbar({
-      title: city,
+      title: city.value,
       backLabel: strings[IDS.back],
       onBack: () => say('Назад: вяртанне ў горад, на галоўны экран.'),
       right: [filter, ...(state.walk === 'yes' ? [walkButton(strings[IDS.walk], () => say(`Вяртанне да бягучай прагулкі («${strings[IDS.walk]}»); гучанне не спыняецца.`))] : [])],
     });
     const heading = bar.querySelector('.title');
     heading.classList.add('g-title');
-    heading.replaceChildren(icon('route', 18), el('span', { textContent: city }));
-    heading.setAttribute('aria-label', `${plainLabel(strings[IDS.guides])} · ${city}`);
+    heading.replaceChildren(icon('route', 18), el('span', { lang: city.language, textContent: city.value }));
+    heading.setAttribute('aria-label', `${plainLabel(strings[IDS.guides])} · ${city.value}`);
 
     const guides = { one: [REAL], long: [REAL, ...TEST], cache: [REAL], nolang: [] }[state.list];
     const scroller = el('div', { className: 'scroll g-scroll' });
