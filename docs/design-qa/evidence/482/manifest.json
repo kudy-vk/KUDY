@@ -1,0 +1,73 @@
+{
+  "chromium": "153.0.8010.12",
+  "viewport": "1440x1100",
+  "dpr": 1,
+  "state": {
+    "device": "320x640",
+    "locale": "en",
+    "scale": 1.5
+  },
+  "base": "f4c60962f07de1bf690873dfb19d800ee184403b",
+  "screens": [
+    {
+      "slug": "settings",
+      "facts": [
+        {
+          "theme": "light",
+          "language": "en",
+          "width": 320,
+          "height": 640,
+          "font": "\"Golos Text\", system-ui, sans-serif",
+          "heading": "Settings"
+        },
+        {
+          "theme": "dark",
+          "language": "en",
+          "width": 320,
+          "height": 640,
+          "font": "\"Golos Text\", system-ui, sans-serif",
+          "heading": "Settings"
+        }
+      ],
+      "pixelComparison": {
+        "width": 1088,
+        "height": 668,
+        "changed": 0,
+        "against": "manual controls on base (not approved visual baseline)"
+      },
+      "screenshot": "settings-en-320x640-font1.5.png",
+      "sha256": "9522f8c12158e864599c12f47889cdd79bfa878d9b8b85cf6993c3142b962feb"
+    },
+    {
+      "slug": "guides",
+      "facts": [
+        {
+          "theme": "light",
+          "language": "en",
+          "width": 320,
+          "height": 640,
+          "font": "\"Golos Text\", system-ui, sans-serif",
+          "heading": "Gdańsk"
+        },
+        {
+          "theme": "dark",
+          "language": "en",
+          "width": 320,
+          "height": 640,
+          "font": "\"Golos Text\", system-ui, sans-serif",
+          "heading": "Gdańsk"
+        }
+      ],
+      "pixelComparison": {
+        "width": 1088,
+        "height": 667,
+        "changed": 0,
+        "against": "manual controls on base (not approved visual baseline)"
+      },
+      "screenshot": "guides-en-320x640-font1.5.png",
+      "sha256": "9bea2128cadc712f1719f3f34487cecd7d11519b3055517d3144a89252784afd"
+    }
+  ],
+  "runtimeHead": "5e21abbc37f7741f8d3250860149ea8cbdad41fc",
+  "captureMethod": "Canonical catalog, fresh Chromium contexts; comparison uses base catalog.html, catalog-data.mjs and kit.mjs served at the same URLs with manual controls, identical remaining sources and viewport. Pixelmatch threshold 0, includeAA true."
+}
