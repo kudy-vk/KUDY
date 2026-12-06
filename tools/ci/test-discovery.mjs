@@ -64,20 +64,31 @@ function defaultJestConfig(root) {
 // script string — npm hands the whole line to the shell, and the quotes keep
 // Node's own globber (not the shell's) expanding them; strip them here.
 export function nodeTestPatterns(testScript, diagnostics) {
+  return (nodeTestArgs(testScript, diagnostics) ?? [])
+    .filter((arg) => !arg.startsWith('--'))
+    .map((arg) => arg.replace(/^["']|["']$/g, ''));
+}
+
+// The flags of the same runner part (`--experimental-strip-types`,
+// `--test-timeout=…`): a subset run must keep them to behave like the
+// default command (tools/ci/check-fast.mjs runs a selected file list).
+export function nodeTestFlags(testScript, diagnostics = []) {
+  return (nodeTestArgs(testScript, diagnostics) ?? []).filter((arg) => arg.startsWith('--'));
+}
+
+// The arguments of the runner part, flags and patterns alike; null (plus a
+// diagnostic) when the script has no `node --test` part to read.
+function nodeTestArgs(testScript, diagnostics) {
   if (typeof testScript !== 'string' || testScript.trim() === '') {
     diagnostics.push('package.json has no test script');
-    return [];
+    return null;
   }
   const nodePart = testScript.split('&&')[0].trim();
   if (!/^node\s+--test\b/.test(nodePart)) {
     diagnostics.push('npm test must run `node --test` before the jest step');
-    return [];
+    return null;
   }
-  return nodePart
-    .split(/\s+/)
-    .slice(2)
-    .filter((arg) => !arg.startsWith('--'))
-    .map((arg) => arg.replace(/^["']|["']$/g, ''));
+  return nodePart.split(/\s+/).slice(2);
 }
 
 // testMatch lives only in jest.config.js (single owner); extract the
