@@ -3,7 +3,7 @@
 // the one main action whose meaning follows the package, Download → Start.
 // The states mirror derivePreviewButton in controllers/catalog/previewController.ts
 // and frames C, D, M, N, O of G25.07.
-import { button, el, fab, icon, iconButton, LOCALES, marker, mountBoard, registerIcons, svg, topbar, walkButton } from './kit.mjs';
+import { button, el, fab, icon, iconButton, LOCALES, marker, mountBoard, registerIcons, resolveDraftString, svg, topbar, walkButton } from './kit.mjs';
 
 // Lucide «hard-drive» (lucide-react-native, ISC): the package size fact.
 registerIcons({
@@ -184,11 +184,15 @@ board = await mountBoard({
     { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
   ],
   stringIds: Object.values(IDS),
-  build({ frame, body, state, strings, say, theme }) {
+  build({ frame, body, state, strings, say, theme, markFallback }) {
     clearTimeout(timer);
     const view = STATES[state.state], guide = GUIDES[view.guide], locale = state.locale;
     const t = (key, params) => fill(strings[IDS[key]], params);
-    const n = (key) => NEW[key][locale];
+    const n = (key) => {
+      const resolved = resolveDraftString(NEW[key], locale);
+      if (resolved.language !== locale) markFallback(resolved.language);
+      return resolved;
+    };
     const title = pick(guide.title, locale);
 
     body.append(topbar({
@@ -239,7 +243,9 @@ board = await mountBoard({
         ...shown.map((label) => el('span', { className: 'tag', textContent: label })));
       if (themes.length <= SHOWN_TAGS) return;
       const more = el('button', { className: 'pv-more', type: 'button' }, all ? icon('chevron-up', 14) : `+${themes.length - SHOWN_TAGS}`);
-      more.setAttribute('aria-label', all ? n('collapse') : n('showAll'));
+      const label = n(all ? 'collapse' : 'showAll');
+      more.setAttribute('aria-label', label.value);
+      more.lang = label.language;
       more.addEventListener('click', () => drawTags(!all));
       tagRow.append(more);
     };
@@ -249,16 +255,25 @@ board = await mountBoard({
     const showStop = (stop) => say(`Кропка на карце: «${stop.label}». Націск на кропку ў прэв'ю нічога не запускае.`);
     const small = routeMap(stops, { small: true, onStop: showStop });
     small.setAttribute('role', 'group');
-    small.setAttribute('aria-label', n('routeMap'));
-    const zoom = iconButton('maximize-2', n('mapOpen'), () => {
+    const mapLabel = n('routeMap');
+    small.setAttribute('aria-label', mapLabel.value);
+    small.lang = mapLabel.language;
+    // The map's draft name does not change the language of its stop labels.
+    for (const dot of small.querySelectorAll('[role="img"]')) dot.lang = locale;
+    const zoomLabel = n('mapOpen');
+    const zoom = iconButton('maximize-2', zoomLabel.value, () => {
       const full = el('div', { className: 'pv-full' });
       const close = () => full.remove();
-      full.append(
-        topbar({ title: n('routeMap'), right: [iconButton('x', n('mapClose'), close)] }),
-        routeMap(stops, { small: stops.length > 8, onStop: showStop }));
+      const closeLabel = n('mapClose');
+      const closeButton = iconButton('x', closeLabel.value, close);
+      closeButton.lang = closeLabel.language;
+      const bar = topbar({ title: mapLabel.value, right: [closeButton] });
+      bar.querySelector('.title').lang = mapLabel.language;
+      full.append(bar, routeMap(stops, { small: stops.length > 8, onStop: showStop }));
       frame.querySelector('.body').append(full);
       full.querySelector('.iconbtn').focus();
     }, 20);
+    zoom.lang = zoomLabel.language;
     zoom.classList.add('pv-zoom');
     small.append(zoom);
 
@@ -311,7 +326,9 @@ board = await mountBoard({
       })));
       if (stops.length <= SHOWN_STOPS) return;
       const toggle = el('button', { className: 'pv-all', type: 'button' }, icon(all ? 'chevron-up' : 'chevron-down', 20));
-      toggle.setAttribute('aria-label', all ? n('collapse') : `${n('showAll')}: ${stops.length}`);
+      const label = n(all ? 'collapse' : 'showAll');
+      toggle.setAttribute('aria-label', all ? label.value : `${label.value}: ${stops.length}`);
+      toggle.lang = label.language;
       toggle.setAttribute('aria-expanded', String(all));
       toggle.addEventListener('click', () => drawStops(!all));
       list.append(toggle);
@@ -345,7 +362,8 @@ board = await mountBoard({
       why.append(el('p', { textContent: t('loading') }), el('div', { className: 'progress pv-progress' }, el('i')));
       why.setAttribute('role', 'status');
     } else if (view.reason) {
-      why.append(el('p', { textContent: t(view.reason) }), view.hint ? el('p', { className: 't-small', textContent: n('verifyHint') }) : null);
+      const hint = view.hint ? n('verifyHint') : null;
+      why.append(el('p', { textContent: t(view.reason) }), hint ? el('p', { className: 't-small', lang: hint.language, textContent: hint.value }) : null);
     } else if (view.action === 'download') {
       why.append(el('p', { className: 't-secondary', textContent: t('size', { mb: guide.sizeMb }) }));
     }
