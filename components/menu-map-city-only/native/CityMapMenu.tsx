@@ -427,7 +427,7 @@ export function CityMapMenu(props:CityMapMenuProps) {
   // while the canvas midpoint is y=800, so an unpinned scale would drift the
   // effects off the reveal circle (issue #517).
   const effectOrigin=`${revealCenterX}px ${revealCenterY}px`;
-  const sparkProgress=!reduced&&light.seam>0&&!revealed&&model.effectElapsed>=0&&model.effectElapsed<650
+  const sparkProgress=!reduced && light.seam > 0 && !revealed&&model.effectElapsed >= 0 && model.effectElapsed < 650
     ? 1-model.effectElapsed/650:0;
   const rippleRadiusPx=feedback.current?(reduced?55:40+(1-pulseProgress)*140)*scale:0;
   return <View style={[styles.host,style,{width,height:canvasHeight}]}>
