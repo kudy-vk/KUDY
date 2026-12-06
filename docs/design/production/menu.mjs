@@ -4,7 +4,8 @@
 // brand/outputs/menu-map-city-only; gesture timings are read from its manifest.
 import { findMagnet, joinGroups } from '../brand/outputs/menu-map-city-only/magnet.mjs';
 import { ambientGlow, amberMotion, amberPalette, lightThreads, shineStrips } from '../brand/outputs/menu-map-city-only/amber-light.mjs';
-import { adZone, el, LOCALES, mountBoard, panorama, plainLabel, svg, walkButton } from './kit.mjs';
+import { adZone, el, mountBoard, panorama, plainLabel, svg, walkButton } from './kit.mjs';
+import { MENU_LOCALES } from './board-state.mjs';
 
 import { atlasLight, BASTION_CLIP_PATH, insideBastions, waveRings } from '../brand/outputs/menu-map-city-only/atlas-art.mjs';
 import { atlasMotifs, atlasScenery, atlasVignette, createRibbon } from './menu-atlas.mjs';
@@ -506,7 +507,7 @@ await mountBoard({
     { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
   ],
   stringIds: STRING_IDS,
-  locales: { ...LOCALES, it: 'Italiano' },
+  locales: MENU_LOCALES,
   build({ body, state, strings, say }) {
     const head = el('div', { className: 'menu-head' },
       el('span', { className: 'brand', textContent: 'KUDY' }),

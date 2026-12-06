@@ -141,3 +141,23 @@ test('reordering tabs does not move a created link: the view is matched by its h
   assert.equal(viewIndexOf(reordered, first.href), 1);
   assert.equal(fragmentOf('k', second.href), `v2/${encodeURIComponent('k')}/${encodeURIComponent(second.href)}`);
 });
+
+
+test('a catalog link restores only valid common board controls', () => {
+  const view = 'production/settings.html';
+  const base = fragmentOf('settings', view);
+  const state = { device: '320x640', locale: 'en', scale: 1.5 };
+  assert.deepEqual(parseFragment(fragmentOf('settings', view, { ...state, form: 'private' })), {
+    item: 'settings', view, board: state,
+  });
+  assert.equal(fragmentOf('settings', view, { form: 'private', locale: 'constructor' }), base);
+  assert.deepEqual(parseFragment(base + '?board=1&device=320x640&locale=en&locale=pl&scale=100&form=private'), {
+    item: 'settings', view, board: { device: '320x640' },
+  });
+  assert.deepEqual(parseFragment(base + '?board=1&locale=en&device=bad&scale=1.5'), {
+    item: 'settings', view, board: { locale: 'en', scale: 1.5 },
+  });
+  for (const suffix of ['?board=2&locale=en', '?board=1&board=1&locale=en', '?locale=en']) {
+    assert.deepEqual(parseFragment(base + suffix), { item: 'settings', view });
+  }
+});
