@@ -1,4 +1,4 @@
-// DQ-13 (issue #914) — what a build without EXPO_PUBLIC_STORYBOOK=1 shows:
+// DQ-13 — what a build without EXPO_PUBLIC_STORYBOOK=1 shows:
 // withStorybook's {type: "empty"} branch leaves the root.tsx import a
 // truthy empty exports object (Metro interop), so the dev route renders the
 // honest notice (never a fake surface) and the production route renders
@@ -16,7 +16,7 @@ import Storybook from "./storybook";
 
 const g = globalThis as { __DEV__?: boolean };
 
-describe("DQ-13 (issue #914): the Storybook route without the env flag", () => {
+describe("DQ-13: the Storybook route without the env flag", () => {
   afterEach(() => {
     g.__DEV__ = true;
   });

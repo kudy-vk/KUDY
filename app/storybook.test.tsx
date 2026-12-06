@@ -1,4 +1,4 @@
-// DQ-13 (issue #914) — the route guards for the on-device Storybook
+// DQ-13 — the route guards for the on-device Storybook
 // (spec §4.4 B): outside __DEV__ the surface renders nothing (removing the
 // gate turns this red) and in dev the route mounts the Storybook UI root.
 // The UI root itself is the moduleNameMapper mock (jest.config.js): the real
@@ -14,7 +14,7 @@ import Storybook from "./storybook";
 
 const g = globalThis as { __DEV__?: boolean };
 
-describe("DQ-13 (issue #914): the on-device Storybook route", () => {
+describe("DQ-13: the on-device Storybook route", () => {
   afterEach(() => {
     g.__DEV__ = true;
   });

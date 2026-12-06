@@ -30,11 +30,11 @@ test('guard: the app/ component suite is wired into npm test (implementation-rul
 
 test('guard: map-menu behavioral suites remain in the root runners', () => {
   const folder = 'docs/design/brand/outputs/menu-map-city-only';
-  for (const suite of ['magnet.test.mjs', 'amber-light.test.mjs', 'native/model.test.mjs']) {
+  for (const suite of ['magnet.test.mjs', 'amber-light.test.mjs']) {
     assert.ok(pkg.scripts.test.includes(`${folder}/${suite}`), `npm test must run ${suite}`);
   }
   assert.ok(
-    jestConfig.includes(`${folder}/native/**/*.test.tsx`),
+    pkg.scripts.test.includes('components/menu-map-city-only/native/model.test.mjs') && jestConfig.includes('components/**/*.test.tsx'),
     'Jest must discover the map-menu responder and accessibility suite',
   );
 });

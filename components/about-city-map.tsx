@@ -43,8 +43,8 @@ import { darkTokens, tokens, type ThemeTokens } from "./design-tokens";
 import { ScaledText } from "./scaled-text";
 import { useThemeStyles, useThemeTokens } from "./theme";
 
-import { bounds } from "../docs/design/production/kit-geo.mjs";
-import { SHAPES, nearestStop, pickAt, formatMapKilometres } from "../docs/design/production/about-map-geo.mjs";
+import { bounds } from "./design-shared/kit-geo.mjs";
+import { SHAPES, nearestStop, pickAt, formatMapKilometres } from "./design-shared/about-map-geo.mjs";
 
 const [MAP_W, MAP_H] = SHAPES.size;
 // The picture has 3 px per unit (MAP_IMAGE.density): at ×3 it is still about
@@ -73,7 +73,7 @@ const ZOOMED_AT = 1.01;
 
 // The base picture of the map: the owner's target screen for #248 with its
 // painted patches removed (docs/design/production/about-map-data.mjs).
-const MAP_PICTURE = require("../docs/design/production/about-map.webp") as ImageRequireSource;
+const MAP_PICTURE = require("../assets/about-map.webp") as ImageRequireSource;
 
 // What the visitor picked under the finger; the pick stays until another
 // press (the mockup's pick rule).

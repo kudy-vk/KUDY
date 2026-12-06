@@ -232,10 +232,17 @@ if (!/GITLEAKS_SHA256\s*=\s*['"][0-9a-f]{64}['"]/.test(gitleaksFetcher)) {
 // the tools/ci zone — or the guard's own file — turns this check red instead
 // of disabling the check together with what it verified
 // (implementation-rules 1; the #105 self-check residual closed for this zone).
-for (const glob of ['"test/*.test.mjs"', '"contracts/**/*.test.mjs"', '"spikes/**/*.test.mjs"', '"tools/ci/*.test.mjs"']) {
+for (const glob of ['"test/*.test.mjs"', '"contracts/**/*.test.mjs"', '"tools/ci/*.test.mjs"']) {
   if (!pkg.scripts?.test?.includes(glob)) {
     failures.push(`npm test glob is gone: ${glob}`);
   }
+}
+
+if (pkg.scripts?.test?.includes('spikes/')) {
+  failures.push('npm test must not include spikes; use npm run test:spikes');
+}
+if (!pkg.scripts?.['test:spikes']?.includes('"spikes/**/*.test.mjs"')) {
+  failures.push('npm run test:spikes must include the spike test glob');
 }
 
 // G20.28 revert guard — engine:regressions must run in the required workflow

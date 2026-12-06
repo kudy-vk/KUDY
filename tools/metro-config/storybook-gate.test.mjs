@@ -1,4 +1,4 @@
-// DQ-13 (issue #914) — guards for the bundle-level Storybook gate
+// DQ-13 — guards for the bundle-level Storybook gate
 // (implementation-rules 1 and 7: the withStorybook wiring in metro.config.js
 // is configuration-as-code; removing it turns tests here red). The wrapper's
 // disabled branch is pinned against a fake config (the real chain needs a

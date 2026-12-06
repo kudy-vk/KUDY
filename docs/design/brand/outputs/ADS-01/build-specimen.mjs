@@ -13,7 +13,7 @@ import {
   layout,
   pieceRects,
 } from './layout-math.mjs';
-import { nativeLayout } from '../menu-map-city-only/native-layout.ts';
+import { nativeLayout } from '../../../../../components/menu-map-city-only/native-layout.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const round = (n) => Math.round(n * 100) / 100;

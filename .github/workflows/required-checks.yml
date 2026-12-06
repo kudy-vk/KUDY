@@ -40,6 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ matrix.node }}
@@ -52,7 +54,16 @@ jobs:
       # test/about-map-browser.test.mjs) need Chromium; without it they skip.
       - name: install lockfile-pinned Chromium
         run: npx playwright install --with-deps chromium
+      - name: resolve current issue reference ceiling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          max=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=all&sort=created&direction=desc&per_page=1" --jq '.[0].number')
+          [[ "$max" =~ ^[1-9][0-9]*$ ]]
+          printf 'KUDY_MAX_ISSUE_NUMBER=%s\n' "$max" >> "$GITHUB_ENV"
       - name: tests
+        env:
+          KUDY_ISSUE_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: npm test
   windows-portable:
     needs: [scope]

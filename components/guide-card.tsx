@@ -130,7 +130,7 @@ const createStyles = (palette: ThemeTokens) => StyleSheet.create({
     marginTop: palette.spaceS,
   },
   list: { flex: 1 },
-  // APR-10.b (issue #959): the body keeps the canon content width on wide
+  // APR-10.b: the body keeps the canon content width on wide
   // windows (contentWidthStyle is inert below the cap).
   listContent: { paddingHorizontal: palette.spaceL, paddingBottom: palette.spaceL, ...contentWidthStyle },
   row: { marginBottom: palette.spaceM },

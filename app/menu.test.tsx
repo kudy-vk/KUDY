@@ -9,7 +9,7 @@ import { uiStrings } from "../components/ui-strings";
 import { OPEN_UI_LOCALES, releaseOpenUiLocales, type CompleteUiLocaleCode } from "../contracts/ui-locales";
 import { createServices } from "../controllers/createServices";
 import { layoutWith } from "../test/render-helpers";
-import manifest from "../docs/design/brand/outputs/menu-map-city-only/manifest.json";
+import manifest from "../components/menu-map-city-only/manifest.json";
 import { StyleSheet } from "react-native";
 
 let mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };

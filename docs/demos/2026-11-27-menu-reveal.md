@@ -7,7 +7,7 @@
 
 ```python
 import re, subprocess, sys
-result = subprocess.run(['npx.cmd', 'jest', '--config', 'jest.config.js', '--runInBand', 'docs/design/brand/outputs/menu-map-city-only/native/CityMapMenu.test.tsx'], capture_output=True, text=True)
+result = subprocess.run(['npx.cmd', 'jest', '--config', 'jest.config.js', '--runInBand', 'components/menu-map-city-only/native/CityMapMenu.test.tsx'], capture_output=True, text=True)
 text = result.stdout + result.stderr
 assert result.returncode == 0, text
 match = re.search(r'Tests:\s+\d+\s+\w+,\s+\d+\s+total', text)

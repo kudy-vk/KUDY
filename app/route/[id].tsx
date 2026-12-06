@@ -324,7 +324,7 @@ export default function RoutePreview() {
       <BackButton label={strings.back} testID="btn-preview-back" />
       {/* UX 01: the surface scrolls — every stop and the main
           button stay reachable beyond the fold; the §4.1 overlay stays above.
-          APR-10.b (issue #959): the content keeps the canon content width on
+          APR-10.b: the content keeps the canon content width on
           wide windows (contentWidthStyle is inert below the cap). */}
       <ScrollView testID="scroll-preview" contentContainerStyle={contentWidthStyle}>
         <WalkButton walk={services.walk} locale={locale} />

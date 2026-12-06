@@ -67,31 +67,6 @@
       "count": 2
     }
   },
-  "services/contentRepo/demo-g0403.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
-  "services/contentRepo/demo-g0404a.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
-  "services/contentRepo/demo-tr3.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
-  "services/download/demo-g0404b.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
-  "services/download/demo-g0404c.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
   "web/components/city-map.tsx": {
     "no-restricted-syntax": {
       "count": 3

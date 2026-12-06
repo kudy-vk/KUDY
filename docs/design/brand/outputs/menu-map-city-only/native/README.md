@@ -1,10 +1,10 @@
 # Інтэграцыя ў React Native / Expo
 
-Гатовы кампанент — [CityMapMenu.tsx](CityMapMenu.tsx), яго публічныя параметры — `CityMapMenuProps` у гэтым жа файле. У дадатку кампанент сам нічога не збірае: няма кнопкі аўтазборкі, таймера зборкі або прыцягвання пры простым суседстве. Счапленне правяраецца толькі падчас рэальнага руху пасля ўтрымання 300 мс.
+Гатовы кампанент — [CityMapMenu.tsx](../../../../../../components/menu-map-city-only/native/CityMapMenu.tsx), яго публічныя параметры — `CityMapMenuProps` у гэтым жа файле. У дадатку кампанент сам нічога не збірае: няма кнопкі аўтазборкі, таймера зборкі або прыцягвання пры простым суседстве. Счапленне правяраецца толькі падчас рэальнага руху пасля ўтрымання 300 мс.
 
 Пакет пераўжываецца без капіявання: [адаптар галоўнага меню](../../../../../../components/city-map-menu.tsx) імпартуе гэты renderer і існы экспарт геаметрыі. [Галоўны экран](../../../../../../app/menu.tsx) выконвае пераходы. Кампанент чытае канонавыя токены і `ScaledText` з `components/`, таму яго больш не трэба капіяваць як самадастатковую тэчку. WebView і новыя залежнасці дадатку не патрэбныя.
 
-Асеты экспарту застаюцца ў `pieces/` і `layers/`; `native-assets.ts` звязвае іх са стабільнымі ID. Тыпы агульных алгарытмаў магнітаў і падсветкі захоўваюцца ў `magnet.d.mts` і `amber-light.d.mts` побач з іх `.mjs`-рэалізацыямі.
+Прадуктавы код і яго асеты знаходзяцца ў `components/menu-map-city-only/`. Гістарычны экспарт у `docs/design/` застаецца для каталога і праверкі байтаў. Браўзерныя модулі імпартуюць агульныя алгарытмы з прадуктавай зоны.
 
 ## Production-кантракт MAP-06, 2026-11-04
 
@@ -19,8 +19,8 @@
 Зона карты захоўвае светлую палітру ў абедзвюх тэмах паводле DT-4; навакольны экран чытае тэму АС. Банэр і футэр тут не рэалізаваныя. [Вынікі і межы доказу MAP-06](../../../../../agent-tasks/results/MAP-06.md).
 
 ```tsx
-import { CityMapMenu } from './menu-map-mobile/native';
-import type { PieceId } from './menu-map-mobile/native';
+import { CityMapMenu } from './components/menu-map-city-only/native';
+import type { PieceId } from './components/menu-map-city-only/native';
 
 // Назвы, падказку і назвы сцэны падае лакалізацыя экрана.
 <CityMapMenu
@@ -48,7 +48,7 @@ import type { PieceId } from './menu-map-mobile/native';
 З кораня рэпазіторыя:
 
 ```sh
-node --experimental-strip-types --test docs/design/brand/outputs/menu-map-city-only/native/model.test.mjs docs/design/brand/outputs/menu-map-city-only/magnet.test.mjs
+node --experimental-strip-types --test components/menu-map-city-only/native/model.test.mjs docs/design/brand/outputs/menu-map-city-only/magnet.test.mjs
 node docs/design/brand/outputs/menu-map-city-only/native/verify-component.mjs
 npx tsc --noEmit --pretty false
 ```

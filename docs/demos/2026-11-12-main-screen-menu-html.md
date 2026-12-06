@@ -15,12 +15,12 @@
 
 ```bash
 set -o pipefail
-npx jest --config jest.config.js --runInBand --silent --runTestsByPath app/menu.test.tsx docs/design/brand/outputs/menu-map-city-only/native/CityMapMenu.test.tsx 2>&1 | sed -E 's/ \([0-9.]+ s\)//g' | grep -E '^(PASS|FAIL|Test Suites:|Tests:)' | LC_ALL=C sort | tr -d '\r'
+npx jest --config jest.config.js --runInBand --silent --runTestsByPath app/menu.test.tsx components/menu-map-city-only/native/CityMapMenu.test.tsx 2>&1 | sed -E 's/ \([0-9.]+ s\)//g' | grep -E '^(PASS|FAIL|Test Suites:|Tests:)' | LC_ALL=C sort | tr -d '\r'
 ```
 
 ```output
 PASS app/menu.test.tsx
-PASS docs/design/brand/outputs/menu-map-city-only/native/CityMapMenu.test.tsx
+PASS components/menu-map-city-only/native/CityMapMenu.test.tsx
 Test Suites: 2 passed, 2 total
 Tests:       18 passed, 18 total
 ```
