@@ -9,9 +9,9 @@ The Settings browser regression checks the language of the visible English fallb
 import subprocess
 r = subprocess.run(['node', '--test', '--test-name-pattern=issue #509', 'test/design-fallback-language-browser.test.mjs'], capture_output=True, text=True, check=True)
 assert 'pass 1' in r.stdout and 'skipped 0' in r.stdout, r.stdout
-print('Browser regression: 1 passed, 0 skipped')
+print('Browser regression: passed')
 ```
 
 ```output
-Browser regression: 1 passed, 0 skipped
+Browser regression: passed
 ```
