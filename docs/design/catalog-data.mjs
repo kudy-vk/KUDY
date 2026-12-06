@@ -2,6 +2,8 @@
 // gallery page (catalog.html) shows. catalog.md stays the only place where a
 // screen, its mockup and its status are written down; this module only reads.
 
+import { readBoardParams, writeBoardParams } from './production/board-state.mjs';
+
 const VIEWABLE = /\.(html?|png|jpe?g|gif|webp|svg)$/i;
 // One level of nested brackets covers labels such as [app/route/[id].tsx](…).
 const LINK = /\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(([^)\s]+)\)/g;
@@ -30,19 +32,23 @@ function tryDecode(value) {
   }
 }
 
-export function fragmentOf(itemKey, viewHref = '') {
-  return ['v2', itemKey, viewHref].map(encodeURIComponent).join('/');
+export function fragmentOf(itemKey, viewHref = '', boardState) {
+  const target = ['v2', itemKey, viewHref].map(encodeURIComponent).join('/');
+  const params = writeBoardParams(boardState);
+  return params ? target + '?' + params : target;
 }
 
 // Returns { item, view } for a fragment, or null when the fragment cannot be
 // decoded at all and the page must fall back to its default item.
 export function parseFragment(raw) {
-  const parts = (raw ?? '').split('/');
+  const [target, ...params] = (raw ?? '').split('?');
+  const parts = target.split('/');
   const versioned = parts[0] === 'v2' && parts.length === 3;
-  const item = tryDecode(versioned ? parts[1] : raw ?? '');
+  const item = tryDecode(versioned ? parts[1] : target);
   const view = versioned ? tryDecode(parts[2]) : null;
   if (item === null || (versioned && view === null)) return null;
-  return { item, view };
+  const board = versioned && params.length === 1 ? readBoardParams(params[0]) : {};
+  return Object.keys(board).length ? { item, view, board } : { item, view };
 }
 
 // The view is matched by its registered href, so reordering the catalog.md

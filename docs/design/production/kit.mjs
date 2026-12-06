@@ -3,6 +3,8 @@
 // A screen module calls mountBoard() and fills the phone body it is given.
 import { ICONS } from './kit-icons.mjs';
 import { PANORAMA_VIEWBOX, panoramaPaths } from './panorama-paths.mjs';
+import { BOARD_MESSAGE, DEFAULT_BOARD_STATE, DEVICES, LOCALES, validBoardState } from './board-state.mjs';
+export { DEVICES, LOCALES } from './board-state.mjs';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -18,32 +20,6 @@ export function el(tag, props = {}, ...children) {
   node.append(...children.filter((child) => child !== null && child !== undefined && child !== false));
   return node;
 }
-
-// Insets follow the ADS-01 layout study: status 24/47 dp, system navigation
-// 48 dp (three buttons) or 34 dp (gesture bar).
-export const DEVICES = {
-  '320x640': { w: 320, h: 640, status: 24, nav: 48, navKind: 'buttons' },
-  '360x800': { w: 360, h: 800, status: 24, nav: 48, navKind: 'buttons' },
-  '390x844': { w: 390, h: 844, status: 47, nav: 34, navKind: 'gesture' },
-  '430x932': { w: 430, h: 932, status: 47, nav: 34, navKind: 'gesture' },
-};
-
-// The eight interface languages of R11 (docs/15_guide_decisions.md).
-export const LOCALES = {
-  be: 'Беларуская',
-  en: 'English',
-  uk: 'Українська',
-  de: 'Deutsch',
-  es: 'Español',
-  fr: 'Français',
-  cs: 'Čeština',
-  sv: 'Svenska',
-  nb: 'Norsk bokmål',
-  pl: 'Polski',
-  da: 'Dansk',
-  nl: 'Nederlands',
-  pt: 'Português',
-};
 
 // Resolve only the mockup's local draft strings. App-contract strings continue
 // to come from appStrings() in the locale selected on the review board.
@@ -140,6 +116,32 @@ function phone(deviceKey, theme) {
   return { frame, body, device };
 }
 
+// Only the canonical same-origin catalog embeds a board with restorable state.
+function catalogBridge(locales) {
+  if (typeof window === 'undefined' || window.parent === window || !document.referrer) return null;
+  const origin = window.location.origin;
+  const catalog = new URL('../catalog.html', import.meta.url);
+  const referrer = new URL(document.referrer);
+  if (!['http:', 'https:'].includes(window.location.protocol)
+      || referrer.origin !== origin || referrer.pathname !== catalog.pathname) return null;
+
+  const restore = new Promise((resolve) => {
+    const receive = (event) => {
+      if (event.origin !== origin || event.source !== window.parent || event.data?.type !== BOARD_MESSAGE.restore) return;
+      window.removeEventListener('message', receive);
+      resolve(validBoardState(event.data.state, locales));
+    };
+    window.addEventListener('message', receive);
+    window.parent.postMessage({ type: BOARD_MESSAGE.ready }, origin);
+  });
+  return {
+    restore,
+    publish(state) {
+      window.parent.postMessage({ type: BOARD_MESSAGE.state, state: validBoardState(state, locales) }, origin);
+    },
+  };
+}
+
 // Builds the board inside <main class="board">: the standard switches (screen
 // size, language, text size) plus the screen's own, an event line, and the
 // same screen in the light and the dark theme side by side.
@@ -151,7 +153,8 @@ function phone(deviceKey, theme) {
 //     may return a cleanup function, called before the next redraw.
 export async function mountBoard({ controls = [], stringIds = [], locales = LOCALES, build }) {
   const root = document.querySelector('.board');
-  const state = { device: '390x844', locale: 'be', scale: 1 };
+  const bridge = catalogBridge(locales);
+  const state = { ...DEFAULT_BOARD_STATE, ...(bridge ? await bridge.restore : {}) };
   const standard = [
     { id: 'device', label: 'Экран', options: Object.keys(DEVICES).map((key) => [key, key.replace('x', ' × ')]) },
     { id: 'locale', label: 'Мова', options: Object.entries(locales) },
@@ -211,6 +214,7 @@ export async function mountBoard({ controls = [], stringIds = [], locales = LOCA
     select.value = String(state[control.id]);
     select.addEventListener('change', () => {
       state[control.id] = control.id === 'scale' ? Number(select.value) : select.value;
+      if (Object.hasOwn(DEFAULT_BOARD_STATE, control.id)) bridge?.publish(state);
       draw();
     });
     bar.append(el('label', {}, control.label, select));
@@ -219,6 +223,7 @@ export async function mountBoard({ controls = [], stringIds = [], locales = LOCA
   again.addEventListener('click', draw);
   bar.append(again);
   root.append(bar, event, fallback, phones);
+  bridge?.publish(state);
   await document.fonts.load('16px "Golos Text"');
   await document.fonts.load('32px Alegreya');
   await draw();
