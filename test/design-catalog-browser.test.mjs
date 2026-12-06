@@ -149,6 +149,7 @@ test('the canonical catalog link restores the chosen view', async (t) => {
 
 
 const settings = pairs.find(({ item }) => item.title === 'Налады');
+const menu = pairs.find(({ item }) => item.title === 'Галоўнае меню');
 const defaults = { device: '390x844', locale: 'be', scale: 1 };
 const shared = { device: '320x640', locale: 'en', scale: 1.5 };
 const linkFor = (pair, state) => fragmentOf(pair.section.title + '/' + pair.item.title, pair.item.views[0].href, state);
@@ -197,6 +198,22 @@ test('the canonical catalog restores and shares common board controls (#482)', a
     }
   });
 
+  await t.test('the existing Italian menu option survives sharing but falls back on other boards', async () => {
+    const page = await browser.newPage();
+    await page.goto(base + '#' + linkFor(menu, shared));
+    await expectBoard(page, shared);
+    await page.frameLocator('#stage iframe').locator('#locale').selectOption('it');
+    await expectBoard(page, { ...shared, locale: 'it' });
+    const fresh = await browser.newPage();
+    await fresh.goto(page.url());
+    await expectBoard(fresh, { ...shared, locale: 'it' });
+    await fresh.goto(base + '#' + linkFor(settings, { ...shared, locale: 'it' }));
+    await fresh.reload();
+    await expectBoard(fresh, { ...shared, locale: 'be' });
+    await fresh.close();
+    await page.close();
+  });
+
   await t.test('invalid or repeated fields fall back independently; unknown versions preserve the view', async () => {
     const page = await browser.newPage();
     const target = base + '#' + linkFor(settings);
@@ -240,6 +257,7 @@ test('the canonical catalog restores and shares common board controls (#482)', a
       window.dispatchEvent(new MessageEvent('message', { source: active, origin: 'https://other.invalid', data }));
       window.dispatchEvent(new MessageEvent('message', { source: other.contentWindow, origin: location.origin, data }));
       window.dispatchEvent(new MessageEvent('message', { source: active, origin: location.origin, data: { ...data, state: { ...data.state, scale: 100 } } }));
+      window.dispatchEvent(new MessageEvent('message', { source: active, origin: location.origin, data: { ...data, state: { ...data.state, locale: 'it' } } }));
       other.remove();
     });
     assert.equal(page.url(), url);
@@ -278,6 +296,16 @@ test('the canonical catalog restores and shares common board controls (#482)', a
     await expectBoard(page, shared);
     await page.locator('#meta .tab', { hasText: 'Макет налад' }).click();
     await page.waitForFunction((href) => document.querySelector('#stage iframe')?.getAttribute('src') === href, settings.item.views[1].href);
+    assert.equal(currentState(page), undefined);
+    const archive = fragmentOf(settings.section.title + '/' + settings.item.title, settings.item.views[1].href, shared);
+    await page.goto(base + '#' + archive);
+    await page.reload();
+    await page.waitForFunction(() => !location.hash.includes('?'), undefined, { timeout: 5000 });
+    assert.equal(await page.locator('#stage iframe').getAttribute('src'), settings.item.views[1].href);
+    const image = fragmentOf(IMAGE_PAIR.section.title + '/' + IMAGE_PAIR.item.title, IMAGE_SECOND, shared);
+    await page.goto(base + '#' + image);
+    await page.reload();
+    await page.waitForSelector('#stage img');
     assert.equal(currentState(page), undefined);
     await page.close();
   });

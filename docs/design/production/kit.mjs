@@ -132,7 +132,7 @@ function catalogBridge(locales) {
       resolve(validBoardState(event.data.state, locales));
     };
     window.addEventListener('message', receive);
-    window.parent.postMessage({ type: BOARD_MESSAGE.ready }, origin);
+    window.parent.postMessage({ type: BOARD_MESSAGE.ready, locales: Object.keys(locales) }, origin);
   });
   return {
     restore,

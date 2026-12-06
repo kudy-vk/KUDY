@@ -130,7 +130,7 @@
 </main>
 <script type="module">
 import { fragmentOf, parseCatalog, parseFragment, viewIndexOf } from './catalog-data.mjs';
-import { BOARD_MESSAGE, DEFAULT_BOARD_STATE, validBoardState } from './production/board-state.mjs';
+import { BOARD_MESSAGE, DEFAULT_BOARD_STATE, MENU_LOCALES, validBoardState } from './production/board-state.mjs';
 
 const FILTERS = [
   ['all', 'Усе'],
@@ -159,6 +159,7 @@ let current = null;
 let viewIndex = 0;
 let restoreState = {};
 let boardState = null;
+let activeLocales = null;
 
 const keyOf = (section, item) => `${section.title}/${item.title}`;
 const all = () => sections.flatMap((section) => section.items.map((item) => ({ section, item })));
@@ -211,7 +212,12 @@ function showView() {
     image.addEventListener('click', () => image.classList.toggle('actual'));
     stage.replaceChildren(image);
   } else {
-    stage.replaceChildren(el('iframe', { src: view.href, title: `${current.item.title}: ${view.label}` }));
+    const frame = el('iframe', { src: view.href, title: `${current.item.title}: ${view.label}` });
+    // Non-board views keep only their navigation key.
+    frame.addEventListener('load', () => {
+      if (stage.querySelector('iframe') === frame && !activeLocales) writeFragment();
+    });
+    stage.replaceChildren(frame);
   }
 }
 
@@ -239,17 +245,19 @@ function renderMeta() {
   if (row.children.length > 0) meta.append(row);
 }
 
-function writeFragment() {
+function writeFragment(state = boardState) {
   const view = current.item.views[viewIndex];
-  history.replaceState(null, '', `#${fragmentOf(keyOf(current.section, current.item), view ? view.href : '', boardState ?? restoreState)}`);
+  history.replaceState(null, '', `#${fragmentOf(keyOf(current.section, current.item), view ? view.href : '', state)}`);
 }
 
 function select(section, item, viewHref = null, savedState = {}) {
   current = { section, item };
   viewIndex = viewIndexOf(item, viewHref);
-  restoreState = item.views[viewIndex]?.href === viewHref ? savedState : {};
+  const view = item.views[viewIndex];
+  restoreState = view && view.href === viewHref && !IMAGE.test(view.href.split('#')[0]) ? savedState : {};
   boardState = null;
-  writeFragment();
+  activeLocales = null;
+  writeFragment(restoreState);
   renderList();
   renderMeta();
   showView();
@@ -259,9 +267,13 @@ window.addEventListener('message', (event) => {
   const frame = stage.querySelector('iframe');
   if (!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
   if (event.data?.type === BOARD_MESSAGE.ready) {
-    frame.contentWindow.postMessage({ type: BOARD_MESSAGE.restore, state: boardState ?? restoreState }, location.origin);
-  } else if (event.data?.type === BOARD_MESSAGE.state) {
-    const next = validBoardState(event.data.state);
+    if (!Array.isArray(event.data.locales)) return;
+    activeLocales = Object.fromEntries(event.data.locales
+      .filter((code) => typeof code === 'string' && Object.hasOwn(MENU_LOCALES, code))
+      .map((code) => [code, true]));
+    frame.contentWindow.postMessage({ type: BOARD_MESSAGE.restore, state: validBoardState(boardState ?? restoreState, activeLocales) }, location.origin);
+  } else if (event.data?.type === BOARD_MESSAGE.state && activeLocales) {
+    const next = validBoardState(event.data.state, activeLocales);
     if (Object.keys(next).length !== Object.keys(DEFAULT_BOARD_STATE).length) return;
     boardState = next;
     writeFragment();

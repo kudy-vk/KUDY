@@ -24,6 +24,10 @@ export const LOCALES = {
   pt: 'Português',
 };
 
+// The main menu already exposes one additional language; the transport accepts
+// the union, and each board still validates against its own options.
+export const MENU_LOCALES = { ...LOCALES, it: 'Italiano' };
+
 // The catalog and the board share the same allowlist and transport values.
 export const DEFAULT_BOARD_STATE = Object.freeze({ device: '390x844', locale: 'be', scale: 1 });
 export const BOARD_MESSAGE = Object.freeze({
@@ -32,7 +36,7 @@ export const BOARD_MESSAGE = Object.freeze({
   state: 'kudy:board-state',
 });
 
-export function validBoardState(input, locales = LOCALES) {
+export function validBoardState(input, locales = MENU_LOCALES) {
   const valid = {};
   if (!input || typeof input !== 'object') return valid;
   if (typeof input.device === 'string' && Object.hasOwn(DEVICES, input.device)) valid.device = input.device;
