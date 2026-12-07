@@ -47,3 +47,10 @@
 - Jest: 46/46, exit 0. Typecheck, lint, diff --check: exit 0. Першы прагон новых тэстаў выявіў адсутны await для асінхроннага renderHook; выпраўлена да каміту.
 - У часовай копіі baseline 6/6, exit 0; асобнае выдаленне кожнай з чатырох праверак (active для resolve, active для reject, ідэнтычнасць версіі, ідэнтычнасць маршруту) — exit 1 з чаканым assertion. Першы дапаможны мутацыйны runner спыніўся на праверцы фармату паведамлення toBeNull; паўтор з карэктнай праверкай assertion завяршыўся exit 0. Часовыя копіі выдалены.
 - GitHub CI на 8b063dfe: 8/8 workflow runs success. Натыўная прыёмка, незалежная моўная праверка і ўзгадненне памеру PR застаюцца адкрытымі. Новы HEAD патрабуе актуальнага CI і новых незалежных вердыктаў.
+
+## Пяты цыкл рэв’ю (2026-12-07)
+
+- [Voka](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7489028277) на a48789c595d1ad3aebeee4ebe0f4fd145dd2ed5c: PASS, 0 знаходак. [Judge](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7489433430) выявіў тры прабелы ў тэстах.
+- Дададзены тры сцэнары: пераразлік панарамы пасля фільтрацыі, вяртанне да ўсіх даступных гідаў пры недаступнасці абранага фільтра і accessibilityState.selected. Production-код не зменены.
+- Jest: 49/49, exit 0. Typecheck, lint, diff --check: exit 0. У часовай копіі baseline 3/3, exit 0; асобнае выдаленне праверкі content.key === layoutKey, fallback фільтра і стану selected дало exit 1 з чаканым assertion у кожным выпадку. Часовая копія выдаленая.
+- GitHub CI на a48789c5: 8/8 workflow runs success. Натыўная прыёмка, незалежная моўная праверка і ўзгадненне памеру PR застаюцца адкрытымі. Новы HEAD патрабуе актуальнага CI і новых незалежных вердыктаў.

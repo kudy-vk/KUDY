@@ -174,12 +174,12 @@ describe("G20.34 catalog scroll structure", () => {
 });
 
 describe("#217 Guides catalogue", () => {
-  async function openRubric(ids: string[]) {
-    const routes = ids.map((id, i) => ({ route_id: id, version: "1", locales: ["be"], layers: ["base"], ...(i === 0 ? {} : { product_id: "paid" }) }));
+  async function openRubric(ids: string[], firstAlsoFrench = false) {
+    const routes = ids.map((id, i) => ({ route_id: id, version: "1", locales: i === 0 && firstAlsoFrench ? ["be", "fr"] : ["be"], layers: ["base"], ...(i === 0 ? {} : { product_id: "paid" }) }));
     const index = JSON.stringify({ schema_version: 1, revision: "r1", city_id: "gdansk", themes: [], collections: [],
       offers: ids.map((id, i) => ({ offer_id: "offer-" + id, ref: { kind: "guide", route_id: id, version: "1" },
-        city_id: "gdansk", editorial_order: i, themes: [], localized: { title: { be: id }, summary: { be: "Тэставы маршрут" } },
-        availability: { text_locales: ["be"], audio_locales: i === 1 ? ["be"] : [] },
+        city_id: "gdansk", editorial_order: i, themes: [], localized: { title: { be: id, ...(i === 0 && firstAlsoFrench ? { fr: id } : {}) }, summary: { be: "Тэставы маршрут", ...(i === 0 && firstAlsoFrench ? { fr: "Parcours de test" } : {}) } },
+        availability: { text_locales: i === 0 && firstAlsoFrench ? ["be", "fr"] : ["be"], audio_locales: i === 1 ? ["be"] : [] },
         access: i === 0 ? "free" : "paid" })) });
     const path = "discovery/gdansk/r1/index.json";
     const bytes = new TextEncoder().encode(index);
@@ -228,5 +228,49 @@ describe("#217 Guides catalogue", () => {
     expect(screen.queryByTestId("btn-guides-filters")).toBeNull();
     expect(screen.getByTestId("city-message")).toBeTruthy();
     expect(catalogList("scroll-guides").props.data).toHaveLength(0);
+  });
+
+  test("invalidates the panorama measurement until the filtered list is measured again", async () => {
+    await openRubric(["first", "second", "third"]);
+    await screen.findByTestId("guide-card-first");
+    await fireEvent.press(screen.getByTestId("btn-guides-filters"));
+    await fireEvent(screen.getByTestId("guides-list-wrapper"), "layout", { nativeEvent: { layout: { width: 390, height: 700, x: 0, y: 0 } } });
+    await fireEvent(screen.getByTestId("scroll-guides"), "contentSizeChange", 390, 400);
+    expect(screen.getByTestId("guides-panorama")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("guides-filter-audio"));
+    expect(screen.queryByTestId("guides-panorama")).toBeNull();
+    await fireEvent(screen.getByTestId("scroll-guides"), "contentSizeChange", 390, 200);
+    expect(screen.getByTestId("guides-panorama")).toBeTruthy();
+  });
+
+  test("falls back to all available guides when the chosen audio filter becomes unavailable", async () => {
+    const { services } = await openRubric(["first", "second", "third"], true);
+    await screen.findByTestId("guide-card-first");
+    await fireEvent.press(screen.getByTestId("btn-guides-filters"));
+    await fireEvent.press(screen.getByTestId("guides-filter-audio"));
+    expect(Array.from(catalogList("scroll-guides").props.data ?? [], card => card.routeId)).toEqual(["second"]);
+    await act(async () => { services.uiLocale.set("fr"); await services.catalog?.controller.getState().refresh(); });
+    expect(screen.queryByTestId("btn-guides-filters")).toBeNull();
+    expect(screen.queryByTestId("guides-filter-panel")).toBeNull();
+    expect(Array.from(catalogList("scroll-guides").props.data ?? [], card => card.routeId)).toEqual(["first"]);
+    expect(screen.getByTestId("guide-card-first")).toBeTruthy();
+  });
+
+  test("exposes exactly the active filter as selected to assistive technology", async () => {
+    await openRubric(["first", "second", "third"]);
+    await screen.findByTestId("guide-card-first");
+    await fireEvent.press(screen.getByTestId("btn-guides-filters"));
+    const expectSelected = (selected: string) => {
+      for (const id of ["all", "free", "audio"]) {
+        expect(screen.getByTestId("guides-filter-" + id).props.accessibilityState.selected).toBe(id === selected);
+      }
+    };
+    expectSelected("all");
+    await fireEvent.press(screen.getByTestId("guides-filter-audio"));
+    expectSelected("audio");
+    await fireEvent.press(screen.getByTestId("guides-filter-free"));
+    expectSelected("free");
+    await fireEvent.press(screen.getByTestId("guides-filter-all"));
+    expectSelected("all");
   });
 });
