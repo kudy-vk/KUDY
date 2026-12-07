@@ -28,3 +28,9 @@
 - [Voka](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7483455853) і [Judge](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7483757089) на `f9786456e479535a2f6f6f8dd8915a14eda525ee`: асобныя тэсты дубляў ID і пазіцыі кропак. У часовай копіі baseline exit 0 (2 тэсты), мутацыя ID exit 1, мутацыя пазіцыі exit 1; абедзве падаюць на `2 !== null`. Копія выдаленая.
 - Вярнулі верхні адступ `insets.top + tokens.spaceL`; існы safe-area-тэст не зменены. Тры мэтавыя Jest-наборы (safe-area, catalog-list, guide-card): 40/40, exit 0. Node (catalogService, zh-render): 53/53, exit 0. Typecheck, lint, messages:check: exit 0.
 - Android E2E паўторна exit 3: няма SDK з platform-tools. Натыўныя здымкі, незалежная праверка перакладу і асобнае ўзгадненне памеру PR застаюцца адкрытымі. Поўныя CI і незалежныя вердыкты на новы HEAD патрэбныя.
+
+## Другі цыкл рэв’ю (2026-12-07)
+
+- [Voka](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7485479295) на `7ae4727cf399ed29f7da3ca3da65b6b6448b0997`: дададзены асобны тэст адмоўнай пазіцыі і межавыя выпадкі 0, 200, 201 кропка. У часовай копіі baseline exit 0 (8 тэстаў); асобныя мутацыі ID, position, negative, limit, partial — кожная exit 1 з assertion. Node catalogService + zh-render: 57/57, exit 0; typecheck і lint exit 0.
+- [Judge](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7485636557): папярэдні safe-area збой выпраўлены, GitHub required-checks на 7ae4727c — success (run 47836974223); астатнія пяць workflow runs таксама success. На новы каміт патрэбны новыя вердыкты.
+- Натыўная прыёмка застаецца NOT-VERIFIED: Android connector list_devices вярнуў толькі OK, без serial; SDK у даступным асяроддзі не знойдзены. Незалежная праверка перакладу і асобны вердыкт уладальніка па памеры PR яшчэ патрэбныя. PR не зліты.

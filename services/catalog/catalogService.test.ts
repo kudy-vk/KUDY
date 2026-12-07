@@ -1066,6 +1066,28 @@ describe('#217 on-demand public card facts', () => {
     assert.equal(facts.stopCount, null);
   });
 
+  it('rejects a negative position in an otherwise valid route', async () => {
+    const route = { ...validRoute, stops: [{ ...validRoute.stops[0], position: -1 }] };
+    const facts = await loadGuideCardFacts(
+      { sha256, loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1',
+    );
+    assert.ok(facts);
+    assert.equal(facts.stopCount, null);
+  });
+
+  for (const [count, expected] of [[0, 0], [200, 200], [201, null]] as const) {
+    it('validates the stop count boundary: ' + count, async () => {
+      const route = { ...validRoute, stops: Array.from({ length: count }, (_, position) => ({
+        ...validRoute.stops[0], id: 's-' + position, position,
+      })) };
+      const facts = await loadGuideCardFacts(
+        { sha256, loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1',
+      );
+      assert.ok(facts);
+      assert.equal(facts.stopCount, expected);
+    });
+  }
+
   it('rejects foreign route documents and private or external cover references', async () => {
     const read = (route: unknown) => loadGuideCardFacts({ sha256, publicOrigin: 'https://catalog.test/content', loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1');
     assert.equal(await read({ ...validRoute, route_id: 'foreign' }), null);
