@@ -40,7 +40,7 @@ import { runLocalesSuite } from './locales.mjs';
 import { runWalkSuite } from './walk.mjs';
 import { runGpsOwnershipSuite } from './gps-ownership.mjs';
 import { runRecoverySuite } from './recovery.mjs';
-import { runDiscoverySuite } from './discovery.mjs';
+import { runDiscoverySuite, scrollTo } from './discovery.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ORIGIN_TOOL = path.join(REPO_ROOT, 'tools', 'e2e-origin', 'serve-e2e-origin.mjs');
@@ -400,6 +400,16 @@ export function assertWaitingKudyPiece(nodes, expected = settingsPieceLabel()) {
   }
 }
 
+export async function assertKudySettings(driver) {
+  const afterKudy = parseDump((await driver.dump('dump-map-menu-after-kudy.xml')).xml);
+  if (!findNode(afterKudy, { testID: 'screen-KUDY' })) {
+    throw new DriverError('settings piece must open the KUDY screen');
+  }
+  // Issue #550: UIAutomator omits offscreen controls in the settings list.
+  await scrollTo(driver, 'my-guides-section', 'map-menu-guides', { scrollID: 'scroll-my' });
+  await scrollTo(driver, 'btn-guide-hints', 'map-menu-guide-hints', { scrollID: 'scroll-my' });
+}
+
 async function phaseA(driver, metroPort) {
   const url = devClientUrl(metroPort);
 
@@ -418,18 +428,7 @@ async function phaseA(driver, metroPort) {
     }
     await driver.tapSelector({ testID: 'city-menu-access-kudy' }, { timeoutMs: CASE_TIMEOUT_MS });
     await driver.waitFor({ testID: 'screen-KUDY' }, { timeoutMs: CASE_TIMEOUT_MS });
-    const afterKudy = parseDump((await driver.dump('dump-map-menu-after-kudy.xml')).xml);
-    if (!findNode(afterKudy, { testID: 'screen-KUDY' })) {
-      throw new DriverError('settings piece must open the KUDY screen');
-    }
-    // Issue #535 — the «Гіды» section renders on the settings screen with
-    // its two controls (the words ride the canonical catalog).
-    if (!findNode(afterKudy, { testID: 'my-guides-section' })) {
-      throw new DriverError('settings screen must carry the «Гіды» section (issue #535)');
-    }
-    if (!findNode(afterKudy, { testID: 'btn-guide-hints' })) {
-      throw new DriverError('settings screen must carry the guide-hints switch (issue #535)');
-    }
+    await assertKudySettings(driver);
     await driver.back();
     await driver.waitFor({ testID: 'screen-Menu' }, { timeoutMs: CASE_TIMEOUT_MS });
     const about = findNode(nodes, { testID: 'city-menu-access-reserve-1' });

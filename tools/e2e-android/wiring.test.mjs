@@ -14,7 +14,7 @@ import test from 'node:test';
 import { repoRoot } from '../validate/tools-check.mjs';
 import { createE2EOriginServer } from '../e2e-origin/serve-e2e-origin.mjs';
 import { waitForServerFeedback } from './discovery.mjs';
-import { assertWaitingKudyPiece, coldStart } from './run-e2e.mjs';
+import { assertKudySettings, assertWaitingKudyPiece, coldStart } from './run-e2e.mjs';
 import { parseDump } from './driver.mjs';
 
 const packageJson = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
@@ -47,6 +47,33 @@ test('the Android smoke assertion agrees with the native settings piece', () => 
   assert.match(source, /driver\.tapSelector\(\{ testID: 'city-menu-access-kudy' \}/);
   assert.match(source, /dump-map-menu-after-kudy\.xml/);
   assert.doesNotMatch(source, /kudy\.enabled\) throw new DriverError/);
+});
+
+test('map-menu smoke finds the KUDY guide-hints switch below the visible settings list', async () => {
+  for (const [width, height, initiallyVisible] of [[1080, 2400, false], [720, 1280, true]]) {
+    let visible = initiallyVisible;
+    const swipes = [];
+    const node = (id, bounds) => '<node resource-id="' + id + '" bounds="' + bounds + '"/>';
+    const bounds = (x1, y1, x2, y2) => '[' + x1 + ',' + y1 + '][' + x2 + ',' + y2 + ']';
+    const driver = {
+      dump: async () => ({ xml:
+        node('screen-KUDY', bounds(0, 0, width, height)) +
+        node('scroll-my', bounds(0, 200, width, height - 100)) +
+        node('my-guides-section', bounds(0, 400, width, height - 100)) +
+        (visible ? node('btn-guide-hints', bounds(0, height - 300, 100, height - 200)) : ''),
+      }),
+      exec: async (args) => { swipes.push(args); visible = true; },
+    };
+    await assertKudySettings(driver);
+    const top = 200;
+    const viewportHeight = height - 100 - top;
+    assert.deepEqual(swipes, initiallyVisible ? [] : [[
+      'shell', 'input', 'swipe', String(width / 2), String(top + viewportHeight * 0.8),
+      String(width / 2), String(top + viewportHeight * 0.2), '350',
+    ]]);
+  }
+  const source = fs.readFileSync(path.join(repoRoot, 'tools/e2e-android/run-e2e.mjs'), 'utf8');
+  assert.match(source, /await driver\.waitFor\(\{ testID: 'screen-KUDY' \},[^\n]*\n\s*await assertKudySettings\(driver\)/);
 });
 
 test('the Metro spawn pins every runner-controlled EXPO_PUBLIC_ key against a host .env', () => {
