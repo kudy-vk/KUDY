@@ -5864,6 +5864,50 @@
       "migratedFrom": [
         "components/about-city-strings.generated.ts#food.v2.deliveryMeta"
       ]
+    },
+    {
+      "id": "native.chrome.guidesFilters",
+      "source": "Фільтры",
+      "context": "Назва кнопкі фільтраў каталога гідаў",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#guidesFilters"
+      ],
+      "sourceHash": "3ff5e5c974843e82a7258a8a478f6ab69b390a20ad5516bf09ba4d14e5f20d20"
+    },
+    {
+      "id": "native.chrome.guidesAll",
+      "source": "Усе гіды",
+      "context": "Фільтр: усе даступныя гіды",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#guidesAll"
+      ],
+      "sourceHash": "df2cce7bbd8ab636fc5b2e8e57a5c2a588a76f68281bb7fba6501c8a9bbec133"
+    },
+    {
+      "id": "native.chrome.guidesWithAudio",
+      "source": "З аўдыё",
+      "context": "Фільтр: гіды з апублікаваным аўдыё",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#guidesWithAudio"
+      ],
+      "sourceHash": "e7c5aef3e583f7047faf2878074a2564cc42202f509e8ccafeca7220c40ef5ba"
+    },
+    {
+      "id": "native.chrome.guideNoAudio",
+      "source": "Няма аўдыё",
+      "context": "Даступнасць: у гіда няма апублікаванага аўдыё",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/ui-strings.ts#guideNoAudio"
+      ],
+      "sourceHash": "fc3bdd500dd7b14a268417587c77bf8e81c5f0c62ef869deab88dc43ed780be2"
     }
   ]
 }

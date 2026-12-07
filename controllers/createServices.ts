@@ -387,7 +387,7 @@ export function createServices(ports: ServicePorts): Services {
   // re-projects the titles through the same refresh (the subscription below).
   const catalogService = catalogLoader &&
     catalogSha256 &&
-    createCatalogService({ loader: catalogLoader, sha256: catalogSha256, snapshot: ports.catalogSnapshot }, () => ({
+    createCatalogService({ loader: catalogLoader, sha256: catalogSha256, snapshot: ports.catalogSnapshot, publicOrigin: catalogOrigin }, () => ({
       localePreference: [uiLocale.current(), ...localePreference],
     }));
   // G15.03 — the verified index service: the same origin loader and digest
