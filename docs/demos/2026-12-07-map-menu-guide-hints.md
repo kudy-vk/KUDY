@@ -10,5 +10,5 @@ NODE_NO_WARNINGS=1 node --test --test-reporter=dot --test-name-pattern='map-menu
 ```
 
 ```output
-.
+..
 ```

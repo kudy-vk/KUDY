@@ -76,6 +76,18 @@ test('map-menu smoke finds the KUDY guide-hints switch below the visible setting
   assert.match(source, /await driver\.waitFor\(\{ testID: 'screen-KUDY' \},[^\n]*\n\s*await assertKudySettings\(driver\)/);
 });
 
+test('map-menu smoke finds a missing guides section even when hints are visible', async () => {
+  const driver = {
+    dump: async () => ({ xml:
+      '<node resource-id="screen-KUDY" bounds="[0,0][720,1280]"/>' +
+      '<node resource-id="scroll-my" bounds="[0,200][720,1180]"/>' +
+      '<node resource-id="btn-guide-hints" bounds="[0,980][100,1080]"/>',
+    }),
+    exec: async () => {},
+  };
+  await assert.rejects(assertKudySettings(driver), /testID my-guides-section not visible in scroll-my/);
+});
+
 test('the Metro spawn pins every runner-controlled EXPO_PUBLIC_ key against a host .env', () => {
   const source = fs.readFileSync(path.join(repoRoot, 'tools/e2e-android/run-e2e.mjs'), 'utf8').replace(/\r\n/g, '\n');
   assert.match(
