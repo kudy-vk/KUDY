@@ -17,7 +17,7 @@ describe("responsive split (one column < 821 px, two ≥ 821 px)", () => {
 // filter over the card facts (all eight UI locales) and the two honest empty
 // states of the city catalog view (the language explanation vs NAV3's «не
 // апублікавана»; neither is a service failure).
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 
 import type { CatalogGuideCard } from "../controllers/catalog/catalogController";
 import { CatalogStateView, visibleGuides } from "./guide-card";
@@ -94,6 +94,8 @@ import { within } from "@testing-library/react-native";
 
 import { tokens } from "./design-tokens";
 import { GuideCard } from "./guide-card";
+import { useGuideCardFacts } from "./guide-card-visual";
+import type { GuideCardFacts } from "../services/catalog/types";
 
 describe("guide card photo place (#215)", () => {
   test("with a photo — the framed 64×64 place renders beside the title", async () => {
@@ -138,4 +140,59 @@ describe('#217 rubric metadata', () => {
     await fireEvent(image, "error", { nativeEvent: { error: "offline" } });
     expect(screen.getByTestId("guide-cover-vignette")).toBeTruthy();
   });
+});
+
+describe("#217 card facts request races", () => {
+  function pendingFacts() {
+    let resolve!: (value: GuideCardFacts | null) => void;
+    let reject!: (reason: Error) => void;
+    const promise = new Promise<GuideCardFacts | null>((yes, no) => { resolve = yes; reject = no; });
+    return { promise, resolve, reject };
+  }
+  const oldFacts: GuideCardFacts = { durationMin: 30, stopCount: 2, coverUri: null };
+  const newFacts: GuideCardFacts = { durationMin: 60, stopCount: 5, coverUri: null };
+
+  for (const change of ["version", "route"] as const) {
+    for (const outcome of ["resolve", "reject"] as const) {
+      test("ignores stale " + outcome + " after changing " + change, async () => {
+        const old = pendingFacts();
+        const next = pendingFacts();
+        const initial = card("g1", ["be"]);
+        const updated = change === "version" ? { ...initial, version: "2" } : { ...initial, routeId: "g2" };
+        const calls: string[][] = [];
+        const load = (id: string, version: string) => {
+          calls.push([id, version]);
+          return id === initial.routeId && version === initial.version ? old.promise : next.promise;
+        };
+        const hook = await renderHook(({ guide }: { guide: CatalogGuideCard }) => useGuideCardFacts(guide, load), { initialProps: { guide: initial } });
+        expect(hook.result.current).toBeNull();
+        await hook.rerender({ guide: updated });
+        expect(calls).toEqual([[initial.routeId, initial.version], [updated.routeId, updated.version]]);
+        expect(hook.result.current).toBeNull();
+        await act(async () => { next.resolve(newFacts); });
+        expect(hook.result.current).toEqual(newFacts);
+        await act(async () => {
+          if (outcome === "resolve") old.resolve(oldFacts);
+          else old.reject(new Error("late failure"));
+        });
+        expect(hook.result.current).toEqual(newFacts);
+      });
+    }
+  }
+
+  for (const change of ["version", "route"] as const) {
+    test("does not display previous facts while changing " + change + " or on failure", async () => {
+      const next = pendingFacts();
+      const initial = card("g1", ["be"]);
+      const updated = change === "version" ? { ...initial, version: "2" } : { ...initial, routeId: "g2" };
+      const load = (id: string, version: string) => id === initial.routeId && version === initial.version ? Promise.resolve(oldFacts) : next.promise;
+      const hook = await renderHook(({ guide }: { guide: CatalogGuideCard }) => useGuideCardFacts(guide, load), { initialProps: { guide: initial } });
+      await act(async () => {});
+      expect(hook.result.current).toEqual(oldFacts);
+      await hook.rerender({ guide: updated });
+      expect(hook.result.current).toBeNull();
+      await act(async () => { next.reject(new Error("offline")); });
+      expect(hook.result.current).toBeNull();
+    });
+  }
 });

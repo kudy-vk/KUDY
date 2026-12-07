@@ -40,3 +40,10 @@
 - [Voka](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7486439326) і [Judge](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7487166942) на `24f41b31aafb203143eb387bf5ae59142bba3b57`: дададзены тэсты публічнай вокладкі, фармату ID і версіі, пашкоджаных кэшаваных фактаў і аднаўлення з сеткі, аб’яднання запытаў і паўтору пасля null, няпоўнага выніку і reject. Production-код не зменены.
 - Node catalogService, catalogController, catalogSnapshot.integration і zh-render: 108/108, exit 0. У часовай копіі наборы #217: baseline 45/45, exit 0; 26 асобных мутацый (у тым ліку ўсе сем з рэв’ю) — 26/26 exit 1 з ERR_ASSERTION. Часовая копія выдаленая.
 - На 24f41b31 усе восем GitHub workflow runs success (шэсць розных workflows). Новы HEAD патрабуе актуальнага CI і новых незалежных вердыктаў. Android list_devices зноў OK без serial; workflow_dispatch недаступны праз падключаны GitHub API. Натыўная прыёмка, незалежная моўная праверка і ўзгадненне памеру PR застаюцца адкрытымі.
+
+## Чацвёрты цыкл рэв’ю (2026-12-07)
+
+- [Voka](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7488715434) на 8b063dfe11c1924dcb1eb92d2beb27829dabad72: дададзены шэсць тэстаў useGuideCardFacts для змены маршруту і версіі, позняга паспяховага і памылковага адказаў, а таксама адсутнасці старых фактаў пры новай загрузцы і памылцы. Production-код не зменены.
+- Jest: 46/46, exit 0. Typecheck, lint, diff --check: exit 0. Першы прагон новых тэстаў выявіў адсутны await для асінхроннага renderHook; выпраўлена да каміту.
+- У часовай копіі baseline 6/6, exit 0; асобнае выдаленне кожнай з чатырох праверак (active для resolve, active для reject, ідэнтычнасць версіі, ідэнтычнасць маршруту) — exit 1 з чаканым assertion. Першы дапаможны мутацыйны runner спыніўся на праверцы фармату паведамлення toBeNull; паўтор з карэктнай праверкай assertion завяршыўся exit 0. Часовыя копіі выдалены.
+- GitHub CI на 8b063dfe: 8/8 workflow runs success. Натыўная прыёмка, незалежная моўная праверка і ўзгадненне памеру PR застаюцца адкрытымі. Новы HEAD патрабуе актуальнага CI і новых незалежных вердыктаў.
