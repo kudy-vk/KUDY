@@ -22,3 +22,9 @@
 Не зменены іншыя экраны, рэкламны SDK, публікацыя кантэнту або дракон.
 
 Паўторны check:fast: TypeScript, arch і 299/299 Jest (22 suites) прайшлі; Node 1611 прайшлі, 1 упаў (raw CJK у zh.json). Выпраўлены фармат экранавання; асобны паўтор zh-render — 6/6. Поўны паўтор check:fast пасля гэтага яшчэ не пацверджаны. Поўны npm test выявіў падзенні браўзерных набораў каталога, крытычных лакаляў і моўных атрыбутаў; параўнанне з main не завершана. ci:local спынены на ўсталяванні залежнасцяў. jscpd 5.1.2 недаступны ў npm cache (ENOTCACHED), сеткавы доступ абмежаваны. Не гатова да merge.
+
+## Выпраўленні пасля Voka і Judge (2026-12-07)
+
+- [Voka](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7483455853) і [Judge](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7483757089) на `f9786456e479535a2f6f6f8dd8915a14eda525ee`: асобныя тэсты дубляў ID і пазіцыі кропак. У часовай копіі baseline exit 0 (2 тэсты), мутацыя ID exit 1, мутацыя пазіцыі exit 1; абедзве падаюць на `2 !== null`. Копія выдаленая.
+- Вярнулі верхні адступ `insets.top + tokens.spaceL`; існы safe-area-тэст не зменены. Тры мэтавыя Jest-наборы (safe-area, catalog-list, guide-card): 40/40, exit 0. Node (catalogService, zh-render): 53/53, exit 0. Typecheck, lint, messages:check: exit 0.
+- Android E2E паўторна exit 3: няма SDK з platform-tools. Натыўныя здымкі, незалежная праверка перакладу і асобнае ўзгадненне памеру PR застаюцца адкрытымі. Поўныя CI і незалежныя вердыкты на новы HEAD патрэбныя.

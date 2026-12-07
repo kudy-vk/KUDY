@@ -50,7 +50,7 @@ export default function Guides() {
   const canFilter = options.length > 1;
   return (
     <ScreenSurface
-      style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      style={[styles.screen, { paddingTop: insets.top + tokens.spaceL, paddingBottom: insets.bottom }]}
       testID="screen-Guides"
     >
       <ScreenHeader title={strings.guidesSection} locale={locale} backTestID="btn-guides-back" walk={services.walk}

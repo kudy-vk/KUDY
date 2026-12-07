@@ -1048,6 +1048,24 @@ describe('#217 on-demand public card facts', () => {
     assert.deepEqual(await loadGuideCardFacts({ ...deps, loader: async () => { throw Error('offline'); } }, 'guide-route-a1', '1'), expected);
     assert.equal(await loadGuideCardFacts(deps, 'guide-route-a1', '2'), null);
   });
+  it('rejects duplicate stop IDs even when positions are distinct', async () => {
+    const route = { ...validRoute, stops: [validRoute.stops[0], { ...validRoute.stops[1], id: validRoute.stops[0].id }] };
+    const facts = await loadGuideCardFacts(
+      { sha256, loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1',
+    );
+    assert.ok(facts);
+    assert.equal(facts.stopCount, null);
+  });
+
+  it('rejects duplicate stop positions even when IDs are distinct', async () => {
+    const route = { ...validRoute, stops: [validRoute.stops[0], { ...validRoute.stops[1], position: validRoute.stops[0].position }] };
+    const facts = await loadGuideCardFacts(
+      { sha256, loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1',
+    );
+    assert.ok(facts);
+    assert.equal(facts.stopCount, null);
+  });
+
   it('rejects foreign route documents and private or external cover references', async () => {
     const read = (route: unknown) => loadGuideCardFacts({ sha256, publicOrigin: 'https://catalog.test/content', loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1');
     assert.equal(await read({ ...validRoute, route_id: 'foreign' }), null);
@@ -1055,7 +1073,6 @@ describe('#217 on-demand public card facts', () => {
       assert.equal((await read({ ...validRoute, cover }))?.coverUri, null, cover);
     }
     assert.equal((await read({ ...validRoute, stops: [...validRoute.stops, { id: 'bad' }] }))?.stopCount, null);
-    assert.equal((await read({ ...validRoute, stops: [validRoute.stops[0], validRoute.stops[0]] }))?.stopCount, null);
     assert.equal(await loadGuideCardFacts({ sha256, loader: async () => { throw Error('offline'); } }, 'guide-route-a1', '1'), null);
   });
 });
