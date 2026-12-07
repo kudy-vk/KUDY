@@ -7,7 +7,7 @@
 // types come in as a type-only import (components takes no runtime imports
 // from the other zones).
 import { Link } from "expo-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { FlatList, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import type { CatalogGuideCard, CatalogSurfaceState } from "../controllers/catalog/catalogController.ts";
@@ -20,6 +20,9 @@ import { ScaledText } from "./scaled-text";
 import { uiStrings } from "./ui-strings";
 import { LoadingIndicator } from "./loading-indicator";
 import { WalkButton } from "./walk-button";
+import { CityPanorama } from "./city-panorama";
+import { GuideCover, GuideFactsLine, RubricLanguages, guideFactLabels, useGuideCardFacts, type LoadGuideCardFacts } from "./guide-card-visual";
+import { filterGuides, type GuideFilter } from "./guides-filters";
 
 // MVP active city (21 §3.2: у MVP толькі актыўны Гданьск); the surface shows
 // the city name per NAV3, and the rubric route carries the city id.
@@ -90,6 +93,11 @@ const createStyles = (palette: ThemeTokens) => StyleSheet.create({
     overflow: "hidden",
     width: PHOTO_PLACE_SIZE,
   },
+  rubricHeading: { flex: 1, minWidth: 0 },
+  rubricTitle: { fontFamily: palette.fontFamilyDisplay, fontSize: 20, fontWeight: palette.fontWeightRegular },
+  rubricHead: { alignItems: "flex-start" },
+  listWrapper: { flex: 1 },
+  panorama: { position: "absolute", bottom: 0, ...contentWidthStyle },
   cardFooter: {
     alignItems: "center",
     borderTopColor: palette.colorLine,
@@ -201,6 +209,8 @@ export function CityCatalogBody({
   locale,
   leading = null,
   middle = null,
+  guidesFilter = "all",
+  loadFacts,
 }: {
   walk?: Services["walk"];
   catalog: CatalogSurfaceState | null;
@@ -209,38 +219,53 @@ export function CityCatalogBody({
   locale: string;
   leading?: ReactNode;
   middle?: ReactNode;
+  guidesFilter?: GuideFilter;
+  loadFacts?: LoadGuideCardFacts;
 }) {
   const styles = useThemeStyles(lightStyles, darkStyles);
-  const wide = isWide(useWindowDimensions().width);
-  const guides = catalogGuides(catalog, locale);
+  const { width, fontScale } = useWindowDimensions();
+  const wide = isWide(width);
+  const rubric = variant === "rubric";
+  const guides = filterGuides(catalogGuides(catalog, locale), rubric ? guidesFilter : "all");
+  const layoutKey = JSON.stringify([locale, width, fontScale, catalog?.kind, guidesFilter, guides.map(card => [card.routeId, card.version])]);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [content, setContent] = useState({ key: "", height: 0 });
+  const panoramaHeight = Math.min(width, tokens.contentMaxWidth) * 162 / 540;
+  const showPanorama = rubric && guides.length > 0 && content.key === layoutKey &&
+    content.height > 0 && content.height + panoramaHeight <= viewportHeight;
   const from = variant === "rubric" ? "rubric" : "city";
-  return (
+  const list = (
     <FlatList
       key={`${variant}-${wide ? 2 : 1}`}
       testID={`scroll-${variant === "city" ? "explore" : "guides"}`}
       style={styles.list}
       contentContainerStyle={styles.listContent}
       data={guides}
+      onContentSizeChange={rubric ? (_width, height) => setContent({ key: layoutKey, height }) : undefined}
       numColumns={wide ? 2 : 1}
       columnWrapperStyle={wide ? styles.columns : undefined}
       keyExtractor={(card) => card.routeId}
       initialNumToRender={12}
       renderItem={({ item }) => (
         <View style={[styles.row, wide ? styles.gridColumn : null]}>
-          <GuideCard card={item} from={from} locale={locale} />
+          <GuideCard card={item} from={from} locale={locale} loadFacts={rubric ? loadFacts : undefined} />
         </View>
       )}
       ListHeaderComponent={
         <>
           {leading}
           {variant === "city" ? <WalkButton walk={walk} locale={locale} /> : null}
-          <ScaledText style={styles.cityTitle}>{CITY_TITLE}</ScaledText>
+          {variant === "city" ? <ScaledText style={styles.cityTitle}>{CITY_TITLE}</ScaledText> : null}
           {middle}
           <CatalogStateView state={catalog} variant={variant} locale={locale} onRetry={onRetry} />
         </>
       }
     />
   );
+  return rubric ? <View style={styles.listWrapper} testID="guides-list-wrapper" onLayout={event => setViewportHeight(event.nativeEvent.layout.height)}>
+    {list}
+    {showPanorama ? <View style={styles.panorama} pointerEvents="none"><CityPanorama testID="guides-panorama" /></View> : null}
+  </View> : list;
 }
 
 // The tariff is a badge on the card, never a separate rubric (11 §16.1, 20
@@ -325,6 +350,7 @@ export function GuideCard({
   from,
   locale = "be",
   photo,
+  loadFacts,
 }: {
   card: CatalogGuideCard;
   from?: "city" | "rubric" | "discovery" | "collection";
@@ -333,24 +359,35 @@ export function GuideCard({
   // photo node inside the framed 64×64 slot; absent → no place, the card
   // keeps today's stacked look.
   photo?: ReactNode;
+  loadFacts?: LoadGuideCardFacts;
 }) {
   const styles = useThemeStyles(lightStyles, darkStyles);
   const strings = uiStrings(locale);
+  const rubric = from === "rubric";
+  const facts = useGuideCardFacts(card, rubric ? loadFacts : undefined);
+  const labels = guideFactLabels(card, facts, locale);
+  const cover = photo ?? (rubric ? <GuideCover uri={facts?.coverUri ?? null} /> : null);
+  const description = rubric
+    ? [card.title, strings.access[card.access], card.summary, labels.duration, labels.stops, labels.languages].filter(Boolean).join(", ")
+    : card.title + ", " + strings.access[card.access];
   return (
     <Link href={{ pathname: `/route/${card.routeId}`, params: from ? { from } : {} }} asChild>
       <PressableSurface
         accessibilityRole="button"
-        accessibilityLabel={`${card.title}, ${strings.access[card.access]}`}
+        accessibilityLabel={description}
         style={styles.card}
         testID={`guide-card-${card.routeId}`}
       >
-        <View style={photo ? styles.offerHead : undefined}>
-          {photo ? <View style={styles.photo} testID="guide-card-photo">{photo}</View> : null}
-          <ScaledText style={styles.cardTitle}>{card.title}</ScaledText>
+        <View style={cover ? [styles.offerHead, rubric ? styles.rubricHead : null] : undefined}>
+          {cover ? <View style={styles.photo} testID="guide-card-photo">{cover}</View> : null}
+          {rubric ? <View style={styles.rubricHeading}>
+            <ScaledText style={[styles.cardTitle, styles.rubricTitle]}>{card.title}</ScaledText>
+            {labels.duration || labels.stops ? <GuideFactsLine labels={labels} locale={locale} /> : null}
+          </View> : <ScaledText style={styles.cardTitle}>{card.title}</ScaledText>}
         </View>
-        {card.summary ? <ScaledText style={styles.cardSummary}>{card.summary}</ScaledText> : null}
+        {card.summary ? <ScaledText style={styles.cardSummary} numberOfLines={rubric ? 3 : undefined}>{card.summary}</ScaledText> : null}
         <View style={styles.cardFooter}>
-          <GuideCardLocales card={card} locale={locale} />
+          {rubric ? <RubricLanguages card={card} locale={locale} /> : <GuideCardLocales card={card} locale={locale} />}
           <AccessBadge access={card.access} locale={locale} />
         </View>
       </PressableSurface>
@@ -491,7 +528,7 @@ export function CatalogStateView({
   return variant === "city" ? <GuidesLink locale={locale} /> : null;
 }
 
-function catalogGuides(state: CatalogSurfaceState | null, locale: string): readonly CatalogGuideCard[] {
+export function catalogGuides(state: CatalogSurfaceState | null, locale: string): readonly CatalogGuideCard[] {
   return state?.kind === "ready" || state?.kind === "offline" ? visibleGuides(state.guides, locale) : [];
 }
 

@@ -17,7 +17,7 @@ describe("responsive split (one column < 821 px, two ≥ 821 px)", () => {
 // filter over the card facts (all eight UI locales) and the two honest empty
 // states of the city catalog view (the language explanation vs NAV3's «не
 // апублікавана»; neither is a service failure).
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import type { CatalogGuideCard } from "../controllers/catalog/catalogController";
 import { CatalogStateView, visibleGuides } from "./guide-card";
@@ -116,5 +116,26 @@ describe("guide card photo place (#215)", () => {
   test("without a photo — no place renders, the card keeps its stacked look", async () => {
     await renderRouter({ index: () => <GuideCard card={card("g-plain", ["be"])} /> }, { initialUrl: "/" });
     expect(screen.queryByTestId("guide-card-photo")).toBeNull();
+  });
+});
+
+describe('#217 rubric metadata', () => {
+  test('uses the approved fallback and omits unavailable route facts', async () => {
+    await renderRouter({ index: () => <GuideCard card={card("plain", ["be"])} from="rubric" /> });
+    expect(screen.getByTestId("guide-cover-vignette")).toBeTruthy();
+    expect(screen.queryByTestId("guide-card-facts")).toBeNull();
+  });
+  test('loads versioned facts, uses photo and returns to vignette on image error', async () => {
+    const guide = { ...card("g", ["be"]), estimatedDuration: { min_minutes: 45, max_minutes: 60, basis: "author_estimate" } };
+    const loadFacts = async (id: string, version: string) => {
+      expect([id, version]).toEqual(["g", "1"]);
+      return { durationMin: 45, stopCount: 3, coverUri: "https://catalog.test/cover.webp" };
+    };
+    await renderRouter({ index: () => <GuideCard card={guide} from="rubric" loadFacts={loadFacts} /> });
+    expect(await screen.findByText(uiStrings("be").stopsCount(3))).toBeTruthy();
+    expect(screen.getByText(uiStrings("be").durationRange(45, 60))).toBeTruthy();
+    const image = await screen.findByTestId("guide-cover-image");
+    await fireEvent(image, "error", { nativeEvent: { error: "offline" } });
+    expect(screen.getByTestId("guide-cover-vignette")).toBeTruthy();
   });
 });

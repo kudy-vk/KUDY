@@ -9,10 +9,13 @@
 // corrupt text answers with a named state, never a thrown error.
 import type { Sha256 } from '../contentRepo/types.ts';
 import { byEditorialOrder } from '../../core/discovery/selectDiscovery.ts';
-import { isSafeRel } from '../safe-path.ts';
+import { isSafeRel, isSafeSegment } from '../safe-path.ts';
+import { publicCoverPath } from './guide-card-facts.ts';
 import { readCatalogEnvelope, type CatalogEnvelope } from './envelope.ts';
 import {
   readGuides as readCachedGuides,
+  readGuideCardFacts,
+  writeGuideCardFacts,
   readPreview as readCachedPreview,
   writeGuides,
   writePreview,
@@ -25,6 +28,7 @@ import type {
   CatalogPathLoader,
   CatalogService,
   GuidePreview,
+  GuideCardFacts,
   NearbyOfferFacts,
   NearbyLoadState,
   PreviewLoadState,
@@ -35,6 +39,7 @@ export interface CatalogDeps {
   readonly loader: CatalogPathLoader;
   readonly sha256: Sha256;
   readonly snapshot?: CatalogSnapshotPort;
+  readonly publicOrigin?: string;
 }
 
 // Display-locale preference for the localized labels; callers inject the UI
@@ -544,6 +549,8 @@ interface RouteDocFacts {
   freeStopCount: number | null;
   stops: PreviewStop[] | null;
   degraded: string | null;
+  coverPath: string | null;
+  stopCount: number | null;
 }
 
 const ROUTE_DOC_UNAVAILABLE: RouteDocFacts = {
@@ -553,6 +560,8 @@ const ROUTE_DOC_UNAVAILABLE: RouteDocFacts = {
   freeStopCount: null,
   stops: null,
   degraded: 'route-doc-unavailable',
+  coverPath: null,
+  stopCount: null,
 };
 
 // An unknown route `access` fails closed: every stop renders locked until the
@@ -666,6 +675,12 @@ async function loadRouteDoc(
     freeStopCount,
     stops: allRowsDropped ? null : stops,
     degraded: stops === null || allRowsDropped ? 'route-doc-corrupt' : null,
+    coverPath: publicCoverPath(v.cover, routeId, version),
+    // A partial projection cannot establish the total count.
+    stopCount: stops !== null && Array.isArray(v.stops) && stops.length === v.stops.length &&
+      stops.length <= 200 && new Set(stops.map(stop => stop.stopId)).size === stops.length &&
+      new Set(stops.map(stop => stop.position)).size === stops.length &&
+      stops.every(stop => stop.position >= 0) ? stops.length : null,
   };
 }
 
@@ -768,6 +783,29 @@ export async function loadPreview(
   return result;
 }
 
+// Read only the route already named by the catalog, through the same public
+// reader as preview. Do not fetch every route while loading the catalogue.
+export async function loadGuideCardFacts(
+  deps: CatalogDeps, routeId: string, version: string,
+): Promise<GuideCardFacts | null> {
+  if (!isSafeSegment(routeId) || !isSafeSegment(version) ||
+    !/^[a-z0-9._-]{1,64}$/.test(routeId) || !/^[0-9]{1,64}$/.test(version)) return null;
+  const cached = readGuideCardFacts(deps.snapshot, routeId, version);
+  const doc = cached.kind === 'ready' ? cached.value : await loadRouteDoc(deps, routeId, version, [], null);
+  if ('degraded' in doc) {
+    if (doc.degraded !== null) return null;
+    if (doc.stopCount !== null) writeGuideCardFacts(deps.snapshot, routeId, version, {
+      durationMin: doc.durationMin, stopCount: doc.stopCount, coverPath: doc.coverPath,
+    });
+  }
+  return {
+    durationMin: doc.durationMin,
+    stopCount: doc.stopCount,
+    coverUri: deps.publicOrigin && doc.coverPath
+      ? deps.publicOrigin.replace(/\/$/, '') + '/' + doc.coverPath : null,
+  };
+}
+
 // The composition root constructs the service over its ports (the loader
 // bound to the configured public origin, the digest) and hands it to the
 // catalog controller; nothing else value-imports this module. The display
@@ -781,6 +819,7 @@ export function createCatalogService(
   const resolve = (): CatalogDisplayOptions => (typeof options === "function" ? options() : options);
   return {
     load: (previous) => loadCatalog(deps, resolve(), previous),
+    loadGuideCardFacts: (routeId, version) => loadGuideCardFacts(deps, routeId, version),
     loadPreview: (routeId, previous) => loadPreview(deps, resolve(), routeId, previous),
     loadNearby: (previous) => loadNearby(deps, resolve(), previous),
   };

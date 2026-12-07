@@ -2815,6 +2815,42 @@
         "outcome": "approved",
         "note": "Аўтарскі пераклад на мову Slovenčina (sk) са сэнсавай адаптацыяй меню і праверкай параметраў супраць беларускай крыніцы."
       }
+    },
+    {
+      "id": "native.chrome.guidesFilters",
+      "value": "Filtre",
+      "reviewedSourceHash": "3ff5e5c974843e82a7258a8a478f6ab69b390a20ad5516bf09ba4d14e5f20d20",
+      "review": {
+        "outcome": "approved",
+        "note": "#217: аўтарскі пераклад і сэнсавая самаправерка ChatGPT 2026-12-07; незалежная праверка носьбітам не праводзілася."
+      }
+    },
+    {
+      "id": "native.chrome.guidesAll",
+      "value": "Všetci sprievodcovia",
+      "reviewedSourceHash": "df2cce7bbd8ab636fc5b2e8e57a5c2a588a76f68281bb7fba6501c8a9bbec133",
+      "review": {
+        "outcome": "approved",
+        "note": "#217: аўтарскі пераклад і сэнсавая самаправерка ChatGPT 2026-12-07; незалежная праверка носьбітам не праводзілася."
+      }
+    },
+    {
+      "id": "native.chrome.guidesWithAudio",
+      "value": "So zvukom",
+      "reviewedSourceHash": "e7c5aef3e583f7047faf2878074a2564cc42202f509e8ccafeca7220c40ef5ba",
+      "review": {
+        "outcome": "approved",
+        "note": "#217: аўтарскі пераклад і сэнсавая самаправерка ChatGPT 2026-12-07; незалежная праверка носьбітам не праводзілася."
+      }
+    },
+    {
+      "id": "native.chrome.guideNoAudio",
+      "value": "Bez zvuku",
+      "reviewedSourceHash": "fc3bdd500dd7b14a268417587c77bf8e81c5f0c62ef869deab88dc43ed780be2",
+      "review": {
+        "outcome": "approved",
+        "note": "#217: аўтарскі пераклад і сэнсавая самаправерка ChatGPT 2026-12-07; незалежная праверка носьбітам не праводзілася."
+      }
     }
   ]
 }

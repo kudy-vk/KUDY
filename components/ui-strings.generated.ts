@@ -118,6 +118,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Чым заняцца →",
     "cityName": "Гданьск",
     "whereToToday": "Куды сёння?",
+    "guidesFilters": "Фільтры",
+    "guidesAll": "Усе гіды",
+    "guidesWithAudio": "З аўдыё",
+    "guideNoAudio": "Няма аўдыё",
   },
   "en": {
     "mapAccessibility": {
@@ -225,6 +229,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "What to do →",
     "cityName": "Gdańsk",
     "whereToToday": "Where to today?",
+    "guidesFilters": "Filters",
+    "guidesAll": "All guides",
+    "guidesWithAudio": "With audio",
+    "guideNoAudio": "No audio",
   },
   "uk": {
     "mapAccessibility": {
@@ -332,6 +340,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Чим зайнятися →",
     "cityName": "Гданськ",
     "whereToToday": "Куди сьогодні?",
+    "guidesFilters": "Фільтри",
+    "guidesAll": "Усі гіди",
+    "guidesWithAudio": "З аудіо",
+    "guideNoAudio": "Немає аудіо",
   },
   "de": {
     "mapAccessibility": {
@@ -439,6 +451,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Entdecken →",
     "cityName": "Danzig",
     "whereToToday": "Wohin heute?",
+    "guidesFilters": "Filter",
+    "guidesAll": "Alle Guides",
+    "guidesWithAudio": "Mit Audio",
+    "guideNoAudio": "Kein Audio",
   },
   "es": {
     "mapAccessibility": {
@@ -546,6 +562,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Planes →",
     "cityName": "Gdansk",
     "whereToToday": "¿Adónde hoy?",
+    "guidesFilters": "Filtros",
+    "guidesAll": "Todas las guías",
+    "guidesWithAudio": "Con audio",
+    "guideNoAudio": "Sin audio",
   },
   "fr": {
     "mapAccessibility": {
@@ -653,6 +673,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Sorties & idées →",
     "cityName": "Gdańsk",
     "whereToToday": "Où va-t-on ?",
+    "guidesFilters": "Filtres",
+    "guidesAll": "Tous les guides",
+    "guidesWithAudio": "Avec audio",
+    "guideNoAudio": "Sans audio",
   },
   "cs": {
     "mapAccessibility": {
@@ -760,6 +784,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Kam vyrazit →",
     "cityName": "Gdaňsk",
     "whereToToday": "Kam dnes?",
+    "guidesFilters": "Filtry",
+    "guidesAll": "Všechny průvodce",
+    "guidesWithAudio": "S audiem",
+    "guideNoAudio": "Bez audia",
   },
   "sv": {
     "mapAccessibility": {
@@ -867,6 +895,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Upptäck →",
     "cityName": "Gdańsk",
     "whereToToday": "Vart i dag?",
+    "guidesFilters": "Filter",
+    "guidesAll": "Alla guider",
+    "guidesWithAudio": "Med ljud",
+    "guideNoAudio": "Inget ljud",
   },
   "zh": {
     "mapAccessibility": {
@@ -974,6 +1006,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "\u73A9\u4EC0\u4E48 →",
     "cityName": "\u683C\u4F46\u65AF\u514B",
     "whereToToday": "\u4ECA\u5929\u53BB\u54EA\u513F\uFF1F",
+    "guidesFilters": "\u7B5B\u9009",
+    "guidesAll": "\u6240\u6709\u5BFC\u89C8",
+    "guidesWithAudio": "\u6709\u97F3\u9891",
+    "guideNoAudio": "\u65E0\u97F3\u9891",
   },
   "nb": {
     "mapAccessibility": {
@@ -1081,6 +1117,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Utforsk →",
     "cityName": "Gdańsk",
     "whereToToday": "Hvor går turen i dag?",
+    "guidesFilters": "Filtre",
+    "guidesAll": "Alle guider",
+    "guidesWithAudio": "Med lyd",
+    "guideNoAudio": "Ingen lyd",
   },
   "pl": {
     "mapAccessibility": {
@@ -1188,6 +1228,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Odkrywaj →",
     "cityName": "Gdańsk",
     "whereToToday": "Dokąd ruszamy?",
+    "guidesFilters": "Filtry",
+    "guidesAll": "Wszystkie przewodniki",
+    "guidesWithAudio": "Z audio",
+    "guideNoAudio": "Bez audio",
   },
   "da": {
     "mapAccessibility": {
@@ -1295,6 +1339,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Oplev →",
     "cityName": "Gdańsk",
     "whereToToday": "Hvor går turen hen i dag?",
+    "guidesFilters": "Filtre",
+    "guidesAll": "Alle guider",
+    "guidesWithAudio": "Med lyd",
+    "guideNoAudio": "Ingen lyd",
   },
   "nl": {
     "mapAccessibility": {
@@ -1402,6 +1450,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Ontdek →",
     "cityName": "Gdańsk",
     "whereToToday": "Waar gaan we vandaag heen?",
+    "guidesFilters": "Filters",
+    "guidesAll": "Alle gidsen",
+    "guidesWithAudio": "Met audio",
+    "guideNoAudio": "Geen audio",
   },
   "pt": {
     "mapAccessibility": {
@@ -1509,6 +1561,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Explorar →",
     "cityName": "Gdańsk",
     "whereToToday": "Para onde vamos hoje?",
+    "guidesFilters": "Filtros",
+    "guidesAll": "Todos os guias",
+    "guidesWithAudio": "Com áudio",
+    "guideNoAudio": "Sem áudio",
   },
   "it": {
     "mapAccessibility": {
@@ -1616,6 +1672,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Cosa fare →",
     "cityName": "Gdańsk",
     "whereToToday": "Dove oggi?",
+    "guidesFilters": "Filtri",
+    "guidesAll": "Tutte le guide",
+    "guidesWithAudio": "Con audio",
+    "guideNoAudio": "Senza audio",
   },
   "fi": {
     "mapAccessibility": {
@@ -1723,6 +1783,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Tekemistä →",
     "cityName": "Gdańsk",
     "whereToToday": "Minne tänään?",
+    "guidesFilters": "Suodattimet",
+    "guidesAll": "Kaikki oppaat",
+    "guidesWithAudio": "Äänellä",
+    "guideNoAudio": "Ei ääntä",
   },
   "lt": {
     "mapAccessibility": {
@@ -1830,6 +1894,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Ką veikti →",
     "cityName": "Gdanskas",
     "whereToToday": "Kur šiandien?",
+    "guidesFilters": "Filtrai",
+    "guidesAll": "Visi gidai",
+    "guidesWithAudio": "Su garso įrašu",
+    "guideNoAudio": "Nėra garso įrašo",
   },
   "et": {
     "mapAccessibility": {
@@ -1937,6 +2005,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Mida teha →",
     "cityName": "Gdańsk",
     "whereToToday": "Kuhu täna?",
+    "guidesFilters": "Filtrid",
+    "guidesAll": "Kõik giidid",
+    "guidesWithAudio": "Heliga",
+    "guideNoAudio": "Heli puudub",
   },
   "lv": {
     "mapAccessibility": {
@@ -2044,6 +2116,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Ko darīt →",
     "cityName": "Gdańsk",
     "whereToToday": "Kur šodien?",
+    "guidesFilters": "Filtri",
+    "guidesAll": "Visi gidi",
+    "guidesWithAudio": "Ar audio",
+    "guideNoAudio": "Nav audio",
   },
   "sk": {
     "mapAccessibility": {
@@ -2151,6 +2227,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Čo robiť →",
     "cityName": "Gdańsk",
     "whereToToday": "Kam dnes?",
+    "guidesFilters": "Filtre",
+    "guidesAll": "Všetci sprievodcovia",
+    "guidesWithAudio": "So zvukom",
+    "guideNoAudio": "Bez zvuku",
   },
   "hu": {
     "mapAccessibility": {
@@ -2258,6 +2338,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Programok →",
     "cityName": "Gdańsk",
     "whereToToday": "Merre ma?",
+    "guidesFilters": "Szűrők",
+    "guidesAll": "Minden útikalauz",
+    "guidesWithAudio": "Hanggal",
+    "guideNoAudio": "Nincs hang",
   },
   "sl": {
     "mapAccessibility": {
@@ -2365,6 +2449,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Kaj početi →",
     "cityName": "Gdańsk",
     "whereToToday": "Kam danes?",
+    "guidesFilters": "Filtri",
+    "guidesAll": "Vsi vodniki",
+    "guidesWithAudio": "Z zvokom",
+    "guideNoAudio": "Brez zvoka",
   },
   "hr": {
     "mapAccessibility": {
@@ -2472,6 +2560,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Aktivnosti →",
     "cityName": "Gdańsk",
     "whereToToday": "Kamo danas?",
+    "guidesFilters": "Filtri",
+    "guidesAll": "Svi vodiči",
+    "guidesWithAudio": "Sa zvukom",
+    "guideNoAudio": "Bez zvuka",
   },
   "ro": {
     "mapAccessibility": {
@@ -2579,6 +2671,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Activități →",
     "cityName": "Gdańsk",
     "whereToToday": "Unde azi?",
+    "guidesFilters": "Filtre",
+    "guidesAll": "Toate ghidurile",
+    "guidesWithAudio": "Cu audio",
+    "guideNoAudio": "Fără audio",
   },
   "bg": {
     "mapAccessibility": {
@@ -2686,6 +2782,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Разгледай →",
     "cityName": "Gdańsk",
     "whereToToday": "Къде днес?",
+    "guidesFilters": "Филтри",
+    "guidesAll": "Всички гидове",
+    "guidesWithAudio": "С аудио",
+    "guideNoAudio": "Без аудио",
   },
   "el": {
     "mapAccessibility": {
@@ -2793,6 +2893,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Τι να κάνετε →",
     "cityName": "Gdańsk",
     "whereToToday": "Πού σήμερα;",
+    "guidesFilters": "Φίλτρα",
+    "guidesAll": "Όλοι οι οδηγοί",
+    "guidesWithAudio": "Με ήχο",
+    "guideNoAudio": "Χωρίς ήχο",
   },
   "sr": {
     "mapAccessibility": {
@@ -2900,6 +3004,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Активности →",
     "cityName": "Gdańsk",
     "whereToToday": "Куде данас?",
+    "guidesFilters": "Филтери",
+    "guidesAll": "Сви водичи",
+    "guidesWithAudio": "Са звуком",
+    "guideNoAudio": "Без звука",
   },
   "bs": {
     "mapAccessibility": {
@@ -3007,6 +3115,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Aktivnosti →",
     "cityName": "Gdańsk",
     "whereToToday": "Kamo danas?",
+    "guidesFilters": "Filteri",
+    "guidesAll": "Svi vodiči",
+    "guidesWithAudio": "Sa zvukom",
+    "guideNoAudio": "Bez zvuka",
   },
   "mk": {
     "mapAccessibility": {
@@ -3114,6 +3226,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Активности →",
     "cityName": "Gdańsk",
     "whereToToday": "Каде денес?",
+    "guidesFilters": "Филтри",
+    "guidesAll": "Сите водичи",
+    "guidesWithAudio": "Со аудио",
+    "guideNoAudio": "Без аудио",
   },
   "sq": {
     "mapAccessibility": {
@@ -3221,6 +3337,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Aktivitete →",
     "cityName": "Gdańsk",
     "whereToToday": "Ku sot?",
+    "guidesFilters": "Filtrat",
+    "guidesAll": "Të gjithë udhëzuesit",
+    "guidesWithAudio": "Me audio",
+    "guideNoAudio": "Pa audio",
   },
   "is": {
     "mapAccessibility": {
@@ -3328,6 +3448,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Afþreying →",
     "cityName": "Gdańsk",
     "whereToToday": "Hvert í dag?",
+    "guidesFilters": "Síur",
+    "guidesAll": "Allar leiðsagnir",
+    "guidesWithAudio": "Með hljóði",
+    "guideNoAudio": "Ekkert hljóð",
   },
   "ga": {
     "mapAccessibility": {
@@ -3435,6 +3559,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Gníomhaíochtaí →",
     "cityName": "Gdańsk",
     "whereToToday": "Cá inniu?",
+    "guidesFilters": "Scagairí",
+    "guidesAll": "Gach treoir",
+    "guidesWithAudio": "Le fuaim",
+    "guideNoAudio": "Gan fuaim",
   },
   "mt": {
     "mapAccessibility": {
@@ -3542,6 +3670,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Attivitajiet →",
     "cityName": "Gdańsk",
     "whereToToday": "Fejn illum?",
+    "guidesFilters": "Filtri",
+    "guidesAll": "Il-gwidi kollha",
+    "guidesWithAudio": "Bl-awdjo",
+    "guideNoAudio": "Mingħajr awdjo",
   },
   "ca": {
     "mapAccessibility": {
@@ -3649,6 +3781,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Què fer →",
     "cityName": "Gdańsk",
     "whereToToday": "On anem avui?",
+    "guidesFilters": "Filtres",
+    "guidesAll": "Totes les guies",
+    "guidesWithAudio": "Amb àudio",
+    "guideNoAudio": "Sense àudio",
   },
   "tr": {
     "mapAccessibility": {
@@ -3756,6 +3892,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Keşfet →",
     "cityName": "Gdańsk",
     "whereToToday": "Bugün nereye?",
+    "guidesFilters": "Filtreler",
+    "guidesAll": "Tüm rehberler",
+    "guidesWithAudio": "Sesli",
+    "guideNoAudio": "Ses yok",
   },
   "ru": {
     "mapAccessibility": {
@@ -3863,6 +4003,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Чем заняться →",
     "cityName": "Gdańsk",
     "whereToToday": "Куда сегодня?",
+    "guidesFilters": "Фильтры",
+    "guidesAll": "Все гиды",
+    "guidesWithAudio": "С аудио",
+    "guideNoAudio": "Нет аудио",
   },
   "lb": {
     "mapAccessibility": {
@@ -3970,6 +4114,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Wat maachen →",
     "cityName": "Gdańsk",
     "whereToToday": "Wou haut?",
+    "guidesFilters": "Filteren",
+    "guidesAll": "All Guiden",
+    "guidesWithAudio": "Mat Audio",
+    "guideNoAudio": "Keen Audio",
   },
   "cnr": {
     "mapAccessibility": {
@@ -4077,6 +4225,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Активности →",
     "cityName": "Gdańsk",
     "whereToToday": "Куде данас?",
+    "guidesFilters": "Filteri",
+    "guidesAll": "Svi vodiči",
+    "guidesWithAudio": "Sa zvukom",
+    "guideNoAudio": "Bez zvuka",
   },
   "nn": {
     "mapAccessibility": {
@@ -4184,6 +4336,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Aktivitetar →",
     "cityName": "Gdańsk",
     "whereToToday": "Kvar i dag?",
+    "guidesFilters": "Filter",
+    "guidesAll": "Alle guidar",
+    "guidesWithAudio": "Med lyd",
+    "guideNoAudio": "Ingen lyd",
   },
   "rm": {
     "mapAccessibility": {
@@ -4291,6 +4447,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Activitads →",
     "cityName": "Gdańsk",
     "whereToToday": "Nua oz?",
+    "guidesFilters": "Filters",
+    "guidesAll": "Tut ils guids",
+    "guidesWithAudio": "Cun audio",
+    "guideNoAudio": "Senza audio",
   },
   "ka": {
     "mapAccessibility": {
@@ -4398,6 +4558,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "რა ვაკეთოთ →",
     "cityName": "Gdańsk",
     "whereToToday": "სად დღეს?",
+    "guidesFilters": "ფილტრები",
+    "guidesAll": "ყველა გიდი",
+    "guidesWithAudio": "აუდიოთი",
+    "guideNoAudio": "აუდიოს გარეშე",
   },
   "hy": {
     "mapAccessibility": {
@@ -4505,6 +4669,10 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Ինչ անել →",
     "cityName": "Gdańsk",
     "whereToToday": "Որտեղ այսօր։",
+    "guidesFilters": "Զտիչներ",
+    "guidesAll": "Բոլոր ուղեցույցները",
+    "guidesWithAudio": "Աուդիոյով",
+    "guideNoAudio": "Առանց աուդիոյի",
   },
   "az": {
     "mapAccessibility": {
@@ -4612,5 +4780,9 @@ export const UI_STRINGS: Record<CompleteUiLocaleCode, UiStrings> = {
     "whatToDo": "Nə etməli →",
     "cityName": "Gdańsk",
     "whereToToday": "Bu gün hara?",
+    "guidesFilters": "Filtrlər",
+    "guidesAll": "Bütün bələdçilər",
+    "guidesWithAudio": "Audio ilə",
+    "guideNoAudio": "Audio yoxdur",
   },
 };

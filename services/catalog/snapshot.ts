@@ -3,6 +3,7 @@
 // media grants or the zone-B walk/session state in this cache.
 import type { SqlDriver } from '../db/types.ts';
 import type { CatalogGuideCard, GuidePreview } from './types.ts';
+import { validPublicGuideFacts, type PublicGuideCardFacts } from './guide-card-facts.ts';
 
 export interface CatalogSnapshotPort {
   read(key: string): string | null;
@@ -196,5 +197,21 @@ export function writePreview(store: CatalogSnapshotPort | undefined, localePrefe
     store.write(key('preview:v1', value.routeId, localePreference), payload);
   } catch {
     // A transient derived-cache write failure cannot affect downloads or walks.
+  }
+}
+
+// #217: immutable public card metadata is independently rebuildable. Never
+// cache absolute or signed URLs, and key by the exact published version.
+export function readGuideCardFacts(store: CatalogSnapshotPort | undefined, routeId: string, version: string) {
+  return read(store, key('guide-facts:v1', routeId, [version]),
+    (value): value is PublicGuideCardFacts => validPublicGuideFacts(value, routeId, version));
+}
+
+export function writeGuideCardFacts(store: CatalogSnapshotPort | undefined, routeId: string, version: string, facts: PublicGuideCardFacts): void {
+  if (!store || !validPublicGuideFacts(facts, routeId, version)) return;
+  try {
+    store.write(key('guide-facts:v1', routeId, [version]), JSON.stringify(facts));
+  } catch {
+    // Rebuildable metadata: a failed cache write never blocks the card.
   }
 }
