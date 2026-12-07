@@ -405,7 +405,7 @@ export async function assertKudySettings(driver) {
   if (!findNode(afterKudy, { testID: 'screen-KUDY' })) {
     throw new DriverError('settings piece must open the KUDY screen');
   }
-  // Issue #550: UIAutomator omits offscreen controls in the settings list.
+  // UIAutomator omits offscreen controls in the settings list.
   await scrollTo(driver, 'my-guides-section', 'map-menu-guides', { scrollID: 'scroll-my' });
   await scrollTo(driver, 'btn-guide-hints', 'map-menu-guide-hints', { scrollID: 'scroll-my' });
 }
