@@ -181,6 +181,8 @@ button, select, input { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 .topbar .title:first-child { padding-left: 12px; }
+/* #214 review only: the current screen title is separate from the Back icon. */
+html[data-header-review] .topbar .title { text-align: center; }
 .iconbtn {
   flex: none;
   display: grid;

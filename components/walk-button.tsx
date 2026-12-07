@@ -11,17 +11,17 @@
 // no runtime imports from the other zones.
 import { useCallback, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import RouteIcon from "lucide-react-native/icons/route";
+import FootprintsIcon from "lucide-react-native/icons/footprints";
 
 import type { Services } from "../controllers/createServices";
 import { PressableSurface } from "./pressable-surface";
 import { darkTokens, tokens, type ThemeTokens } from "./design-tokens";
-import { useThemeStyles } from "./theme";
+import { useThemeStyles, useThemeTokens } from "./theme";
 import { ScaledText } from "./scaled-text";
 import { uiStrings } from "./ui-strings";
 import { CanonIcon } from "./canon-icon";
-import { useThemeTokens } from "./theme";
 
 const createStyles = (palette: ThemeTokens) => StyleSheet.create({
   button: {
@@ -31,6 +31,8 @@ const createStyles = (palette: ThemeTokens) => StyleSheet.create({
     marginBottom: palette.spaceM,
     padding: palette.spaceM,
   },
+  header: { width: 48, height: 48, flexShrink: 0, alignItems: "center", justifyContent: "center" },
+  circle: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.colorAccent, alignItems: "center", justifyContent: "center" },
   label: {
     color: palette.colorAccentInk,
     fontSize: palette.fontBaseSize,
@@ -40,7 +42,7 @@ const createStyles = (palette: ThemeTokens) => StyleSheet.create({
 const lightStyles = createStyles(tokens);
 const darkStyles = createStyles(darkTokens);
 
-export function WalkButton({ walk, locale = "be", iconOnly = false }: { walk?: Services["walk"]; locale?: string; iconOnly?: boolean }) {
+export function WalkButton({ walk, locale = "be", iconOnly = false, header = false }: { walk?: Services["walk"]; locale?: string; iconOnly?: boolean; header?: boolean }) {
   const styles = useThemeStyles(lightStyles, darkStyles);
   const palette = useThemeTokens();
   const router = useRouter();
@@ -55,11 +57,19 @@ export function WalkButton({ walk, locale = "be", iconOnly = false }: { walk?: S
   );
   if (!live) return null;
   const label = uiStrings(locale).walk;
+  const returnToWalk = () => router.push(`/run/${live.routeId}`);
+  if (header) {
+    return (
+      <PressableSurface accessibilityRole="button" accessibilityLabel={label} onPress={returnToWalk} style={styles.header} testID="btn-walk-mode">
+        <View style={styles.circle}><CanonIcon glyph={FootprintsIcon} label={label} color={palette.colorAccentInk} size={20} /></View>
+      </PressableSurface>
+    );
+  }
   return (
     <PressableSurface
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={() => router.push(`/run/${live.routeId}`)}
+      onPress={returnToWalk}
       style={[styles.button, iconOnly && { minWidth: 48, minHeight: 48, alignItems: "center", justifyContent: "center", marginBottom: 0 }]}
       // G06.10.d (docs/agent-tasks/app/G06.10.md — G06.10.d): the walk entry is a primary action — the
       // accent shelf of the clay button.

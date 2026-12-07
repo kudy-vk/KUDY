@@ -27,7 +27,7 @@ import {
   LocalesLine,
   StateBanner,
 } from "../components/guide-card";
-import { BackButton } from "../components/back-button";
+import { ScreenHeader } from "../components/screen-header";
 import { PressableSurface } from "../components/pressable-surface";
 import { useScreenStyles } from "../components/screen-styles";
 import { uiStrings } from "../components/ui-strings";
@@ -292,9 +292,8 @@ export default function Discovery() {
       {/* UX 02: the back sits in the frame above the scroll — reachable while
           the offer cards are scrolled (AC2). UX 01: the result
           scrolls — the last card is reachable beyond the fold. */}
-      <BackButton label={strings.backToCity} testID="btn-discovery-back" />
+      <ScreenHeader title={strings.discoveryTitle} locale={locale} backTestID="btn-discovery-back" walk={services.walk} />
       <ScrollView testID="scroll-discovery">
-        <Text style={screenStyles.title}>{strings.discoveryTitle}</Text>
         {state === null ? (
           <CityMessage text={strings.discoveryUnavailable} />
         ) : (

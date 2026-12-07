@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useCatalogController } from "../../../controllers/catalog/useCatalogController";
 import { useServices, useUiLocale } from "../../_layout";
-import { BackButton } from "../../../components/back-button";
+import { ScreenHeader } from "../../../components/screen-header";
 import { darkTokens, tokens, type ThemeTokens } from "../../../components/design-tokens";
 import { useThemeStyles } from "../../../components/theme";
 import { CityCatalogBody } from "../../../components/guide-card";
@@ -44,13 +44,12 @@ export default function Guides() {
       style={[styles.screen, { paddingTop: insets.top + tokens.spaceL, paddingBottom: insets.bottom }]}
       testID="screen-Guides"
     >
+      <ScreenHeader title={strings.guidesSection} locale={locale} backTestID="btn-guides-back" walk={services.walk} />
       <CityCatalogBody
-        walk={services.walk}
         catalog={controller?.surface ?? null}
         onRetry={controller ? () => void controller.refresh() : undefined}
         variant="rubric"
         locale={locale}
-        leading={<BackButton label={strings.backToCity} testID="btn-guides-back" />}
       />
     </ScreenSurface>
   );

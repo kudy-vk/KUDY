@@ -153,6 +153,23 @@ function catalogBridge(locales) {
 //     may return a cleanup function, called before the next redraw.
 export async function mountBoard({ controls = [], stringIds = [], locales = LOCALES, build }) {
   const root = document.querySelector('.board');
+  const headerReview = window.location.hash === '#header-214';
+  if (headerReview) {
+    document.documentElement.dataset.headerReview = '214';
+    root.append(el('p', { className: 'lead', textContent: 'Узгоднены макет #214: злева толькі стрэлка назад без подпісу месца прызначэння. Назва бягучага экрана асобна пасярэдзіне. Правыя дзеянні без змен.' }));
+    controls = controls.map((control) => {
+      if (control.id === 'walk' && control.options.some(([value]) => value === 'yes')) {
+        return { ...control, options: [['yes', 'Актыўная'], ['paused', 'Прыпыненая'], ...control.options.filter(([value]) => value !== 'yes')] };
+      }
+      if (control.id === 'view' && control.options.some(([value]) => value === 'walk')) {
+        return { ...control, options: [['walk', 'Ідзе прагулка'], ['walk-paused', 'Прыпыненая прагулка'], ...control.options.filter(([value]) => value !== 'walk')] };
+      }
+      if (control.id === 'view' && control.options.some(([value]) => value === 'active') && control.options.some(([value]) => value === 'paused')) {
+        return { ...control, options: [...control.options.filter(([value]) => ['active', 'paused'].includes(value)), ...control.options.filter(([value]) => !['active', 'paused'].includes(value))] };
+      }
+      return control;
+    });
+  }
   const bridge = catalogBridge(locales);
   const state = { ...DEFAULT_BOARD_STATE, ...(bridge ? await bridge.restore : {}) };
   const standard = [
@@ -196,7 +213,10 @@ export async function mountBoard({ controls = [], stringIds = [], locales = LOCA
         made.frame.lang = state.locale;
         made.frame.style.setProperty('--fs', state.scale);
         phones.append(el('figure', {}, el('figcaption', { textContent: theme === 'dark' ? 'Цёмная тэма' : 'Светлая тэма' }), made.frame));
-        const cleanup = await build({ ...made, theme, state, strings, say, markFallback: markForRun });
+        const screenState = headerReview
+          ? { ...state, walk: state.walk === 'paused' ? 'yes' : state.walk, view: state.view === 'walk-paused' ? 'walk' : state.view }
+          : state;
+        const cleanup = await build({ ...made, theme, state: screenState, strings, say, markFallback: markForRun });
         if (run !== latest) {
           if (typeof cleanup === 'function') cleanup();
           return;
