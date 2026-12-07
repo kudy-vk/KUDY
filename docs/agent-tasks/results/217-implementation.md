@@ -34,3 +34,9 @@
 - [Voka](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7485479295) на `7ae4727cf399ed29f7da3ca3da65b6b6448b0997`: дададзены асобны тэст адмоўнай пазіцыі і межавыя выпадкі 0, 200, 201 кропка. У часовай копіі baseline exit 0 (8 тэстаў); асобныя мутацыі ID, position, negative, limit, partial — кожная exit 1 з assertion. Node catalogService + zh-render: 57/57, exit 0; typecheck і lint exit 0.
 - [Judge](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7485636557): папярэдні safe-area збой выпраўлены, GitHub required-checks на 7ae4727c — success (run 47836974223); астатнія пяць workflow runs таксама success. На новы каміт патрэбны новыя вердыкты.
 - Натыўная прыёмка застаецца NOT-VERIFIED: Android connector list_devices вярнуў толькі OK, без serial; SDK у даступным асяроддзі не знойдзены. Незалежная праверка перакладу і асобны вердыкт уладальніка па памеры PR яшчэ патрэбныя. PR не зліты.
+
+## Трэці цыкл рэв’ю (2026-12-07)
+
+- [Voka](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7486439326) і [Judge](https://github.com/kudy-vk/KUDY/pull/613#issuecomment-7487166942) на `24f41b31aafb203143eb387bf5ae59142bba3b57`: дададзены тэсты публічнай вокладкі, фармату ID і версіі, пашкоджаных кэшаваных фактаў і аднаўлення з сеткі, аб’яднання запытаў і паўтору пасля null, няпоўнага выніку і reject. Production-код не зменены.
+- Node catalogService, catalogController, catalogSnapshot.integration і zh-render: 108/108, exit 0. У часовай копіі наборы #217: baseline 45/45, exit 0; 26 асобных мутацый (у тым ліку ўсе сем з рэв’ю) — 26/26 exit 1 з ERR_ASSERTION. Часовая копія выдаленая.
+- На 24f41b31 усе восем GitHub workflow runs success (шэсць розных workflows). Новы HEAD патрабуе актуальнага CI і новых незалежных вердыктаў. Android list_devices зноў OK без serial; workflow_dispatch недаступны праз падключаны GitHub API. Натыўная прыёмка, незалежная моўная праверка і ўзгадненне памеру PR застаюцца адкрытымі.
