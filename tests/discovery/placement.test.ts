@@ -110,6 +110,12 @@ test("#618: build, validate and read one city index for both surfaces", async ()
     assert.equal((await loadDiscoveryIndex({ ...deps, snapshot: memorySnapshot() })).kind, "unavailable");
     const rejected = await loadNearby(nearbyDeps, opts, null);
     if (rejected.kind === "ready") assert.ok(!rejected.offers.some((offer) => offer.offer_id === outing));
+    const rejectedDetail = await loadNearby(nearbyDeps, opts, null, "place-detail");
+    assert.equal(rejectedDetail.kind, "ready");
+    if (rejectedDetail.kind === "ready") {
+      assert.ok(rejectedDetail.offers.some((offer) => offer.offer_id === highGate));
+      assert.ok(!rejectedDetail.offers.some((offer) => offer.offer_id === outing));
+    }
 
     for (const invalid of ["unknown", null]) {
       trip.placement = invalid;
