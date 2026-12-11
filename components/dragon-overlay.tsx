@@ -49,7 +49,9 @@
 //   box-shadow is a ring spreading 10 px outside it plus a soft halo
 //   (0 0 24px 9px); the ✦ glyph is weight 600, the mockup's is normal.
 // - Shadows: the bubble's and the «?!» box shadows carry half the mockup's
-//   blur and offset.
+//   blur and offset. On Android — the platform of the device evidence —
+//   they are instead a contour cast by elevation 3 and 2 in the artShadow
+//   tone: Android reads neither the blur nor the offset.
 // The scene boxes, the bubble anchors and the beats carry the mockup's own
 // pixel values, in those units.
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";

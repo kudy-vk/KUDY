@@ -193,6 +193,9 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     // The pills speak the interface's font — Caveat stays the dragon's voice alone.
     const pillWords = within(screen.getByTestId("btn-dragon-demo-invite")).getByText(/./);
     expect(flatStyle(pillWords).fontFamily).not.toBe(tokens.fontFamilyDragon);
+    // … and scale no further than the canon's big-text factor (G06.05): the
+    // label is a ScaledText, never the raw Text.
+    expect(pillWords.props.maxFontSizeMultiplier).toBe(tokens.fontBigTextFactor);
     // … and sit on the bubble's tone with transparency — the demo token, not
     // a colour literal in the screen.
     expect(flatStyle(screen.getByTestId("btn-dragon-demo-invite")).backgroundColor).toBe("rgba(250,247,242,0.92)");

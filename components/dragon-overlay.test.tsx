@@ -446,6 +446,11 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   // be at 0.4625 and 1.1875.
   expect(dragonFramePose("secret", 263.75, W, H).markerScale).toBeCloseTo(0.3640625, 8);
   expect(dragonFramePose("secret", 1_498.75, W, H).shockScale).toBeCloseTo(1.2109375, 8);
+  // The opacity of each mark fades in on the same smoothstep over the pop's
+  // first 70%: a quarter of the way (263.75 ms for the finding, 1228.75 ms
+  // for the shock) it reads 0.15625 — a linear fade would be at 0.25.
+  expect(dragonFramePose("secret", 263.75, W, H).markerOpacity).toBeCloseTo(0.15625, 8);
+  expect(dragonFramePose("secret", 1_228.75, W, H).shockOpacity).toBeCloseTo(0.15625, 8);
   // The replica is the last beat — after the recoil has settled.
   expect(dragonFramePose("secret", 1_500, W, H).speechOpacity).toBe(0);
   expect(dragonFramePose("secret", 1_870, W, H).speechOpacity).toBe(1);
@@ -584,6 +589,10 @@ test("the marks sit on the mockup's spots and keep the accepted set's tones", as
   expect(speechStyle.shadowOpacity).toBe(0.17);
   expect(speechStyle.shadowRadius).toBe(7);
   expect(speechStyle.shadowOffset).toEqual({ width: 0, height: 2 });
+  // Android reads neither the blur nor the offset: there both shadows are
+  // the contour elevation casts in that tone (the module note's Shadows).
+  expect(shockStyle.elevation).toBe(2);
+  expect(speechStyle.elevation).toBe(3);
   // The glyphs are user-facing Text: they scale no further than the canon's
   // big-text factor (G06.05 — ScaledText, never the raw Text) …
   for (const glyph of [findingGlyph, shockGlyph]) {
