@@ -58,7 +58,7 @@ export function createPlaceDetailController(deps: PlaceDetailDeps): PlaceDetailB
 async function load(store: ControllerStore<PlaceDetailState>, deps: PlaceDetailDeps): Promise<void> {
   try {
     const [nearby, moments] = await Promise.all([
-      deps.service.loadNearby(null),
+      deps.service.loadNearby(null, 'place-detail'),
       deps.moments ? deps.moments(deps.placeId) : Promise.resolve(NO_MOMENTS),
     ]);
     // The catalog state decides the facts line; the teasers are library

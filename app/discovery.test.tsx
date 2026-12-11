@@ -7,7 +7,7 @@
 // (NAV11, D07). The place member's own surface is app/place's suite (G07.02)
 // — here only the transition from the result card is proven.
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen, within } from "expo-router/testing-library";
 
 import Collection from "./collection/[id]";
 import Discovery from "./discovery";
@@ -16,7 +16,7 @@ import PlaceDetail from "./place/[id]";
 import { ServicesContext } from "./_layout";
 import { createServices } from "../controllers/createServices";
 import type { DiscoveryOfferEvent } from "../controllers/useDiscoveryController";
-import { CATALOG_POINTER, flatStyle, fixtureText, layoutWith, serve, sha256 } from "../test/render-helpers";
+import { CATALOG_POINTER, SPLIT_CATALOG_FIXTURES, flatStyle, fixtureText, layoutWith, serve, sha256 } from "../test/render-helpers";
 import { tokens } from "../components/design-tokens";
 
 // The published fixtures (fixtures/discovery-contract): the catalog pointer
@@ -52,11 +52,11 @@ const withDiscoveryRoutes = (layout: ReturnType<typeof layoutWith>) => ({
   "place/[id]": PlaceDetail,
 });
 
-async function renderDiscovery(initialUrl: string) {
+async function renderDiscovery(initialUrl: string, paths = { "catalog.json": CATALOG_TEXT, [CATALOG_POINTER]: INDEX_TEXT }) {
   const analytics = await analyticsPort();
   // The mock installs before the services construct: the controllers boot at
   // construction (09 §4), so the first fetch must already be served.
-  serve({ "catalog.json": CATALOG_TEXT, [CATALOG_POINTER]: INDEX_TEXT });
+  serve(paths);
   const services = createServices({
     catalogOrigin: "https://cdn.test",
     catalogSha256: sha256,
@@ -72,6 +72,17 @@ afterEach(() => {
 });
 
 describe("Discovery result surface", () => {
+  test("#618: a nearby place never appears; a city place still opens its detail", async () => {
+    await renderDiscovery("/discovery", SPLIT_CATALOG_FIXTURES);
+    const city = await screen.findByTestId("offer-card-offer-a1-place");
+    expect(screen.queryByTestId("offer-card-offer-c1-place")).toBeNull();
+    expect(screen.getByTestId("offer-card-offer-b1-guide")).toBeTruthy();
+    await fireEvent.press(city);
+    const detail = await screen.findByTestId("screen-Place detail");
+    expect(await within(detail).findByTestId("badge-access-free")).toBeTruthy();
+    expect(within(detail).queryByTestId("place-nofacts")).toBeNull();
+  });
+
   test("exact results render alone, paid badge only, no fabricated price (D02/D06)", async () => {
     const analytics = await renderDiscovery("/discovery");
     expect(await screen.findByTestId("offer-card-offer-b1-guide")).toBeTruthy();

@@ -11,6 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import type { TestInstance } from "test-renderer";
 
 import { defaultEngineConfig } from "../core/engine/reducer";
+import type { DiscoveryIndexV1, PlacePlacement } from "../core/discovery/selectDiscovery";
 import { ServicesContext } from "../app/_layout";
 import Explore from "../app/(tabs)/explore";
 import AboutCity from "../app/city/[id]/about";
@@ -52,6 +53,27 @@ export const CATALOG_FIXTURES: Record<string, string> = {
 };
 
 export const sha256 = async (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+
+// Test-only publication: the real readers still verify the original-format pointer.
+export function catalogWithPlacePlacements(placement: (offerId: string) => PlacePlacement | undefined) {
+  const index = JSON.parse(CATALOG_FIXTURES[CATALOG_POINTER]) as DiscoveryIndexV1;
+  for (const offer of index.offers) {
+    if (offer.ref.kind !== "place") continue;
+    const value = placement(offer.offer_id);
+    if (value !== undefined) offer.placement = value;
+  }
+  const indexText = JSON.stringify(index);
+  const bytes = new TextEncoder().encode(indexText);
+  const catalog = JSON.parse(CATALOG_FIXTURES["catalog.json"]) as { discovery_index: { bytes: number; sha256: string } };
+  catalog.discovery_index.bytes = bytes.byteLength;
+  catalog.discovery_index.sha256 = createHash("sha256").update(bytes).digest("hex");
+  return { ...CATALOG_FIXTURES, "catalog.json": JSON.stringify(catalog), [CATALOG_POINTER]: indexText };
+}
+
+export const NEARBY_CATALOG_FIXTURES = catalogWithPlacePlacements(() => "nearby");
+export const SPLIT_CATALOG_FIXTURES = catalogWithPlacePlacements((id) =>
+  id === "offer-a1-place" ? "discovery" : id === "offer-c1-place" ? "nearby" : undefined,
+);
 
 export function serve(paths: Record<string, string>) {
   return jest.spyOn(global, "fetch").mockImplementation(async (input: unknown) => {

@@ -811,6 +811,7 @@ describe('loadNearby — the Nearby offer projection (G07.01)', () => {
   ): Record<string, unknown> => ({
     offer_id,
     ref,
+    ...(ref.kind === 'place' ? { placement: 'nearby' } : {}),
     city_id: 'city-a',
     editorial_order,
     themes: [],
@@ -853,7 +854,12 @@ describe('loadNearby — the Nearby offer projection (G07.01)', () => {
   });
 
   it('projects guide and place offers, drops the collection kind (G07.02)', async () => {
-    const state = await loadNearby({ loader: fixtureLoader, sha256 }, opts, null);
+    const index = JSON.parse(fixtureText('index-valid.json'));
+    for (const offer of index.offers) {
+      if (offer.ref.kind === 'place') offer.placement = 'nearby';
+    }
+    const routes = JSON.parse(fixtureText('catalog-with-discovery.json')).routes;
+    const state = await loadNearby({ loader: serveIndexPair(routes, index), sha256 }, opts, null);
     assert.equal(state.kind, 'ready');
     assert.ok(state.kind === 'ready');
     assert.equal(state.degraded, null);
@@ -934,6 +940,7 @@ describe('loadNearby — the Nearby offer projection (G07.01)', () => {
     const placeOffer = (distance: unknown): Record<string, unknown> => ({
       offer_id: 'offer-place-x',
       ref: { kind: 'place', place_id: 'place-x', content_version: '1' },
+      placement: 'nearby',
       city_id: 'city-a',
       editorial_order: 1,
       themes: [],
