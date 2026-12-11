@@ -94,6 +94,7 @@ export function buildSteps({ jscpd: version = jscpdVersion() } = {}) {
     { id: 'lint/typecheck (root + services)', job: 'lint', workflow: 'required-checks.yml', cmd: 'npm run typecheck', cwd: '.' },
     { id: 'lint/typecheck (web)', job: 'lint', workflow: 'required-checks.yml', cmd: 'npx tsc --noEmit -p web', cwd: '.' },
     { id: 'lint/arch:check (real repository graph)', job: 'lint', workflow: 'required-checks.yml', cmd: 'npm run arch:check', cwd: '.' },
+    { id: 'lint/eslint (typed, product zones, against the baseline)', job: 'lint', workflow: 'required-checks.yml', cmd: 'npm run lint', cwd: '.' },
     // --- required-checks.yml: server-typecheck ---
     { id: 'server-typecheck', job: 'server-typecheck', workflow: 'required-checks.yml', cmd: 'npm run server:typecheck', cwd: '.' },
     // --- required-checks.yml: engine-regressions ---

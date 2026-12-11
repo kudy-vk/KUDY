@@ -24,7 +24,7 @@ import {
 } from "../../controllers/catalog/previewController";
 import { usePreviewController } from "../../controllers/catalog/usePreviewController";
 import { useStoreState } from "../../controllers/useControllerStore";
-import { BackButton } from "../../components/back-button";
+import { ScreenHeader } from "../../components/screen-header";
 import { CanonIcon } from "../../components/canon-icon";
 import { darkTokens, tokens, type ThemeTokens } from "../../components/design-tokens";
 import { useThemeStyles } from "../../components/theme";
@@ -41,7 +41,7 @@ import { ScaledText } from "../../components/scaled-text";
 import { useScreenStyles } from "../../components/screen-styles";
 import { uiStrings } from "../../components/ui-strings";
 import { UpgradeOffer } from "../../components/upgrade-offer";
-import { WalkButton } from "../../components/walk-button";
+import { feedbackStrings } from "../../controllers/useFeedbackController";
 import { useServices, useUiLocale } from "../_layout";
 import { ScreenSurface } from "../../components/screen-surface";
 
@@ -288,7 +288,7 @@ export default function RoutePreview() {
       >
         {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): even the unavailable state keeps the frame —
             with the native header off there is no other way back (AC2). */}
-        <BackButton label={strings.back} testID="btn-preview-back" />
+        <ScreenHeader title={feedbackStrings(locale).guideWord} locale={locale} backTestID="btn-preview-back" walk={services.walk} />
         <ScaledText style={styles.unavailable} testID="route-unavailable">
           {strings.catalogUnavailable}
         </ScaledText>
@@ -321,13 +321,12 @@ export default function RoutePreview() {
     <ScreenSurface style={frameStyle} testID="screen-Route preview">
       {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the back sits in the frame above the scroll —
           reachable while the stops list is scrolled (AC2). */}
-      <BackButton label={strings.back} testID="btn-preview-back" />
+      <ScreenHeader title={feedbackStrings(locale).guideWord} locale={locale} backTestID="btn-preview-back" walk={services.walk} />
       {/* UX 01: the surface scrolls — every stop and the main
           button stay reachable beyond the fold; the §4.1 overlay stays above.
-          APR-10.b (issue #959): the content keeps the canon content width on
+          APR-10.b: the content keeps the canon content width on
           wide windows (contentWidthStyle is inert below the cap). */}
       <ScrollView testID="scroll-preview" contentContainerStyle={contentWidthStyle}>
-        <WalkButton walk={services.walk} locale={locale} />
         {state.surface.kind === "loading" ? <LoadingIndicator text={strings.loading} /> : null}
         {state.surface.kind === "unavailable" ? (
           <View testID="preview-unavailable">

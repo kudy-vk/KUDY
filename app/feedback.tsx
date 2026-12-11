@@ -9,10 +9,11 @@
 // the device is not sent). State rendering only: every decision lives in the
 // feedback controller (19 §4.2).
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, type ComponentRef } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import InfoIcon from "lucide-react-native/icons/info";
 import StarIcon from "lucide-react-native/icons/star";
 
 import {
@@ -23,7 +24,7 @@ import {
   useFeedbackState,
 } from "../controllers/useFeedbackController";
 import { useServices, useUiLocale } from "./_layout";
-import { BackButton } from "../components/back-button";
+import { ScreenHeader, ScreenHeaderAction } from "../components/screen-header";
 import { CanonIcon } from "../components/canon-icon";
 import { darkTokens, tokens, type ThemeTokens } from "../components/design-tokens";
 import { useThemeStyles, useThemeTokens } from "../components/theme";
@@ -185,7 +186,6 @@ export default function FeedbackForm() {
   // never a guess (implementation-rules 14). Pure per render.
   const target = useMemo(
     () => (feedback !== null ? feedback.getState().parseTarget(params) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [feedback, paramsKey],
   );
   useEffect(() => {
@@ -195,10 +195,12 @@ export default function FeedbackForm() {
   }, [feedback, target]);
 
   const insets = useSafeAreaInsets();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const disclosureY = useRef(0);
   const open = feedback !== null && target !== null && form.kind === "open" ? form : null;
   return (
     <ScreenSurface style={[screenStyles.screen, { paddingTop: insets.top + tokens.spaceL, paddingBottom: insets.bottom + tokens.spaceL }]} testID="screen-Feedback">
-      <BackButton label={chrome.back} testID="btn-feedback-back" />
+      <ScreenHeader title={open ? (open.target.kind === "guide" ? strings.inviteRate : strings.ratePlace) : strings.unavailable} locale={uiLocale} backTestID="btn-feedback-back" walk={services.walk} right={open ? <ScreenHeaderAction glyph={InfoIcon} label={strings.disclosureTitle} onPress={() => scroll.current?.scrollTo({ y: disclosureY.current, animated: true })} testID="btn-feedback-info" /> : undefined} />
       {feedback === null ? (
         <ScaledText style={styles.hint} testID="feedback-unavailable">
           {strings.unavailable}
@@ -208,7 +210,7 @@ export default function FeedbackForm() {
           {strings.invalidTarget}
         </ScaledText>
       ) : open === null ? null : (
-        <ScrollView testID="scroll-feedback">
+        <ScrollView ref={scroll} testID="scroll-feedback">
           <ScaledText style={screenStyles.title} testID="feedback-title">
             {open.target.kind === "guide" ? strings.formTitleGuide : strings.formTitlePlace}
           </ScaledText>
@@ -289,7 +291,7 @@ export default function FeedbackForm() {
           {/* The versioned purpose disclosure (21 §6): who sees the rating,
               that it is never public, and the analytics separation — the Send
               below is the one explicit action the disclosure belongs to. */}
-          <ScaledText style={styles.section} testID="feedback-disclosure">
+          <ScaledText style={styles.section} testID="feedback-disclosure" onLayout={(event) => { disclosureY.current = event.nativeEvent.layout.y; }}>
             {strings.disclosureTitle}
           </ScaledText>
           <ScaledText style={styles.hint} testID="feedback-disclosure-body">

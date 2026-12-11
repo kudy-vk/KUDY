@@ -26,7 +26,9 @@ npm ci
 
 | Каманда | Чаканы вынік |
 |---|---|
+| `npm run check:fast` | **хуткі цыкл «змяніў — праверыў»**: толькі тое, чаго кранаецца змена адносна `origin/main` (`CHECK_FAST_BASE` — іншая база) — інкрэментальны `tsc`, jest-сюіты, што імпартуюць зменены файл непасрэдна (`CHECK_FAST_JEST=related` — увесь граф праз `--findRelatedTests`), сюіты `node --test`, што імпартуюць або называюць зменены файл, `arch:check`; кожны пропушчаны крок друкуе сваю прычыну. Сюіта, што падае на гэтым хосце незалежна ад змены, прапускаецца па імені, калі яна пералічана ў `.scratch/check-fast-baseline.txt`. Гэта цыкл зваротнай сувязі, не брама — перад PR ідуць поўныя праверкі |
 | `npm run typecheck` | `tsc --noEmit` без вываду, exit 0 |
+| `npm run lint` | **ESLint без памылак**: тыпізаваны праход над прадуктовымі зонамі (`app`, `components`, `controllers`, `contracts`, `core`, `services`, `web`) плюс `tools/*.mjs`. Парушэнні, якія існавалі да правіл, трымае базавая лінія `eslint-suppressions.json`: новае парушэнне руйнуе праход, і запіс, які больш не трапляецца, — таксама (лінія толькі змяншаецца). Пасля выпраўлення запусці `npm run lint:baseline` і зніж лікі ў `tools/validate/lint.test.mjs` у тым жа змяненні |
 | `npm test` | **зялёны прагон**: суіты `node --test` + кампанентныя тэсты маршрутаў `app/` праз jest-expo; поўны лік тестаў дае сама каманда — ён рухавы, звярай са свежым проганам, а не з гэтай табліцы |
 | `node docs/run-model/check-regressions.mjs` | **усе зарэгістрыраваныя мутацыі адхілены. Repository model unchanged.** (лік расце разам з мутацыямі — гл. вывод каманды) |
 | `npx expo install --check` | **Dependencies are up to date** (піны адпавядаюць чаканым дыяпазонам SDK 58 — #339) |
@@ -34,6 +36,8 @@ npm ci
 | `npx --yes jscpd@5.1.2 --config .jscpd.json --no-tips .` | **Found 0 clones** (0.00%) |
 
 `npm test` — два тэставыя рантаймы: `node --test` для кантрактнай мадэлі, інструментарыя і сэрвісаў і jest-expo (`app/**/*.test.tsx`) для кампанентных тэстаў маршрутаў. Ніводзін з іх не правярае натыўны runtime — тое робіць толькі development build на прыладзе.
+
+`npm run lint` — тыпізаваны ESLint (канфіг `eslint.config.mjs`): явны `any`, абяцанне без `await`, пусты `catch`, парушэнне правіл хукаў, `fetch()` па-за `services/` і літарал колеру па-за `components/design-tokens.ts` — памылкі. Крок ідзе ў job `lint` у `required-checks.yml` і ў `npm run ci:local`; правілы і праводку ахоўвае `tools/validate/lint.test.mjs` (яго пробнікі — у `tools/validate/fixtures/product/`). Базавая лінія трымае даўг, які існаваў да правіл: літаралы колеру ў экранах і анімацыі запуску, залежнасці эфектаў і забытыя `await` у дэма-сервісах `services/`; дакладны пералік дае сам файл `eslint-suppressions.json`. Лічыльнік кожнага правіла ў кожным файле не можа расці адносна базы PR: гэта правярае `tools/validate/lint-baseline-check.mjs`. Выключэнні праз `eslint-disable` у прадуктовым кодзе забароненыя.
 
 ## Лакальны запуск без натыўнай зборкі
 

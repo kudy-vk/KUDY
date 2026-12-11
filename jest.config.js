@@ -5,8 +5,34 @@
 // config's scope reads the clock.
 process.env.TZ = "America/Anchorage";
 
+const os = require("os");
+
+// A jest-expo worker keeps what every suite it runs loads: it ends a full run
+// at 0.6–1.7 GB of private memory, growing with the suites per worker and on
+// a cold cache (measured 2026-12-05 on an 8-thread Windows host: 0.6–1.2 GB
+// after a warm run with seven workers, 1.1–1.7 GB with three workers or a
+// cold cache). jest's default pool size (logical CPUs − 1) ignores what the
+// host still has free, so the pool is additionally capped at 1.5 GB of free
+// memory per worker; a host with room keeps jest's default. Under Turbo the
+// preset's single-worker cap stays in force. Guard:
+// tools/ci/check-fast.test.mjs.
+const WORKER_MEMORY_BUDGET = 1.5 * 1024 ** 3;
+const workersByMemory = () => Math.max(1, Math.min(
+  os.availableParallelism() - 1,
+  Math.floor(os.freemem() / WORKER_MEMORY_BUDGET),
+));
+
 module.exports = {
   preset: "jest-expo",
+  ...(process.env.TURBO_HASH ? {} : { maxWorkers: workersByMemory() }),
+  // A worker above this resident size after a suite is recycled before the
+  // next one, so the growth is bounded per suite run instead of per worker
+  // lifetime. It engages only where a worker runs enough suites to cross it:
+  // measured on the same host with three workers (the pool of a 4-vCPU CI
+  // runner), two to three recycles per full run for 5–7 s and 7–13% less peak
+  // memory; with seven workers a cold full run recycled one worker and a
+  // warm one none.
+  workerIdleMemoryLimit: "1GB",
   // SDK 58 (#339): RNGH 3.3 jestSetup mocks its native module for render suites.
   setupFiles: ["<rootDir>/node_modules/react-native-gesture-handler/jestSetup.js"],
   // SDK 58 (#339): the reanimated/worklets jest resolver chain - see
@@ -22,7 +48,7 @@ module.exports = {
   // SDK 58 (#339): the RNTL 14 global config (test/rntl-configure.js) needs the
   // jest framework globals, so it runs in the after-env phase.
   setupFilesAfterEnv: ["<rootDir>/test/rntl-configure.js"],
-  testMatch: ["<rootDir>/app/**/*.test.tsx", "<rootDir>/components/**/*.test.tsx", "<rootDir>/docs/design/brand/outputs/menu-map-city-only/native/**/*.test.tsx"],
+  testMatch: ["<rootDir>/app/**/*.test.tsx", "<rootDir>/components/**/*.test.tsx"],
   transform: {
     "menu-map-city-only[/\\\\](magnet|amber-light|atlas-art)\\.mjs$": ["babel-jest", {
       presets: [require.resolve("babel-preset-expo", { paths: [require.resolve("expo/package.json")] })],
@@ -41,7 +67,7 @@ module.exports = {
     // components/about-city-map.test.tsx: dropping the mapping dies on the
     // ESM parse error. #334 also shares route-art-paths and kit-icons;
     // components/about-city-pages.test.tsx exercises their native import.
-    "production[/\\\\](kit-geo|about-map-data|about-map-geo|route-art-paths|kit-icons)\\.mjs$": ["babel-jest", {
+    "design-shared[/\\\\](kit-geo|about-map-data|about-map-geo|route-art-paths|kit-icons)\\.mjs$": ["babel-jest", {
       presets: [require.resolve("babel-preset-expo", { paths: [require.resolve("expo/package.json")] })],
       caller: { name: "metro", bundler: "metro", platform: "ios" },
     }],
@@ -69,7 +95,7 @@ module.exports = {
     "^@maplibre/maplibre-react-native$": "<rootDir>/test/maplibre-react-native-mock.js",
     "^react-native-reanimated$": "<rootDir>/test/reanimated-mock.js",
     "^react-native-reanimated/mock$": "<rootDir>/test/reanimated-mock-subpath.js",
-    // DQ-13 (issue #914): the route suite mounts the Storybook surface through
+    // DQ-13: the route suite mounts the Storybook surface through
     // this identity mock — the real UI root pulls the storybook runtime whose
     // dist build jest cannot parse, on top of the machine-local generated
     // requires module and native peers jest cannot host. The guard is

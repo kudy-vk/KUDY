@@ -1,7 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const targets=process.argv.length>2?process.argv.slice(2):['docs/design/brand/outputs/menu-map-city-only/native/CityMapMenu.test.tsx'];
+const targets=process.argv.length>2?process.argv.slice(2):['components/menu-map-city-only/native/CityMapMenu.test.tsx'];
 const result=spawnSync(process.execPath,['node_modules/jest/bin/jest.js','--config','jest.config.js','--runInBand','--runTestsByPath',...targets,'--json'],{encoding:'utf8'});
 if(result.error)throw result.error;
 if(result.status!==0){process.stdout.write(result.stdout);process.stderr.write(result.stderr);process.exit(result.status??1);}

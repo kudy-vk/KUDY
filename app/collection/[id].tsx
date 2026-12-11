@@ -27,7 +27,7 @@ import {
   DISPLAY_LOCALES,
   GuideCard,
 } from "../../components/guide-card";
-import { BackButton } from "../../components/back-button";
+import { ScreenHeader } from "../../components/screen-header";
 import { PressableSurface } from "../../components/pressable-surface";
 import { useScreenStyles } from "../../components/screen-styles";
 import { uiStrings } from "../../components/ui-strings";
@@ -174,7 +174,7 @@ export default function Collection() {
     <ScreenSurface style={[screenStyles.screen, { paddingTop: insets.top + tokens.spaceL, paddingBottom: insets.bottom + tokens.spaceL }]} testID="screen-Collection">
       {/* UX 02: the back sits in the frame above the scroll (AC2); UX 01:
           the member cards scroll — the last one is reachable. */}
-      <BackButton label={strings.back} testID="btn-collection-back" />
+      <ScreenHeader title={collection ? localizedPick(collection.localized.title, DISPLAY_LOCALES) ?? strings.discoveryTitle : strings.collectionUnavailable} locale={locale} backTestID="btn-collection-back" walk={services.walk} />
       <ScrollView testID="scroll-collection">
         {collection === null ? (
           <CityMessage text={strings.collectionUnavailable} />

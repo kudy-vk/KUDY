@@ -1,5 +1,5 @@
-import { CityMapMenu, type PieceId } from "../docs/design/brand/outputs/menu-map-city-only/native";
-import manifest from "../docs/design/brand/outputs/menu-map-city-only/manifest.json";
+import { CityMapMenu, type PieceId } from "./menu-map-city-only/native";
+import manifest from "./menu-map-city-only/manifest.json";
 import { tokens } from "./design-tokens";
 import { uiStrings } from "./ui-strings";
 

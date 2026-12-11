@@ -31,7 +31,7 @@ test('BE and EN native words match the approved #257 mockup', () => {
 });
 
 test('the map formats kilometres without the removed price decimal key', () => {
-  for (const [lang, expected] of [['be', '1,2'], ['en', '1.2'], ['uk', '1,2'], ['de', '1,2'], ['es', '1,2'], ['fr', '1,2'], ['cs', '1,2'], ['sv', '1,2'], ['zh', '1.2']]) {
+  for (const [lang, expected] of [['be', '1,2'], ['en', '1.2'], ['uk', '1,2'], ['de', '1,2'], ['es', '1,2'], ['fr', '1,2'], ['cs', '1,2'], ['sv', '1,2'], ['zh', '1.2'], ['pl', '1,2'], ['nb', '1,2'], ['da', '1,2'], ['pt', '1,2'], ['it', '1,2']]) {
     assert.equal(formatMapKilometres(1240, lang), expected);
     assert.equal(ABOUT_CITY_STRINGS[lang].card.brandMark, 'KT');
   }

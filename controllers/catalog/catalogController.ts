@@ -8,7 +8,7 @@
 // sample controller's pattern). The service arrives as a type — only the
 // root constructs services (issue #209 AC1).
 import { createControllerStore, type ControllerStore } from '../createControllerStore.ts';
-import type { CatalogGuideCard, CatalogService } from '../../services/catalog/types.ts';
+import type { CatalogGuideCard, CatalogService, GuideCardFacts } from '../../services/catalog/types.ts';
 
 // The surface state the screens render, named after the state coverage table
 // in docs/design/screens-and-transitions.md: loading (first load), ready
@@ -28,6 +28,7 @@ export interface CatalogControllerState {
   readonly surface: CatalogSurfaceState;
   readonly refreshing: boolean;
   refresh(): Promise<void>;
+  loadGuideCardFacts?(routeId: string, version: string): Promise<GuideCardFacts | null>;
 }
 
 export function createCatalogController(
@@ -35,7 +36,25 @@ export function createCatalogController(
 ): ControllerStore<CatalogControllerState> {
   let seq = 0;
   let previous: readonly CatalogGuideCard[] | null = null;
+  // Versioned public metadata is immutable. Coalesce mounted-card requests;
+  // failed reads are retryable when a card is mounted again.
+  const facts = new Map<string, Promise<GuideCardFacts | null>>();
+  const loadFacts = service.loadGuideCardFacts;
   const store = createControllerStore<CatalogControllerState>((set, get) => ({
+    loadGuideCardFacts: loadFacts ? (routeId, version) => {
+      const key = JSON.stringify([routeId, version]);
+      const cached = facts.get(key);
+      if (cached) return cached;
+      const pending = loadFacts(routeId, version).then(result => {
+        if (!result || result.stopCount === null) facts.delete(key);
+        return result;
+      }, () => {
+        facts.delete(key);
+        return null;
+      });
+      facts.set(key, pending);
+      return pending;
+    } : undefined,
     surface: { kind: 'loading' },
     refreshing: false,
     refresh: async () => {

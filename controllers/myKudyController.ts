@@ -16,6 +16,7 @@ import type {
   SessionHistorySummary,
   SessionRow,
 } from '../services/db/types.ts';
+export type { SessionHistorySummary, SessionRow } from '../services/db/types.ts';
 
 // The history read seam: services/db.listSessionHistoryPage over the device
 // driver; the root implements it when the TR-10 adapter lands, tests pass

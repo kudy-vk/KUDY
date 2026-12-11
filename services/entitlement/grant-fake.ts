@@ -1,7 +1,5 @@
 // G08.04 — the shared scripted grant fake: the signed-URL source both the
-// acceptance suite (purchase-chain.test.ts) and the demo (demo-g0804.ts)
-// drive, so the two cannot drift (implementation-rules 3: a sibling copy of
-// the same idiom is a finding). Every POST /v1/grant mints fresh tokens over
+// acceptance suite (purchase-chain.test.ts) drives. Every POST /v1/grant mints fresh tokens over
 // the currently served sources; a re-grant mints fresh, valid URLs — only
 // `expireFirstMint` expires the FIRST batch, so the recovery the grant fetch
 // source owns (09 §5.1: re-mint near expiry, re-grant a 403 url_expired)

@@ -6,7 +6,7 @@
 // screen-reader labels on the markers, and the surface without the run ports
 // shows its honest unavailable state (AC4's composition-root rule).
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, renderRouter, screen, waitFor, within } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen, testRouter, waitFor, within } from "expo-router/testing-library";
 import { act } from "@testing-library/react-native";
 
 import { Dimensions, Modal, type ScaledSize } from "react-native";
@@ -27,6 +27,7 @@ import { CATALOG_FIXTURES, flatStyle, layoutWith, makeRunSession, serve, sha256 
 import type { GuideHintValues } from "../services/config";
 import hintValuesJson from "../contracts/hints/guide-hints.values.v1.json";
 import { tokens } from "../components/design-tokens";
+import MapScreen from "./map";
 import * as Reanimated from "react-native-reanimated";
 import { queryAllByType, queryByType } from "../test/render-helpers";
 
@@ -192,6 +193,7 @@ const withRunRoutes = (
   _layout: layoutWith(services),
   "run/[id]": Run,
   feedback: FeedbackForm,
+  map: MapScreen,
   };
 };
 
@@ -341,6 +343,12 @@ describe("run map surface", () => {
     expect(screen.getByText("Карта загружаецца або недаступная — паказана схема кропак маршруту")).toBeTruthy();
     await fireEvent(map, "onDidFinishLoadingMap");
     expect(screen.queryByText("Карта загружаецца або недаступная — паказана схема кропак маршруту")).toBeNull();
+    const header = screen.getByTestId("screen-header");
+    const points = within(header).getByTestId("run-map-points");
+    await fireEvent.press(points);
+    expect(screen.getByTestId("run-map-points-list")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("run-point-stop-1"));
+    expect(screen.queryByTestId("run-map-points-list")).toBeNull();
     await fireEvent(map, "onDidFailLoadingMap");
     expect(screen.getByText("Карта загружаецца або недаступная — паказана схема кропак маршруту")).toBeTruthy();
     expect(screen.getByTestId("run-map-retry")).toBeTruthy();
@@ -527,7 +535,7 @@ describe("run map surface", () => {
     expect(textOf("run-status-stop-3")).toBe("Tower — locked");
     // The back label is chrome, but the walk's own locale wins while a walk
     // is ready — the same pin, no substituted language.
-    expect(screen.getByText("Back")).toBeTruthy();
+    expect(screen.getByTestId("btn-run-back").props.accessibilityLabel).toBe("Back");
     expect(screen.getByTestId("run-map")).toBeTruthy();
   });
 
@@ -554,7 +562,8 @@ describe("run map surface", () => {
     // reverting the LoadingIndicator wiring turns this red too.
     expect(await screen.findByTestId("loading-indicator")).toBeTruthy();
     expect(await screen.findByTestId("btn-run-back")).toBeTruthy();
-    expect(within(screen.getByTestId("btn-run-back")).getByText("Назад")).toBeTruthy();
+    expect(screen.getByTestId("btn-run-back").props.accessibilityLabel).toBe("Назад");
+    expect(within(screen.getByTestId("btn-run-back")).queryByText("Назад")).toBeNull();
   });
 
   test("G06.03 AC1: Back and the card's ✕ dismiss the panel identically", async () => {
@@ -566,10 +575,9 @@ describe("run map surface", () => {
     // the home-indicator area — the pinned bottom inset (34) on the base
     // spacing (AC4).
     expect(flatStyle(screen.getByTestId("run-panel-half")).paddingBottom).toBe(tokens.spaceM + 34);
-    // UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the back's label lives in a <Text> — the bare-string Pressable guard
-    // (within().getByText() reaches only <Text> hosts, a reverted bare string
-    // fails here).
-    expect(within(screen.getByTestId("btn-run-back")).getByText("Назад")).toBeTruthy();
+    // #214: the localized Back label remains accessible but is not rendered as text.
+    expect(screen.getByTestId("btn-run-back").props.accessibilityLabel).toBe("Назад");
+    expect(within(screen.getByTestId("btn-run-back")).queryByText("Назад")).toBeNull();
     await fireEvent.press(screen.getByTestId("btn-run-back"));
     expect(screen.queryByTestId("run-panel-half")).toBeNull();
     expect(screen.getByTestId("run-panel-bar")).toBeTruthy();
@@ -643,7 +651,14 @@ describe("run map surface", () => {
 
   test("G06.04 NAV7: re-entering Run keeps the panel position and never stops the sound", async () => {
     const world = makeRunSession();
-    const services = await mountedRunSoundingStop2(world);
+    const services = createServices({
+      bundlesStore: memoryBundles(layerFiles("be")),
+      run: { session: world.session },
+      runSession: { liveSession: () => ({ routeId: "route-map", title: "Test walk" }) },
+    });
+    const rendered = await renderRouter(withRunRoutes(services), { initialUrl: "/run/route-map" });
+    await screen.findByTestId("run-map");
+    await soundStop2(world);
     const { audioPort } = world;
     await fireEvent.press(screen.getByTestId("run-marker-stop-1"));
     expect(screen.getByTestId("run-panel-half")).toBeTruthy();
@@ -651,11 +666,13 @@ describe("run map surface", () => {
     // Leave and return through «Прагулка»'s target: the same surface — the
     // panel is Half again, and the sounding story was never stopped (NAV7:
     // navigating out of Run does not touch the audio).
-    const stopsBefore = audioPort.commands.filter((command) => command === "stop").length;
-    await renderRouter(withRunRoutes(services), { initialUrl: "/run/route-map" });
-    await screen.findByTestId("run-map");
-    expect(screen.getByTestId("run-panel-half")).toBeTruthy();
-    expect(audioPort.commands.filter((command) => command === "stop")).toHaveLength(stopsBefore);
+    const before = [...audioPort.commands];
+    await testRouter.push("/map");
+    const nearby = await screen.findByTestId("screen-Map");
+    await fireEvent.press(within(nearby).getByTestId("btn-walk-mode"));
+    await waitFor(() => expect(rendered.getPathname()).toBe("/run/route-map"));
+    expect(screen.getByTestId("run-panel-half", { includeHiddenElements: false })).toBeTruthy();
+    expect(audioPort.commands).toEqual(before);
   });
 
   test("G06.04: the session menu pauses the walk and finishes it after one story (11 §4.2/§4.3)", async () => {
@@ -1215,7 +1232,8 @@ describe("Run unavailable words follow the UI-locale choice", () => {
     // reached the back element too.
     expect(screen.getByText("Session unavailable")).toBeTruthy();
     expect(screen.getByTestId("run-unavailable-reason").props.children).toBe("Guide not downloaded.");
-    expect(within(screen.getByTestId("btn-run-back")).getByText("Back")).toBeTruthy();
+    expect(screen.getByTestId("btn-run-back").props.accessibilityLabel).toBe("Back");
+    expect(within(screen.getByTestId("btn-run-back")).queryByText("Back")).toBeNull();
     expect(screen.queryByText("Сесія недаступная")).toBeNull();
   });
 
@@ -1240,7 +1258,8 @@ describe("Run unavailable words follow the UI-locale choice", () => {
     // the walk's words stay en, the back element keeps en too, the map and
     // its statuses are untouched.
     expect(textOf("run-status-stop-1")).toBe("Customs — pending");
-    expect(within(screen.getByTestId("btn-run-back")).getByText("Back")).toBeTruthy();
+    expect(screen.getByTestId("btn-run-back").props.accessibilityLabel).toBe("Back");
+    expect(within(screen.getByTestId("btn-run-back")).queryByText("Back")).toBeNull();
     expect(screen.queryByText("Мытня — чакае")).toBeNull();
   });
 });

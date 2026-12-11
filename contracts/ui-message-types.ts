@@ -138,6 +138,10 @@ export interface UiStrings {
   // guides-section definition). The as-UI chip names the default option; the
   // hints label owns the R07 quiet-hint switch.
   readonly guidesSection: string;
+  readonly guidesFilters: string;
+  readonly guidesAll: string;
+  readonly guidesWithAudio: string;
+  readonly guideNoAudio: string;
   readonly guideLanguageLabel: string;
   readonly guideLanguageAsUi: string;
   readonly guideHintsLabel: string;

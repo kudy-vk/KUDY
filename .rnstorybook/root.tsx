@@ -1,4 +1,4 @@
-// DQ-13 (issue #914) — the on-device Storybook UI root (spec §4.4 B,
+// DQ-13 — the on-device Storybook UI root (spec §4.4 B,
 // .rnstorybook is the @storybook/react-native 10 config dir). The generated
 // requires module below is machine-local (gitignored, rebuilt by the
 // storybook:generate npm script on postinstall) and registers the

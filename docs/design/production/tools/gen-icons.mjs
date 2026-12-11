@@ -48,5 +48,5 @@ export const ICONS = {
 ${lines.join('\n')}
 };
 `;
-fs.writeFileSync(path.join(here, '../kit-icons.mjs'), out);
+fs.writeFileSync(path.join(root, 'components/design-shared/kit-icons.mjs'), out);
 console.log(`kit-icons.mjs: ${Object.keys(icons).length} icons from lucide-react-native ${version}`);

@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { CatalogSurfaceState } from "../../controllers/catalog/catalogController";
 import { useMyKudy } from "../../controllers/myKudyController";
-import type { SessionHistorySummary, SessionRow } from "../../services/db/types";
+import type { SessionHistorySummary, SessionRow } from "../../controllers/myKudyController";
 import {
   deliveryOfView,
   feedbackDeliveryWord,
@@ -43,7 +43,7 @@ import {
 // store type (the section renders the store's own facts, nothing else).
 import type { GuideSettingsState } from "../../controllers/guideSettingsStore";
 import { useServices, useGuideSettings, useUiLocale } from "../_layout";
-import { BackButton } from "../../components/back-button";
+import { ScreenHeader } from "../../components/screen-header";
 import { contentWidthStyle } from "../../components/content-width";
 import { darkTokens, tokens, type ThemeTokens } from "../../components/design-tokens";
 import { useThemeStyles, useThemeTokens } from "../../components/theme";
@@ -221,7 +221,7 @@ export default function My() {
     >
       {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the surface's one back element (AC2), fixed
           above the scrolling history so it stays reachable. */}
-      <BackButton label={strings.back} testID="btn-my-back" />
+      <ScreenHeader title={strings.myKudy} locale={locale} backTestID="btn-my-back" walk={services.walk} />
       {/* UX 01 + G22.06 (2026-10-04-bounded-work.md — G22.06): the history list scrolls
           and windows — the FlatList mounts the visible rows of the loaded
           pages, the header carries the title, the language row, the ratings
@@ -229,7 +229,7 @@ export default function My() {
       <FlatList
         testID="scroll-my"
         style={styles.list}
-        // APR-10.b (issue #959): the settings content keeps the canon content
+        // APR-10.b: the settings content keeps the canon content
         // width on wide windows (inert below the cap).
         contentContainerStyle={contentWidthStyle}
         data={ready?.rows ?? NO_ROWS}

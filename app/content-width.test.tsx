@@ -1,4 +1,4 @@
-// APR-10.b (issue #959) — the ≥600dp content-width cap over the real
+// APR-10.b — the ≥600dp content-width cap over the real
 // screens (rule 15): the canon token content.max-width caps the catalog
 // body (explore, guides), the My KUDY settings list and the guide preview
 // at 800dp and 1280dp. Removing the cap from any of the four surfaces turns
@@ -72,7 +72,7 @@ function expectCap(testID: string): void {
 
 // The card column's width at 1280dp: the first ancestor of the card that
 // carries an explicit width is the two-column wrapper View ([row, gridColumn])
-// — neither the card nor the link between them declares one. Issue #970 pins
+// — neither the card nor the link between them declares one. The two-column exception in visual-language.md pins
 // the exception geometry the canon documents: 48.5% of the capped inner width.
 function columnWidthFromCard(): unknown {
   let node = getByProps(screen, { testID: "guide-card-guide-001" }).parent;
@@ -109,7 +109,7 @@ async function openCitySurface(path: "/explore" | "/city/gdansk/guides"): Promis
 
 afterEach(() => { jest.restoreAllMocks(); });
 
-describe("APR-10.b (issue #959): the canon content width on wide windows", () => {
+describe("APR-10.b: the canon content width on wide windows", () => {
   test.each([
     { surface: "/explore", testID: "scroll-explore" },
     { surface: "/city/gdansk/guides", testID: "scroll-guides" },
@@ -128,7 +128,7 @@ describe("APR-10.b (issue #959): the canon content width on wide windows", () =>
     expectCap("scroll-my");
   });
 
-  // Issue #970: the two-column guide-card grid is the fixed exception to the
+  // The canon: the two-column guide-card grid is the fixed exception to the
   // 45–75 line-length goal — the canon token content.max-width documents it
   // over this exact geometry (card column = 48.5% of the capped inner width).
   // Breaking the grid or re-widening the columns without re-documenting the
@@ -136,7 +136,7 @@ describe("APR-10.b (issue #959): the canon content width on wide windows", () =>
   test.each([
     { surface: "/explore", testID: "scroll-explore" },
     { surface: "/city/gdansk/guides", testID: "scroll-guides" },
-  ] as const)("$surface keeps the two-column card grid the #970 exception documents", async ({ surface, testID }) => {
+  ] as const)("$surface keeps the two-column card grid the canon exception documents", async ({ surface, testID }) => {
     atWidth(800);
     await openCitySurface(surface);
     const narrow = flatListProps(testID);

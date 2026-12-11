@@ -16,7 +16,7 @@ import { after, describe, it } from 'node:test';
 // same surface locally).
 // @ts-expect-error — reader.mjs has no type declarations
 import { readCatalogDoc } from '../../contracts/reader.mjs';
-import { loadCatalog, loadNearby, loadPreview } from './catalogService.ts';
+import { loadCatalog, loadNearby, loadPreview, loadGuideCardFacts } from './catalogService.ts';
 import { withWaitLimit } from '../network-wait.ts';
 import { readCatalogEnvelope } from './envelope.ts';
 import { createOriginCatalogLoader } from './loader.ts';
@@ -1023,5 +1023,191 @@ describe('G20.10 bounded catalog waits (issue #481)', () => {
     const fresh = await loadCatalog({ loader: failingLoader, sha256 }, opts, null);
     assert.equal(fresh.kind, 'error');
     assert.ok(fresh.kind === 'error' && /wait-catalog/.test(fresh.reason));
+  });
+});
+
+describe('#217 on-demand public card facts', () => {
+  const validRoute = {
+    route_id: 'guide-route-a1', version: '1', access: 'free_base',
+    duration_min: 45, cover: '/content/bundle/guide-route-a1/1/be/base/cover.webp',
+    stops: [
+      { id: 's1', position: 0, place_id: 'p1', access_tier: 'base' },
+      { id: 's2', position: 1, place_id: 'p2', access_tier: 'extended' },
+    ],
+  };
+  it('reads the exact route version and caches public facts for offline use without caching URLs', async () => {
+    const saved = new Map<string, string>();
+    const snapshot = { read: (key: string) => saved.get(key) ?? null, write: (key: string, value: string) => { saved.set(key, value); } };
+    const calls: string[] = [];
+    const deps = { sha256, snapshot, publicOrigin: 'https://catalog.test/content/',
+      loader: async (rel: string) => { calls.push(rel); return JSON.stringify(validRoute); } };
+    const expected = { durationMin: 45, stopCount: 2, coverUri: 'https://catalog.test/content/bundle/guide-route-a1/1/be/base/cover.webp' };
+    assert.deepEqual(await loadGuideCardFacts(deps, 'guide-route-a1', '1'), expected);
+    assert.deepEqual(calls, ['bundle/guide-route-a1/1/route.json']);
+    assert.ok([...saved.values()].every(value => !value.includes('https:')));
+    assert.deepEqual(await loadGuideCardFacts({ ...deps, loader: async () => { throw Error('offline'); } }, 'guide-route-a1', '1'), expected);
+    assert.equal(await loadGuideCardFacts(deps, 'guide-route-a1', '2'), null);
+  });
+  it('rejects duplicate stop IDs even when positions are distinct', async () => {
+    const route = { ...validRoute, stops: [validRoute.stops[0], { ...validRoute.stops[1], id: validRoute.stops[0].id }] };
+    const facts = await loadGuideCardFacts(
+      { sha256, loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1',
+    );
+    assert.ok(facts);
+    assert.equal(facts.stopCount, null);
+  });
+
+  it('rejects duplicate stop positions even when IDs are distinct', async () => {
+    const route = { ...validRoute, stops: [validRoute.stops[0], { ...validRoute.stops[1], position: validRoute.stops[0].position }] };
+    const facts = await loadGuideCardFacts(
+      { sha256, loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1',
+    );
+    assert.ok(facts);
+    assert.equal(facts.stopCount, null);
+  });
+
+  it('rejects a negative position in an otherwise valid route', async () => {
+    const route = { ...validRoute, stops: [{ ...validRoute.stops[0], position: -1 }] };
+    const facts = await loadGuideCardFacts(
+      { sha256, loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1',
+    );
+    assert.ok(facts);
+    assert.equal(facts.stopCount, null);
+  });
+
+  for (const [count, expected] of [[0, 0], [200, 200], [201, null]] as const) {
+    it('validates the stop count boundary: ' + count, async () => {
+      const route = { ...validRoute, stops: Array.from({ length: count }, (_, position) => ({
+        ...validRoute.stops[0], id: 's-' + position, position,
+      })) };
+      const facts = await loadGuideCardFacts(
+        { sha256, loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1',
+      );
+      assert.ok(facts);
+      assert.equal(facts.stopCount, expected);
+    });
+  }
+
+  it('rejects private covers and non-image extensions independently', async () => {
+    for (const cover of [
+      '/content/bundle/guide-route-a1/1/be/private/cover.webp',
+      '/content/bundle/guide-route-a1/1/be/base/cover.mp3',
+      '/content/bundle/guide-route-a1/1/be/base/cover.webp?size=64',
+      '/content/bundle/guide-route-a1/2/be/base/cover.webp',
+    ]) {
+      const facts = await loadGuideCardFacts({
+        sha256, publicOrigin: 'https://catalog.test/content',
+        loader: async () => JSON.stringify({ ...validRoute, cover }),
+      }, 'guide-route-a1', '1');
+      assert.ok(facts);
+      assert.equal(facts.coverUri, null, cover);
+      assert.equal(facts.stopCount, 2);
+    }
+  });
+
+  it('rejects invalid route identities and versions before reading cache or network', async () => {
+    for (const [routeId, version] of [
+      ['UPPER', '1'], ['guide-route-a1', 'v1'], ['a'.repeat(65), '1'],
+      ['guide-route-a1', '1'.repeat(65)], ['../bad', '1'], ['guide-route-a1', '../1'],
+      ['.', '1'], ['guide-route-a1', ''], ['', '1'], ['guide-route-a1', '1/2'],
+    ]) {
+      const calls: string[] = [];
+      const facts = await loadGuideCardFacts({
+        sha256,
+        loader: async rel => { calls.push(rel); return JSON.stringify({ ...validRoute, route_id: routeId, version }); },
+        snapshot: { read: key => { calls.push(key); return null; }, write: key => { calls.push(key); } },
+      }, routeId, version);
+      assert.equal(facts, null, JSON.stringify([routeId, version]));
+      assert.deepEqual(calls, [], JSON.stringify([routeId, version]));
+    }
+  });
+
+  const cacheFacts = { durationMin: 45, stopCount: 2, coverPath: 'bundle/guide-route-a1/1/be/base/cover.webp' };
+  const expectedFacts = { durationMin: 45, stopCount: 2, coverUri: 'https://catalog.test/content/' + cacheFacts.coverPath };
+  const corruptPayloads: [string, unknown][] = [
+    ['null record', null], ['array record', []], ['string record', 'bad'],
+    ['extra field', { ...cacheFacts, extra: 'unexpected' }],
+    ['missing duration', { stopCount: 2, coverPath: null }],
+    ['missing count', { durationMin: 45, coverPath: null }],
+    ['missing cover', { durationMin: 45, stopCount: 2 }],
+    ...[0, -1, 1441, 1.5, '45', true].map((durationMin): [string, unknown] =>
+      ['duration ' + JSON.stringify(durationMin), { ...cacheFacts, durationMin }]),
+    ...[-1, 201, 1.5, '2', true].map((stopCount): [string, unknown] =>
+      ['count ' + JSON.stringify(stopCount), { ...cacheFacts, stopCount }]),
+    ...[42, true, '', '../../outside.webp', 'bundle/other/1/be/base/cover.webp',
+      'bundle/guide-route-a1/2/be/base/cover.webp', 'bundle/guide-route-a1/1/be/private/cover.webp',
+      'bundle/guide-route-a1/1/be/extended/cover.webp', 'bundle/guide-route-a1/1/be/base/cover.mp3',
+      'https://outside.test/cover.webp'].map((coverPath): [string, unknown] =>
+      ['cover ' + JSON.stringify(coverPath), { ...cacheFacts, coverPath }]),
+  ];
+
+  for (const [name, payload] of corruptPayloads) {
+    it('discards corrupt card snapshot and rebuilds from network: ' + name, async () => {
+      const key = JSON.stringify(['guide-facts:v1', 'guide-route-a1', ['1']]);
+      let stored = JSON.stringify(payload);
+      let offline = true;
+      let reads = 0;
+      let writes = 0;
+      const deps = {
+        sha256, publicOrigin: 'https://catalog.test/content',
+        snapshot: {
+          read: (requested: string) => { assert.equal(requested, key); return stored; },
+          write: (requested: string, value: string) => { assert.equal(requested, key); stored = value; writes++; },
+        },
+        loader: async (rel: string) => {
+          assert.equal(rel, 'bundle/guide-route-a1/1/route.json');
+          reads++;
+          if (offline) throw Error('offline');
+          return JSON.stringify(validRoute);
+        },
+      };
+      assert.equal(await loadGuideCardFacts(deps, 'guide-route-a1', '1'), null);
+      assert.equal(reads, 1);
+      assert.equal(writes, 0);
+      offline = false;
+      assert.deepEqual(await loadGuideCardFacts(deps, 'guide-route-a1', '1'), expectedFacts);
+      assert.equal(reads, 2);
+      assert.equal(writes, 1);
+      assert.deepEqual(JSON.parse(stored), cacheFacts);
+      offline = true;
+      assert.deepEqual(await loadGuideCardFacts(deps, 'guide-route-a1', '1'), expectedFacts);
+      assert.equal(reads, 2);
+    });
+  }
+
+  it('keeps network facts usable when reading or writing snapshots fails', async () => {
+    const facts = await loadGuideCardFacts({
+      sha256, publicOrigin: 'https://catalog.test/content',
+      snapshot: { read: () => { throw Error('read failure'); }, write: () => { throw Error('write failure'); } },
+      loader: async () => JSON.stringify(validRoute),
+    }, 'guide-route-a1', '1');
+    assert.deepEqual(facts, expectedFacts);
+  });
+
+  it('accepts a complete cached projection with nullable fields and legal boundaries', async () => {
+    for (const payload of [
+      { durationMin: null, stopCount: null, coverPath: null },
+      { durationMin: 1, stopCount: 0, coverPath: null },
+      { durationMin: 1440, stopCount: 200, coverPath: null },
+    ]) {
+      let reads = 0;
+      const result = await loadGuideCardFacts({
+        sha256,
+        snapshot: { read: () => JSON.stringify(payload), write: () => assert.fail('unexpected write') },
+        loader: async () => { reads++; throw Error('unexpected network'); },
+      }, 'guide-route-a1', '1');
+      assert.deepEqual(result, { durationMin: payload.durationMin, stopCount: payload.stopCount, coverUri: null });
+      assert.equal(reads, 0);
+    }
+  });
+
+  it('rejects foreign route documents and private or external cover references', async () => {
+    const read = (route: unknown) => loadGuideCardFacts({ sha256, publicOrigin: 'https://catalog.test/content', loader: async () => JSON.stringify(route) }, 'guide-route-a1', '1');
+    assert.equal(await read({ ...validRoute, route_id: 'foreign' }), null);
+    for (const cover of ['https://outside.test/a.webp','/content/bundle/guide-route-a1/1/../a.webp','/content/bundle/guide-route-a1/1/be/extended/a.webp','/content/bundle/other/1/a.webp','/content/bundle/guide-route-a1/1/%2e%2e/a.webp']) {
+      assert.equal((await read({ ...validRoute, cover }))?.coverUri, null, cover);
+    }
+    assert.equal((await read({ ...validRoute, stops: [...validRoute.stops, { id: 'bad' }] }))?.stopCount, null);
+    assert.equal(await loadGuideCardFacts({ sha256, loader: async () => { throw Error('offline'); } }, 'guide-route-a1', '1'), null);
   });
 });

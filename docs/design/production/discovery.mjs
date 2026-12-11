@@ -89,6 +89,8 @@ function chipGroup(iconName, label, chips) {
   return el('div', { className: 'group' }, icon(iconName, 20), row);
 }
 
+const headerReview = window.location.hash === '#header-214';
+
 await mountBoard({
   controls: [
     { id: 'view', label: 'Стан', options: [
@@ -97,7 +99,7 @@ await mountBoard({
     ] },
     { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
   ],
-  stringIds: STRING_IDS,
+  stringIds: headerReview ? [...STRING_IDS, 'native.chrome.back'] : STRING_IDS,
   async build({ body, state, strings, say }) {
     const [index, route] = await content;
     const locale = state.locale;
@@ -122,7 +124,7 @@ await mountBoard({
 
     const page = openPage(body, {
       title: t('title'),
-      backLabel: t('back'),
+      backLabel: headerReview ? strings['native.chrome.back'] : t('back'),
       backText: 'Назад: вяртанне на экран горада. Прагулка і гук не мяняюцца.',
       walkLabel: state.walk === 'yes' ? t('walk') : null,
       cacheText: state.view === 'offline' ? t('cache') : null,

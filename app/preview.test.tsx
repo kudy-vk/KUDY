@@ -406,7 +406,8 @@ describe("guide preview surface (G06.01.b)", () => {
       { initialUrl: "/route/guide-route-a1?from=rubric" },
     );
     expect(await screen.findByTestId("btn-preview-back")).toBeTruthy();
-    expect(within(screen.getByTestId("btn-preview-back")).getByText("Назад")).toBeTruthy();
+    expect(screen.getByTestId("btn-preview-back").props.accessibilityLabel).toBe("Назад");
+    expect(within(screen.getByTestId("btn-preview-back")).queryByText("Назад")).toBeNull();
   });
 
   test("a route the catalog does not name renders the honest unavailable state", async () => {
