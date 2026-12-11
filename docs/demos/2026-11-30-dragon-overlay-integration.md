@@ -73,7 +73,7 @@ Reanimated.
 | Люстэрка перагортае ўсю фігурку разам — каментар групы `dragon-mirror` | M19 — люстэрка выключана | К «the mirror flips the whole figure as one group»; К «every scene carries its mockup mouth…»; Э «the demo build shows the trigger row and plays the…» |
 | Адзін знешні кантэйнер рухае ўсю фігурку — галава, рот і лапы не раз'язджаюцца — загаловак кампанента; каментар кантэйнера `dragon-figure` | M24 — фігурка без трансфарма кантэйнера | М «one frame re-renders the pose container alone…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
 | Дзве лапы, без рук і крылаў (буйны план) — README набору (anatomy note) | M27 — трэцяя лапа | К «the figure is one Svg with the manifest viewBox and the…»; К «the rendered nodes follow the manifest order…»; К «the mouth switches between the three prepared…»; К «the icon-space layers carry the source SVG's conversion…»; Э «the demo build shows the trigger row and plays the…» |
-| Лапы пропускаюцца разам — загаловак кампанента | M25 — правая лапа застаецца без лапак | К «the rendered nodes follow the manifest order…»; К «the chin stays solid without paws and the legs both…»; К «the head-only overlay renders the figure without legs…»; Э «the demo build shows the trigger row and plays the…» |
+| Лапы пропускаюцца разам — загаловак кампанента | M25 — правая лапа рэндэрыцца і пры схаваных лапах | К «the rendered nodes follow the manifest order…»; К «the chin stays solid without paws and the legs both…»; К «the head-only overlay renders the figure without legs…»; Э «the demo build shows the trigger row and plays the…» |
 | Падбародак суцэльны: адзін замкнёны контур без выраза — README набору; каментар слаёў лапак | M03 — выраз у падбародку | К «the chin stays solid without paws and the legs both…»; К «every layer and mouth is the accepted set's data,…»; К «the head-only overlay renders the figure without legs…» |
 | Слаі з іканкавай прастары нясуць пераўтварэнне зыходнага SVG даслоўна (зрух + перагортванне + маштаб 0.2); слаі, намаляваныя ў скрынцы 1024, — без яго — загаловак `components/dragon-overlay-paths.ts`; маніфест `assets/kudy-splash/dragon-paths.json` | M63 — перагортванне ў пераўтварэнні іканкавай прастары прыбранае (scale 0.2 -0.2 → 0.2 0.2); M63b — зрух у пераўтварэнні іканкавай прастары прыбраны (translate 0 1024 → 0 0) | К «every layer and mouth is the accepted set's data,…»; К «the icon-space layers carry the source SVG's conversion…» |
 | Дадзеныя слаёў і ротаў — даслоўная копія кампанентаў прынятага набору: кожны кантур, тон і таўшчыня абводкі — загаловак `components/dragon-overlay-paths.ts`; файлы набору `option-a-components/*.svg` | M94 — кантур твару зменены (адна лічба ў d); M95 — тон сківіцы і падбародка заменены (#e4bd8f→#ff00ff); M96 — таўшчыня абводкі вачэй 45→40; M97 — колер зрачкаў заменены (#432315→#000000); M98 — кантур усмешкі зменены (адна лічба ў d) | К «every layer and mouth is the accepted set's data,…»; К «the figure is one Svg with the manifest viewBox and the…» |
@@ -124,7 +124,7 @@ Reanimated.
 
 | Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
 |---|---|---|
-| Бурбалка прывязана да скрынкі фігуркі, а не да доляй экрана — `docs/design/brand/decisions.md` DR3; каментар `SPEECH_ANCHORS` | M44 — бурбалка па долях экрана | К «the bubble hugs the figure…» |
+| Бурбалка прывязана да скрынкі фігуркі, а не да доляў экрана — `docs/design/brand/decisions.md` DR3; каментар `SPEECH_ANCHORS` | M44 — бурбалка па долях экрана | К «the bubble hugs the figure…» |
 | Бурбалка сакрэту — злёгку над галавой — DR3; каментар `SPEECH_ANCHORS` | M45 — бурбалка сакрэту адарвана ад галавы | К «the bubble hugs the figure…» |
 | Бурбалка радасці — злёгку над галавой — DR3; каментар `SPEECH_ANCHORS` | M47 — бурбалка радасці прылягае да галавы | К «the bubble hugs the figure…» |
 | Бурбалка справа ад фігуркі мацуецца левым краем — каментар `SPEECH_ANCHORS` | M46 — левы анкер бурбалкі з'яўлення зрушаны | К «the bubble hugs the figure…» |
@@ -134,7 +134,7 @@ Reanimated.
 | Каробкі бурбалкі і знакаў — памеры мака (`.speech`, `.secret-marker`, `.shock-mark`) — маца `body-options.html` | M120 — радыус бурбалкі 15→20; M120b — падзапар бурбалкі 9→12; M120c — памер слоў 23→26; M120d — абводка знаходкі 2→4; M120e — гліф знаходкі 29→31; M120f — кольца свячэння 10→6; M120g — радыус «?!» 12→16; M120h — гліф «?!» 34→30; M120i — падзапар «?!» 7→9 | К «the bubble and the marks keep the mockup's box…» |
 | Тон бурбалкі — фікаваны святлы тон прынятага арту, незалежны ад тэмы — каментар тонаў; design-QA (кантролі канона) | M49 — тон бурбалкі заменены | К «the marks sit on the mockup's spots and keep the…»; К «the bubble rises into its place and carries its tail…»; К «the bubble hugs the figure…» |
 | Рэпліка ўсплывае: зрух бурбалкі — узлёт з мадэлі (9u → 0 за 350 мс) — каментар `SpeechBubble`; мака `say` | M74 — узлёт рэплікі на ўзроўні рэндэру прыбраны (translateY 0); M110 — узлёт рэплікі даўжэйшы (350→500 мс) | К «the bubble rises into its place and carries its tail…»; К «invite peeks from below on the mockup's beat and…»; К «curious enters from the right on its own beat»; К «cheer uses the bigger plan from below»; К «the secret chain plays the mockup's beats…» |
-| Кожная сцэна — са сваёй рэплікай; словы жывуць па-за SVG, і люстэрка іх не закранаецца — кантракт дамена `native.dragon`; загаловак кампанента | M106 — «цікаўнасць» гаворыць рэплікай радасці; M118 — словы ўнутры SVG фігуркі; M119 — словы бурбалкі люстэркаваныя (scaleX −1) | К «every scene renders its own replica, outside the SVG…»; К «the bubble rises into its place and carries its tail…» |
+| Кожная сцэна — са сваёй рэплікай; словы жывуць па-за SVG, і люстэрка іх не закранае — кантракт дамена `native.dragon`; загаловак кампанента | M106 — «цікаўнасць» гаворыць рэплікай радасці; M118 — словы ўнутры SVG фігуркі; M119 — словы бурбалкі люстэркаваныя (scaleX −1) | К «every scene renders its own replica, outside the SVG…»; К «the bubble rises into its place and carries its tail…» |
 | Хвосцік бурбалкі — трыкутнік у тоне бурбалкі пад левым краем (25u ад яго, 8u ніжэй) — каментар `SpeechBubble`; мака `.speech::after` | M75 — хвосцік бурбалкі прыбраны; M76 — хвосцік бурбалкі ў чужым тоне; M77 — хвосцік бурбалкі зрушаны да правага краю (25→250u); M78 — форма хвосціка заменена | М «one frame re-renders the pose container alone…»; К «the bubble rises into its place and carries its tail…» |
 | Чарніла маўлення — `#743d25` — маца `.speech` | M80 — тон чарніла маўлення заменены (#743d25→#0000ff) | М «the mount renders the overlay and stays…» |
 | Чарніла знакаў — `#8c5b16` — каментар тонаў; маца `.secret-marker` | M79 — тон чарніла знакаў заменены (#8c5b16→#0000ff) | К «the marks sit on the mockup's spots and keep the…» |
@@ -149,7 +149,7 @@ Reanimated.
 | Маўленне — live region `polite` — design-QA (TalkBack) | M34 — бурбалка без live region | М «the mount renders the overlay and stays…» |
 | Фігурка — дэкарацыя: `Svg` — не элемент доступу — design-QA (TalkBack) | M35 — Svg фігуркі даступны чытальніку | М «the mount renders the overlay and stays…» |
 | Знакі «✦» і «?!» схаваныя ад экраннага чытальніка — пропы маркера і знака | M36 — знаходка бачная чытальніку | К «the secret stage renders follow the frame time…» |
-| Словы — згенераваны каталог: кожная лакаль адказвае сваім наборам, невядомая — беларускім; накладка і дэма-пілы гавораць на мове інтэрфейсу — каментар `dragonStrings`; радкі мацавання ў `app/menu.tsx` | M16 — локаць pl маўкліва падае ў be; M100 — мацаванне накладкі гаворыць толькі па-беларуску (лакаль зашытая); M101 — дэма-пілы падпісаныя толькі па-беларуску (лакаль зашытая) | К «every complete locale renders its own non-empty replica…»; Э «the overlay and the demo pills speak the UI locale» |
+| Словы — згенераваны каталог: кожная лакаль адказвае сваім наборам, невядомая — беларускім; накладка і дэма-пілы гавораць на мове інтэрфейсу — каментар `dragonStrings`; радкі мацавання ў `app/menu.tsx` | M16 — лакаль pl маўкліва падае ў be; M100 — мацаванне накладкі гаворыць толькі па-беларуску (лакаль зашытая); M101 — дэма-пілы падпісаныя толькі па-беларуску (лакаль зашытая) | К «every complete locale renders its own non-empty replica…»; Э «the overlay and the demo pills speak the UI locale» |
 
 **Трыгеры і крама (DR2)**
 
@@ -163,7 +163,7 @@ Reanimated.
 | Лапы ёсць па змаўчанні — кантракт `show(kind, opts)` | M42 — лапы па змаўчанні выключаны | М «the trigger store restarts a playing reaction and…»; Э «the demo build shows the trigger row and plays the…» |
 | Мацаванне перадае сцяг лапак накладцы — каментар мацавання | M43 — мацаванне ігнаруе сцяг лапак | Э «the demo build shows the trigger row and plays the…» |
 | Кнопка «галава без лап» выклікае рэакцыю без лап — каментар дэма-стужкі | M58 — кнопка «галава без лап» з лапамі | Э «the demo build shows the trigger row and plays the…» |
-| Дэма-пілы выклікаюць свае сцэны з лапамі і падпісаны словамі каталога для сваёй сцэны — тамсама | M62 — дэма-кнопка выклікае чужую рэакцыю; M87 — піл «Выглянуў справа» выклікае радасць; M88 — піл «Узрадаваўся» выклікае цікавасць; M89 — падпісы пілоў «Выглянуў справа» і «Узрадаваўся» памяняныя месцамі; M107 — піл «Узрадаваўся» — сцэна без лап | Э «the demo build shows the trigger row and plays the…»; Э «the overlay and the demo pills speak the UI locale» |
+| Дэма-пілы выклікаюць свае сцэны з лапамі і падпісаны словамі каталога для сваёй сцэны — тамсама | M62 — дэма-кнопка выклікае чужую рэакцыю; M87 — піл «Выглянуў справа» выклікае радасць; M88 — піл «Узрадаваўся» выклікае цікаўнасць; M89 — падпісы пілоў «Выглянуў справа» і «Узрадаваўся» памяняныя месцамі; M107 — піл «Узрадаваўся» — сцэна без лап | Э «the demo build shows the trigger row and plays the…»; Э «the overlay and the demo pills speak the UI locale» |
 
 **Мацаванне накладкі і дэма-стужка**
 
@@ -182,7 +182,7 @@ Reanimated.
 
 | Правіла (дзе запісана) | Мутацыя ў часовай копіі | Тэст, які падае |
 |---|---|---|
-| Тэст з фейк-таймерамі размацоўвае дрэва да пераходу на сапраўдныя таймеры — каментар гарда ў `app/dragon-overlay-menu.test.tsx` (#568) | M21 — стары цела тэста гадзінніка пад гвардам | суіта падае ў `afterAll` — гвард здароўя воркера |
+| Тэст з фейк-таймерамі размацоўвае дрэва да пераходу на сапраўдныя таймеры — каментар гарда ў `app/dragon-overlay-menu.test.tsx` (#568) | M21 — старое цела тэста гадзінніка пад гвардам | суіта падае ў `afterAll` — гвард здароўя воркера |
 
 ## Раўнд 5 рэв'ю (2026-12-05)
 
@@ -231,7 +231,7 @@ Tests:       25 skipped, 1 passed, 26 total
 ```
 
 Кожная сцэна гаворыць сваю рэпліку; словы жывуць па-за SVG, і люстэрка
-«цікаўнасці» іх не закранаецца.
+«цікаўнасці» іх не закранае.
 
 ```bash
 npx jest components/dragon-overlay.test.tsx -t "box metrics" 2>&1 | grep -E "^PASS|Tests:" | sed -E 's/ \([0-9.]+ s\)$//'
@@ -281,6 +281,16 @@ Tests:       25 skipped, 1 passed, 26 total
 «Тоны дракона — токены» (раздзел «Правілы накладкі ↔ тэст, які падае на
 адкат»). Кадры гэтага коду на прыладзе — у раздзеле «Кадры з рэальнай
 прылады».
+
+Праверка спасылак на issue (`test/product-zone-hygiene.test.mjs`: ланцуг
+лічбаў пасля `#` вышэйшы за бягучы нумар — памылка) спыніла поўны
+`ci:local` на злітым дрэве: каментар над новым сцвярджэннем нёс літарал
+колару з шасці лічбаў, і шукальнік прачытаў яго як нумар issue. Каментар
+перапісаны так, што называе толькі токен (`dragonTones.artShadow`) — код
+і сцвярджэнні не змяніліся. Тады ж у табліце выпраўлены шэсць моўных
+памылак з ранніх раўндаў («лакаль», «да доляў экрана», «люстэрка іх не
+закранае», «цікаўнасць», «старое цела», «правая лапа рэндэрыцца і пры
+схаваных лапах»).
 
 ## Раўнд 4 рэв'ю (знаходка 2026-12-04, выпраўленні 2026-12-05)
 
