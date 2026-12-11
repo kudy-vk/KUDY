@@ -471,6 +471,10 @@ test("the marks sit on the mockup's spots and keep the accepted set's tones", as
   expect(flatStyle(findingGlyph).color).toBe("#8c5b16");
   expect(flatStyle(shockGlyph).color).toBe("#8c5b16");
   expect(shockStyle.backgroundColor).toBe("#faf7f2");
+  // The mock's shadow ink of both boxes (box-shadow … #332417): the one
+  // token dragonTones.artShadow.
+  expect(shockStyle.shadowColor).toBe("#332417");
+  expect(flatStyle(screen.getByTestId("dragon-speech")).shadowColor).toBe("#332417");
   // The glyphs are user-facing Text: they scale no further than the canon's
   // big-text factor (G06.05 — ScaledText, never the raw Text).
   for (const glyph of [findingGlyph, shockGlyph]) {

@@ -37,7 +37,7 @@ import type { DragonReactionKind, DragonStrings } from "../contracts/ui-message-
 import { ease, segment } from "./animation-ease";
 import { DRAGON_LAYERS, DRAGON_MOUTHS, DRAGON_LAYER_ORDER, DRAGON_MOUTH_AFTER, type DragonLayerName, type DragonMouthName, type DragonVectorPath } from "./dragon-overlay-paths";
 import { DRAGON_STRINGS } from "./dragon-strings.generated";
-import { tokens } from "./design-tokens";
+import { dragonTones, tokens } from "./design-tokens";
 import { ScaledText } from "./scaled-text";
 
 // The words are the generated projection of the canonical records plus the
@@ -362,13 +362,14 @@ export const DragonFigure = memo(function DragonFigure({
 });
 
 // The mockup's fixed art tones (the bubble and marks sit on the light map
-// art like the menu's medallions — theme-independent by the same note).
-const bubble = "#faf7f2";
-const dragonInk = "#743d25";
-const markInk = "#8c5b16";
-const markerBg = "#fff3c8";
-const markerRim = "#bd852c";
-const markerGlow = "#eec66b";
+// art like the menu's medallions — theme-independent by the same note) — the
+// dragon tokens of components/design-tokens.ts.
+const bubble = dragonTones.bubble;
+const dragonInk = dragonTones.dragonInk;
+const markInk = dragonTones.markInk;
+const markerBg = dragonTones.markerBg;
+const markerRim = dragonTones.markerRim;
+const markerGlow = dragonTones.markerGlow;
 
 function SpeechBubble({
   left,
@@ -402,7 +403,7 @@ function SpeechBubble({
     borderRadius: 15 * u,
     paddingVertical: 9 * u,
     paddingHorizontal: 12 * u,
-    shadowColor: "#332417",
+    shadowColor: dragonTones.artShadow,
     shadowOpacity: 0.17,
     shadowRadius: 7,
     shadowOffset: { width: 0, height: 2 },
@@ -549,7 +550,7 @@ export function DragonOverlay({
             borderRadius: 12 * u,
             paddingHorizontal: 7 * u,
             paddingVertical: 3 * u,
-            shadowColor: "#332417",
+            shadowColor: dragonTones.artShadow,
             shadowOpacity: 0.25,
             shadowRadius: 4,
             shadowOffset: { width: 0, height: 1 },
