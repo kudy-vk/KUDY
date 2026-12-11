@@ -829,6 +829,10 @@ test("the bubble and the marks keep the mockup's box metrics", async () => {
   const shockGlyph = flatStyle(within(shock).getByText("?!"));
   expect(shockGlyph.fontSize).toBeCloseTo(34 * u, 6);
   expect(shockGlyph.fontWeight).toBe("700");
+  // The figure has no shadow of its own — the mockup's .dragon carries
+  // drop-shadow(0 7px 6px #321b1338) (a departure put to the owner, the
+  // module note).
+  expect(flatStyle(screen.getByTestId("dragon-figure")).shadowColor).toBeUndefined();
 });
 
 test("every complete locale renders its own non-empty replica set, unknown falls back to be", () => {
