@@ -9,7 +9,7 @@ import { CityPanorama } from "../components/city-panorama";
 import { LanguageOnboardingSheet } from "../components/language-onboarding-sheet";
 import { HomeMapMenu, cityMenuConfig } from "../components/city-map-menu";
 import { DragonOverlayMount, dragonStrings } from "../components/dragon-overlay";
-import { tokens } from "../components/design-tokens";
+import { dragonTones, tokens } from "../components/design-tokens";
 import { PressableSurface } from "../components/pressable-surface";
 import { ScaledText } from "../components/scaled-text";
 import { useScreenStyles } from "../components/screen-styles";
@@ -174,6 +174,6 @@ const styles = StyleSheet.create({
   // The demo trigger pills (EXPO_PUBLIC_DEMO_MODE only): they float over the
   // heading strip, taps pass between them to the screen below.
   demoTriggers: { position: "absolute", left: 12, right: 12, flexDirection: "row", flexWrap: "wrap", gap: 6, zIndex: 20 },
-  demoTrigger: { borderRadius: 999, borderWidth: 1, borderColor: tokens.colorLine, backgroundColor: "rgba(250,247,242,0.92)", paddingHorizontal: 10, paddingVertical: 5 },
+  demoTrigger: { borderRadius: 999, borderWidth: 1, borderColor: tokens.colorLine, backgroundColor: dragonTones.demoPillBg, paddingHorizontal: 10, paddingVertical: 5 },
   demoTriggerText: { color: tokens.colorInk, fontSize: 12 },
 });

@@ -136,7 +136,16 @@ test("one frame re-renders the pose container alone — the host screen and the 
   expect(rendersOf("dragon-figure-svg")).toBe(1);
   const pose = (): string => JSON.stringify(flatStyle(screen.getByTestId("dragon-figure")).transform);
   const poseAtTrigger = pose();
-  await act(async () => { jest.advanceTimersByTime(160); });
+  // The clock samples at the model's rate — one step every 32 ms — through
+  // the whole 720 ms entrance, each step in its own act: the figure takes at
+  // least eighteen different poses on the way (a fixed 150 ms pause between
+  // steps would give five).
+  const poses = new Set<string>([poseAtTrigger]);
+  for (let step = 0; step < 45; step += 1) {
+    await act(async () => { jest.advanceTimersByTime(16); });
+    poses.add(pose());
+  }
+  expect(poses.size).toBeGreaterThanOrEqual(18);
   // The frame advanced inside the mount …
   expect(pose()).not.toBe(poseAtTrigger);
   // … and the host rendered neither for the trigger nor for a sample.
@@ -146,6 +155,38 @@ test("one frame re-renders the pose container alone — the host screen and the 
   expect(svgRenders.mock.calls.length).toBeGreaterThan(svgRendersAtTrigger);
   // … and not the figure's tree: still the trigger's single render.
   expect(rendersOf("dragon-figure-svg")).toBe(1);
+  await act(async () => { dismissDragonReaction(); });
+  expect(screen.queryByTestId("dragon-overlay")).toBeNull();
+});
+
+// A trigger restarts cleanly through the nonce (the controller's note): the
+// same scene's trigger pressed again while it plays starts the scene over —
+// the nonce grows and the figure is back on its start pose. Revert check: a
+// store that ignores a trigger for the scene already playing leaves the
+// figure mid-entrance.
+test("a repeat of the playing scene's trigger restarts it from the start pose", async () => {
+  jest.useFakeTimers();
+  const { width, height } = Dimensions.get("window");
+  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" />);
+  const pose = (): string => JSON.stringify(flatStyle(screen.getByTestId("dragon-figure")).transform);
+  await act(async () => { showDragonReaction("invite"); });
+  const startPose = JSON.stringify([
+    { translateX: (-55 / 344) * width },
+    { translateY: (220 / 618) * height },
+    { rotate: "0deg" },
+    { scale: 1 },
+  ]);
+  expect(pose()).toBe(startPose);
+  await act(async () => { jest.advanceTimersByTime(160); });
+  expect(pose()).not.toBe(startPose);
+  const nonceBefore = dragonOverlayStore.getState().nonce;
+  // One async act turns both the store commit and its scheduler flush.
+  await act(async () => { showDragonReaction("invite"); });
+  expect(dragonOverlayStore.getState().nonce).toBe(nonceBefore + 1);
+  expect(pose()).toBe(startPose);
+  // … and the restarted scene plays on from there.
+  await act(async () => { jest.advanceTimersByTime(32); });
+  expect(pose()).not.toBe(startPose);
   await act(async () => { dismissDragonReaction(); });
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });

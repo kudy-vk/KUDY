@@ -27,6 +27,19 @@
 // the replica without the fly-through (the README's note).
 // The whole layer is pointerEvents="none": it never shifts the host screen
 // and never intercepts its taps.
+//
+// Where the code departs from the accepted motion (body-options.html) —
+// recorded as a pending owner decision (decisions.md, DR4; review #622):
+// every segment steps with the shared smoothstep where the mockup runs
+// cubic-bezier(.2,1.3,.4,1) with an overshoot; the breath is a ±1.5 % sine
+// that dips below 1 and also plays in the secret scene, where the mockup
+// breathes 1 → 1.015 → 1 in the three entrance scenes only; the bubble's
+// tail is 10×9u at 25u/8u where the mockup's ::after is 20×10 px at 9 px;
+// the finding's glow is a 10u band inside the disc where the mockup's
+// box-shadow ring spreads 10 px outside it; the ✦ glyph is weight 600
+// where the mockup's is normal; the box shadows carry half the mockup's
+// blur and offset. The scene boxes, the bubble anchors and the beats are
+// the mockup's.
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Ellipse, G, Path } from "react-native-svg";
@@ -458,11 +471,11 @@ export function DragonOverlay({
   // inside the screen by arithmetic: a right-anchored bubble's left edge is
   // its right edge minus the mockup width — 227u − 210u = 17u for the secret,
   // 198u − 180u = 18u for the curious — clear of the 12u margin on any width
-  // (every term scales with it). The placement test pins those anchors; no
-  // runtime cap is needed.
+  // (every term scales with it), and the left-anchored bubbles sit at 122u
+  // and 43.5u. The placement test pins those anchors; no runtime cap exists.
   const rightOfFigure = speechAnchor.rightOfFigure;
   const speechRight = rightOfFigure === null ? 0 : width - (figureLeft + rightOfFigure * figureWidth);
-  const speechLeft = Math.max(12 * u, figureLeft + (speechAnchor.leftOfFigure ?? 0) * figureWidth);
+  const speechLeft = figureLeft + (speechAnchor.leftOfFigure ?? 0) * figureWidth;
   const speechBottom = figureTopPx + speechAnchor.aboveFigure * figureWidth;
   const speechMaxWidth = speechAnchor.maxWidthFraction * width;
   const figureTransform: StyleProp<ViewStyle> = {

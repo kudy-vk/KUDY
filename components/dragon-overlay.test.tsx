@@ -67,7 +67,7 @@ test("the figure is one Svg with the manifest viewBox and the manifest layer ord
   expect(paths[paths.length - 2].props.d).toBe((DRAGON_LAYERS.legRight[0].d as string));
   expect(paths[paths.length - 1].props.d).toBe((DRAGON_LAYERS.legRight[1].d as string));
   // The art tones stay the accepted set's: pinned at the data source (the
-  // rendered pixels are verified on the emulator frames).
+  // rendered pixels are verified on the device frames).
   expect(DRAGON_LAYERS.chin[0].fill).toBe("#e4bd8f");
   expect(DRAGON_LAYERS.legLeft[0].fill).toBe("#a85f35");
   expect(DRAGON_MOUTHS.smile[0].stroke).toBe("#2e150b");
@@ -253,14 +253,24 @@ test("invite peeks from below on the mockup's beat and settles breathing", () =>
   // into the entrance it has covered smoothstep(0.25) = 0.15625 of the way —
   // a linear ease would already be at 0.25.
   expect(dragonFramePose("invite", 180, W, H).figureTranslateY).toBeCloseTo((220 / 618) * H * (1 - 0.15625), 6);
-  // The breathing hold scales past 1 after the peek settles.
+  // The breathing hold scales past 1 after the peek settles — up to the
+  // mockup's 1.015 at the first peak, 750 ms on (the sine around 1 is a
+  // departure, see the module note).
   expect(settled.figureScale).toBeGreaterThan(1);
+  expect(dragonFramePose("invite", 720 + 750, W, H).figureScale).toBeCloseTo(1.015, 6);
   // The speech arrives with its own beat: hidden before, risen in after.
   expect(dragonFramePose("invite", 700, W, H).speechOpacity).toBe(0);
   expect(dragonFramePose("invite", 1_070, W, H).speechOpacity).toBe(1);
   expect(dragonFramePose("invite", 700, W, H).speechRisePx).toBeGreaterThan(
     dragonFramePose("invite", 1_070, W, H).speechRisePx,
   );
+  // The words fade in and rise on the shared smoothstep: a quarter into
+  // their rise they are at smoothstep(0.25) = 0.15625 — a linear fade would
+  // be at 0.25 — and the bubble still sits 9 × (1 − 0.15625) px below its
+  // place.
+  const rising = dragonFramePose("invite", 720 + 87.5, W, H);
+  expect(rising.speechOpacity).toBeCloseTo(0.15625, 6);
+  expect(rising.speechRisePx).toBeCloseTo(9 * (1 - 0.15625), 6);
 });
 
 test("curious enters from the right on its own beat", () => {
@@ -329,6 +339,21 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   expect(dragonFramePose("secret", 980, W, H).figureTranslateY).toBeCloseTo(0, 0);
   expect(dragonFramePose("secret", 979, W, H).figureTranslateX).toBeGreaterThan(0);
   expect(dragonFramePose("secret", 981, W, H).figureTranslateX).toBeLessThan(0);
+  // The slide-in runs on the same smoothstep: a quarter of its way (710 ms)
+  // the dragon has covered smoothstep(0.25) = 0.15625 of both offsets.
+  const sliding = dragonFramePose("secret", 710, W, H);
+  expect(sliding.figureTranslateX).toBeCloseTo(240 * (1 - 0.15625), 6);
+  expect(sliding.figureTranslateY).toBeCloseTo(-35 * (1 - 0.15625), 6);
+  // The recoil's middle segment (40% → 65%) carries the pose to the rest
+  // keyframe on that curve: halfway (1070 ms) it is smoothstep(0.4) = 0.352
+  // of the way there — rotation, scale and both offsets — and one
+  // millisecond before 65% the rotation has arrived.
+  const midway = dragonFramePose("secret", 1_070, W, H);
+  expect(midway.figureRotate).toBeCloseTo(-9 * 0.352, 6);
+  expect(midway.figureScale).toBeCloseTo(1 + 0.1 * 0.352, 6);
+  expect(midway.figureTranslateX).toBeCloseTo(-12 * 0.352, 6);
+  expect(midway.figureTranslateY).toBeCloseTo(7 * 0.352, 6);
+  expect(dragonFramePose("secret", 1_204, W, H).figureRotate).toBeCloseTo(-9, 2);
   // The dragon enters on 620–1520: 65% of the recoil is the rest pose …
   const rest = dragonFramePose("secret", 1_205, W, H);
   expect(rest.figureTranslateX).toBeCloseTo(-12, 0);
@@ -346,10 +371,19 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   const settledScale = dragonFramePose("secret", 1_520, W, H).figureScale;
   expect(dragonFramePose("secret", 2_270, W, H).figureScale).toBeGreaterThan(settledScale);
   expect(dragonFramePose("secret", 3_020, W, H).figureScale).toBeCloseTo(settledScale, 10);
+  // … at the mockup's amplitude: the first peak is the end pose's scale
+  // times 1.015.
+  expect(dragonFramePose("secret", 2_270, W, H).figureScale).toBeCloseTo(1.05 * 1.015, 6);
   // The shock mark pops between the recoil and the replica.
   expect(dragonFramePose("secret", 1_100, W, H).shockOpacity).toBe(0);
   expect(dragonFramePose("secret", 1_465, W, H).shockScale).toBeGreaterThan(1.2);
   expect(dragonFramePose("secret", 1_600, W, H).shockScale).toBeCloseTo(1, 2);
+  // Both pops peak at the keyframe's 70% — scale 1.25 exactly there — and
+  // settle from it: at 85% each is halfway back (1.125).
+  expect(dragonFramePose("secret", 150 + 0.7 * 650, W, H).markerScale).toBeCloseTo(1.25, 6);
+  expect(dragonFramePose("secret", 1_150 + 0.7 * 450, W, H).shockScale).toBeCloseTo(1.25, 6);
+  expect(dragonFramePose("secret", 150 + 0.85 * 650, W, H).markerScale).toBeCloseTo(1.125, 6);
+  expect(dragonFramePose("secret", 1_150 + 0.85 * 450, W, H).shockScale).toBeCloseTo(1.125, 6);
   // The replica is the last beat — after the recoil has settled.
   expect(dragonFramePose("secret", 1_500, W, H).speechOpacity).toBe(0);
   expect(dragonFramePose("secret", 1_870, W, H).speechOpacity).toBe(1);
@@ -384,6 +418,11 @@ test("the reaction exits after its hold and the sample windows cover only the mo
   const exiting = dragonFramePose("invite", 5_320, W, H);
   expect(exiting.exitDropPx).toBeGreaterThan(0);
   expect(exiting.overlayOpacity).toBeLessThan(1);
+  // … on the same smoothstep: a quarter into the exit the layer has faded
+  // and dropped by smoothstep(0.25) = 0.15625 of the way.
+  const exitingEarly = dragonFramePose("invite", 5_200 + 60, W, H);
+  expect(exitingEarly.overlayOpacity).toBeCloseTo(1 - 0.15625, 6);
+  expect(exitingEarly.exitDropPx).toBeCloseTo(0.12 * H * 0.15625, 6);
   expect(nextDragonSampleMs("invite", 0)).toBe(32);
   expect(nextDragonSampleMs("invite", 719)).toBe(720);
   expect(nextDragonSampleMs("invite", 1_070)).toBe(1_102);
@@ -552,10 +591,12 @@ test("the bubble rises into its place and carries its tail under the left edge",
   );
   const { speech, tail, triangle } = speechParts();
   expect(flatStyle(speech).transform).toEqual([{ translateY: 0 }]);
-  // The tail: the one small Svg inside the bubble — the mockup's triangle
-  // (10 wide, 9 tall) in the bubble's tone, 25u along the left edge and 8u
-  // below the bubble (one unit overlaps it, so no seam shows). The jest
-  // host hands a colour to a node as its ARGB payload.
+  // The tail: the one small Svg inside the bubble — the implementation's
+  // triangle (10 wide, 9 tall; the mockup's ::after is 20×10 px at 9 px — a
+  // departure put to the owner, see the module note) in the bubble's tone,
+  // 25u along the left edge and 8u below the bubble (one unit overlaps it,
+  // so no seam shows). The jest host hands a colour to a node as its ARGB
+  // payload.
   expect(svgNodes(speech, "RNSVGSvgView")).toHaveLength(1);
   expect(svgNodes(tail)).toHaveLength(1);
   expect(triangle.props.d).toBe("M0 0 L10 0 L2 9 Z");
@@ -678,8 +719,10 @@ test("the bubble and the marks keep the mockup's box metrics", async () => {
   const words = flatStyle(within(screen.getByTestId("dragon-speech")).getByText(dragonStrings("en").secret));
   expect(words.fontSize).toBeCloseTo(23 * u, 6);
   expect(words.lineHeight).toBeCloseTo(26 * u, 6);
-  // .secret-marker: a 48 px disc with a 2 px rim and a 29 px glyph, inside a
-  // 10 px glow ring.
+  // .secret-marker: a 48 px disc with a 2 px rim and a 29 px glyph. The glow
+  // is the implementation's — a 10u band inside the disc where the mockup's
+  // box-shadow ring spreads 10 px outside it (a departure put to the owner,
+  // see the module note).
   const marker = screen.getByTestId("dragon-marker");
   const markerStyle = flatStyle(marker);
   expect(markerStyle.width).toBeCloseTo(48 * u, 6);

@@ -167,6 +167,9 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     // The pills speak the interface's font — Caveat stays the dragon's voice alone.
     const pillWords = within(screen.getByTestId("btn-dragon-demo-invite")).getByText(/./);
     expect(flatStyle(pillWords).fontFamily).not.toBe(tokens.fontFamilyDragon);
+    // … and sit on the bubble's tone with transparency — the demo token, not
+    // a colour literal in the screen.
+    expect(flatStyle(screen.getByTestId("btn-dragon-demo-invite")).backgroundColor).toBe("rgba(250,247,242,0.92)");
   } finally {
     if (demoMode === undefined) delete process.env.EXPO_PUBLIC_DEMO_MODE;
     else process.env.EXPO_PUBLIC_DEMO_MODE = demoMode;

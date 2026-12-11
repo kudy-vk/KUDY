@@ -151,7 +151,9 @@ export type ThemeTokens = typeof tokens | typeof darkTokens;
 // .secret-marker, .shock-mark), у абедзвюх тэмах, што і медальёны меню.
 // Канан (visual-language.md) колераў дракона пакуль не мае, таму запісы без
 // кананічнага анкера: значэнні трымаюць суіты dragon-overlay — дыджэсты
-// слаёў набору і колеры рэндэру.
+// слаёў набору і колеры рэндэру. demoPillBg — дэма-хром стужкі трыгераў
+// (толькі EXPO_PUBLIC_DEMO_MODE; канон яго не вызначае): тан бурбалкі з
+// празрыстасцю.
 export const dragonTones = {
   paw: '#a85f35', // лапы
   head: '#743d25', // галава, яе кантур і штрыхы пальцаў
@@ -167,4 +169,5 @@ export const dragonTones = {
   markerRim: '#bd852c', // абводка знаходкі
   markerGlow: '#eec66b', // свячэнне знаходкі
   artShadow: '#332417', // цень бурбалкі і знака
+  demoPillBg: 'rgba(250,247,242,0.92)', // фон дэма-піла
 } as const;
