@@ -26,7 +26,7 @@ npx jest components/dragon-overlay.test.tsx app/dragon-overlay.test.tsx app/drag
 
 ```output
 Test Suites: 3 passed, 3 total
-Tests:       37 passed, 37 total
+Tests:       38 passed, 38 total
 ```
 
 Анатамія і рух закраплены тэстамі: дадзеныя слаёў і ротаў — даслоўная
@@ -71,7 +71,7 @@ Reanimated.
 | Кожная сцэна са сваім ротам: з'яўленне — усмешка, цікаўнасць і радасць — адкрыты, сакрэт — шок — загаловак кампанента (чатыры сцэны мака) | M30 — сакрэт з адкрытым ротам | К «every scene carries its mockup mouth…»; Э «the demo build shows the trigger row and plays the…» |
 | «Цікаўнасць» — люстэркавая галава — загаловак кампанента | M29 — цікаўнасць без люстэрка | К «every scene carries its mockup mouth…»; Э «the demo build shows the trigger row and plays the…» |
 | Люстэрка перагортае ўсю фігурку разам — каментар групы `dragon-mirror` | M19 — люстэрка выключана | К «the mirror flips the whole figure as one group»; К «every scene carries its mockup mouth…»; Э «the demo build shows the trigger row and plays the…» |
-| Адзін знешні кантэйнер рухае ўсю фігурку — галава, рот і лапы не раз'язджаюцца — загаловак кампанента; каментар кантэйнера `dragon-figure` | M24 — фігурка без трансфарма кантэйнера | М «one frame re-renders the pose container alone…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| Адзін знешні кантэйнер рухае ўсю фігурку — галава, рот і лапы не раз'язджаюцца — загаловак кампанента; каментар кантэйнера `dragon-figure` | M24 — фігурка без трансфарма кантэйнера | М «one frame re-renders the pose container alone…»; М «a repeat of the playing scene's trigger restarts it…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
 | Дзве лапы, без рук і крылаў (буйны план) — README набору (anatomy note) | M27 — трэцяя лапа | К «the figure is one Svg with the manifest viewBox and the…»; К «the rendered nodes follow the manifest order…»; К «the mouth switches between the three prepared…»; К «the icon-space layers carry the source SVG's conversion…»; Э «the demo build shows the trigger row and plays the…» |
 | Лапы пропускаюцца разам — загаловак кампанента | M25 — правая лапа рэндэрыцца і пры схаваных лапах | К «the rendered nodes follow the manifest order…»; К «the chin stays solid without paws and the legs both…»; К «the head-only overlay renders the figure without legs…»; Э «the demo build shows the trigger row and plays the…» |
 | Падбародак суцэльны: адзін замкнёны контур без выраза — README набору; каментар слаёў лапак | M03 — выраз у падбародку | К «the chin stays solid without paws and the legs both…»; К «every layer and mouth is the accepted set's data,…»; К «the head-only overlay renders the figure without legs…» |
@@ -84,18 +84,19 @@ Reanimated.
 |---|---|---|
 | Скрынкі фігуркі стаяць дзе ў маце: левы край −37, 145, па цэнтры, 128 пры шырыні 344 — і маштабуюцца з шырынёй экрана — маца `body-options.html`; каментар `FIGURE_ANCHORS`, `dragonFigureBox` | M04 — старое мацаванне фігуркі; M04b — скрынка фігуркі не маштабуецца з шырынёй экрана (фіксацыя на 344) | К «the figure boxes sit where the mockup puts them and the…»; К «the bubble hugs the figure…»; Э «the demo build shows the trigger row and plays the…» |
 | Адметкі знізу — маца для кожнай сцэны (−14, 96, −18, 85 ад 618) — каментар «Scene geometry» | M37 — сакрэт на адметцы знізу 0; M103 — «цікаўнасць» ніжэй, чым у маце (96→40 знізу); M103b — з'яўленне ніжэй, чым у маце (−14→−24 знізу); M103c — радасць ніжэй, чым у маце (−18→−8 знізу) | К «the bubble hugs the figure…»; К «every scene's figure box keeps the mockup's bottom mark…» |
-| З'яўленне і радасць выглядваюць знізу — загаловак кампанента | M28 — уводы збоку замест знізу | К «invite peeks from below on the mockup's beat and…» |
-| Уводы сцэн — мака: від і офсет (знізу −55/220; «цікаўнасць» справа 210/22; сакрэт — адкат 240/−35) — каментар `PEEK_UP_FROM`, `RECOIL_FROM`, `FIGURE_ANCHORS`; мака `peek-up`, `peek-right`, `secret-recoil` | M54 — офсет уводу знізу зменены (220→200); M54b — офсет уводу сакрэту зменены (−35→−25); M109 — «цікаўнасць» уводзіцца не справа (peek-right → peek-up); M109b — сакрэт уводзіцца без адкату (recoil → peek-right) | К «invite peeks from below on the mockup's beat and…»; К «the secret chain plays the mockup's beats…»; К «curious enters from the right on its own beat»; К «the figure boxes sit where the mockup puts them and the…»; К «every moving moment of every reaction gets its next…» |
+| З'яўленне і радасць выглядваюць знізу — загаловак кампанента | M28 — уводы збоку замест знізу | М «a repeat of the playing scene's trigger restarts it…»; К «invite peeks from below on the mockup's beat and…» |
+| Уводы сцэн — мака: від і офсет (знізу −55/220; «цікаўнасць» справа 210/22; сакрэт — адкат 240/−35) — каментар `PEEK_UP_FROM`, `RECOIL_FROM`, `FIGURE_ANCHORS`; мака `peek-up`, `peek-right`, `secret-recoil` | M54 — офсет уводу знізу зменены (220→200); M54b — офсет уводу сакрэту зменены (−35→−25); M109 — «цікаўнасць» уводзіцца не справа (peek-right → peek-up); M109b — сакрэт уводзіцца без адкату (recoil → peek-right) | М «a repeat of the playing scene's trigger restarts it…»; К «invite peeks from below on the mockup's beat and…»; К «the secret chain plays the mockup's beats…»; К «curious enters from the right on its own beat»; К «the figure boxes sit where the mockup puts them and the…»; К «every moving moment of every reaction gets its next…» |
 | Уводы справа стартуюць цалкам за экранам — каментар `PEEK_RIGHT_FROM`; дэма | M38 — увод цікаўнасці скарочаны | К «curious enters from the right on its own beat»; К «the figure boxes sit where the mockup puts them and the…» |
 | Біт знаходкі — 0,15 с — загаловак кампанента; каментар `dragonFramePose` | M05 — біт знаходкі 150→160 | К «the secret chain plays the mockup's beats…»; К «the reaction exits after its hold and the sample…»; К «every moving moment of every reaction gets its next…»; К «the marks' rendered opacity and scale follow the model…» |
 | Біт дракона — 0,62 с — тамсама | M31 — біт дракона 620→640 | К «the secret chain plays the mockup's beats…» |
 | Біт здзіўлення — 1,15 с — тамсама | M32 — біт здзіўлення 1150→1200 | К «the secret chain plays the mockup's beats…» |
 | Біт рэплікі — 1,52 с — тамсама | M33 — біт рэплікі 1520→1560 | К «the secret chain plays the mockup's beats…» |
 | Словы прыходзяць сваім бітам пасля ўводу — ва ўсіх сцэнах з уводам — тэст «invite peeks…»; загаловак кампанента | M53 — біт маўлення ўводаў 720→1000; M116 — словы «цікаўнасці» не чакаюць уводу (біт → 0); M116b — словы радасці не чакаюць уводу (біт → 0) | К «invite peeks from below on the mockup's beat and…»; К «curious enters from the right on its own beat»; К «cheer uses the bigger plan from below»; К «the reaction exits after its hold and the sample…» |
-| Пасля ўводу фігурка дыхае — у ўсіх чатырох сцэнах — загаловак кампанента; каментар вокнаў выбаркі | M52 — дыханне прыбранае; M104 — дыханне ў ланцугу сакрэту прыбранае | К «invite peeks from below on the mockup's beat and…»; К «cheer uses the bigger plan from below»; К «the secret chain plays the mockup's beats…» |
-| Рух інтэрпаляецца smoothstep (агульны `ease` сплэшу і накладкі) — загаловак `components/animation-ease.ts` | M108 — smoothstep заменены лінейнай інтэрпаляцыяй | К «invite peeks from below on the mockup's beat and…» |
-| Ключавыя кадры адкату сакрэту: 40 % — пасадка ў нуль, 65 % — паза спачынку (−12, 7, −9°, 1.1), 100 % — канцовая паза (−7, 4, −5°, 1.05); адкат — 900 мс — каментар `RECOIL_REST`; мака `secret-recoil` | M64 — ключавы кадр адкату 40→25 %; M64b — паза спачынку адкату зменена (−12→−14); M64c — канцовая паза адкату зменена (−5°→−6°); M111 — адкат даўжэйшы (900→1000 мс) | К «the secret chain plays the mockup's beats…»; К «reduced motion keeps the final pose with everything…» |
-| Стрыбок знакаў (pop-mark): непразрыстасць і маштаб 0 → 1.25 на 70 % → 1; знаходка — 650 мс, «?!» — 450 мс — каментар `popScale`; мака `pop-mark` | M65 — стрыбок знака: пік 70→50 %; M65b — непразрыстасць знака завяршаецца на 50 %, не на 70 %; M112 — стрыбок знаходкі даўжэйшы (650→700 мс); M112b — стрыбок «?!» даўжэйшы (450→500 мс) | К «the secret chain plays the mockup's beats…»; К «the marks' rendered opacity and scale follow the model…» |
+| Пасля ўводу фігурка дыхае — у ўсіх чатырох сцэнах, з пікам 1,015 (мака: `1 → 1.015 → 1` толькі ў трох сцэнах уводу — адхіленне, DR4 чакае рашэння) — загаловак кампанента; каментар вокнаў выбаркі; загаловак модуля («Where the code departs…») | M52 — дыханне прыбранае; M104 — дыханне ў ланцугу сакрэту прыбранае; M128 — амплітуда дыхання павялічана (0.015→0.05) | К «invite peeks from below on the mockup's beat and…»; К «cheer uses the bigger plan from below»; К «the secret chain plays the mockup's beats…» |
+| Дыханне — сінус вакол 1: ападае ніжэй за 1 — пік 1,015 праз 750 мс, упадзіна 0,985 праз 2250 мс (мака не ападаецца ніжэй за 1 — адхіленне, DR4 чакае рашэння) — загаловак модуля («Where the code departs…»); каментар тэста «invite peeks…» | M141 — дыханне больш не ападаецца ніжэй за 1 (модуль сінуса, як у мацы) | К «invite peeks from below on the mockup's beat and…»; К «the secret chain plays the mockup's beats…» |
+| Рух інтэрпаляецца smoothstep (агульны `ease` сплэшу і накладкі) — у кожнай кропцы выкліку: уводы, першы сегмент адкату, непразрыстасць і ўзлёт рэплікі, выхад (мака: `cubic-bezier(.2,1.3,.4,1)` з пералётам — адхіленне, DR4 чакае рашэння) — загаловак `components/animation-ease.ts`; загаловак модуля | M108 — smoothstep заменены лінейнай інтэрпаляцыяй; M131 — непразрыстасць рэплікі ідзе лінейна (без smoothstep); M131b — першы сегмент адкату (увод сакрэту) ідзе лінейна; M131c — уводы з'яўлення, «цікаўнасці» і радасці ідуць лінейна; M133 — узлёт рэплікі ў мадэлі ідзе лінейна (без smoothstep); M134 — згасанне выхаду ідзе лінейна (без smoothstep); M134b — падзенне выхаду ідзе лінейна (без smoothstep) | К «invite peeks from below on the mockup's beat and…»; К «the secret chain plays the mockup's beats…»; К «the reaction exits after its hold and the sample…»; М «the auto-hide waits for the exit to finish and unmounts…»; К «cheer uses the bigger plan from below»; К «the bubble rises into its place and carries its tail…»; К «every scene renders its own replica, outside the SVG…» |
+| Ключавыя кадры адкату сакрэту: 40 % — пасадка ў нуль, 65 % — паза спачынку (−12, 7, −9°, 1.1), 100 % — канцовая паза (−7, 4, −5°, 1.05); адкат — 900 мс; сярэдні сегмент нясе вярчанне, маштаб і абодва зрухі — каментар `RECOIL_REST`; мака `secret-recoil` | M64 — ключавы кадр адкату 40→25 %; M64b — паза спачынку адкату зменена (−12→−14); M64c — канцовая паза адкату зменена (−5°→−6°); M111 — адкат даўжэйшы (900→1000 мс); M127 — сярэдні сегмент адкату без вярчання (0 → −9° адменены); M127b — сярэдні сегмент адкату без маштабавання (1 → 1.1 адменены); M127c — сярэдні сегмент адкату без зруху долу (0 → 7 адменены) | К «the secret chain plays the mockup's beats…»; К «reduced motion keeps the final pose with everything…» |
+| Стрыбок знакаў (pop-mark): непразрыстасць і маштаб 0 → 1.25 на 70 % → 1 — пік роўна на 70 %; знаходка — 650 мс, «?!» — 450 мс — каментар `popScale`; мака `pop-mark` | M65 — стрыбок знака: пік 70→50 %; M65b — непразрыстасць знака завяршаецца на 50 %, не на 70 %; M112 — стрыбок знаходкі даўжэйшы (650→700 мс); M112b — стрыбок «?!» даўжэйшы (450→500 мс); M132 — пік стрыбка знака зрушаны (першы сегмент да 75 %); M132b — спад стрыбка знака пачынаецца пазней (з 80 %) | К «the secret chain plays the mockup's beats…»; К «the marks' rendered opacity and scale follow the model…» |
 | Дзе поза рухаецца — наступны кадр не далей чым за 32 мс; стацыянарнае ўтрымліванне пераскокваецца — каментар вокнаў выбаркі | M06 — старыя вокны выбаркі | К «the reaction exits after its hold and the sample…»; К «every moving moment of every reaction gets its next…» |
 | Знак знаходкі рэндэрыцца толькі ў ланцугу сакрэту — каментар маркера | M56 — знаходка рэндэрыцца ва ўсіх рэакцыях | М «the mount renders the overlay and stays…»; Э «the demo build shows the trigger row and plays the…» |
 | Знаходка — на 19 % шырыні і 58 % вышыні экрана — маца `.secret-marker` | M66 — знаходка вышэй, чым у маце (58→50 % вышыні); M66b — знаходка правей, чым у маце (19→29 % шырыні) | К «the marks sit on the mockup's spots and keep the…» |
@@ -131,11 +132,14 @@ Reanimated.
 | Бурбалкі «цікаўнасці» і з'яўлення — злёгку над галавой — DR3; каментар `SPEECH_ANCHORS`; мака (365, 246) | M102 — бурбалка «цікаўнасці» адарвана ад галавы (25→−40); M114 — бурбалка з'яўлення адарвана ад галавы (16→60) | К «the bubble hugs the figure…» |
 | Бурбалка злева ад фігуркі мацуецца правым краем — тамсама | M18b — правы край бурбалкі цікаўнасці зрушаны | К «the bubble hugs the figure…» |
 | Шырына бурбалкі — маца: левы край у 17u і 18u ад краю экрана — каментар каля `speechRight` | M18 — шырына бурбалкі сакрэту 210→240; M115 — шырыня бурбалкі «цікаўнасці» 180→220 | К «the bubble hugs the figure…» |
-| Каробкі бурбалкі і знакаў — памеры мака (`.speech`, `.secret-marker`, `.shock-mark`) — маца `body-options.html` | M120 — радыус бурбалкі 15→20; M120b — падзапар бурбалкі 9→12; M120c — памер слоў 23→26; M120d — абводка знаходкі 2→4; M120e — гліф знаходкі 29→31; M120f — кольца свячэння 10→6; M120g — радыус «?!» 12→16; M120h — гліф «?!» 34→30; M120i — падзапар «?!» 7→9 | К «the bubble and the marks keep the mockup's box…» |
+| Каробкі бурбалкі і знакаў — памеры мака (`.speech`, `.secret-marker`, `.shock-mark`): радыусы, адступы, словы і гліфы, абводка знаходкі; палоса свячэння — 10u (мака: вонкавае кольца `box-shadow` — адхіленне, DR4 чакае рашэння) — маца `body-options.html`; каментар тэста «box metrics»; загаловак модуля | M120 — радыус бурбалкі 15→20; M120b — падзапар бурбалкі 9→12; M120c — памер слоў 23→26; M120d — абводка знаходкі 2→4; M120e — гліф знаходкі 29→31; M120f — кольца свячэння 10→6; M120g — радыус «?!» 12→16; M120h — гліф «?!» 34→30; M120i — падзапар «?!» 7→9 | К «the bubble and the marks keep the mockup's box…» |
+| Свячэнне знаходкі — палоса ўсярэдзіне дыска, ад края да края (48u) — загаловак модуля («Where the code departs…»); каментар тэста «box metrics» | M142 — кольца свячэння больш не ахоплівае дыск (48u → 20u) | К «the bubble and the marks keep the mockup's box…» |
+| Цень бурбалкі і знака «?!» — чарніла мака (`dragonTones.artShadow`) і ягоная доля (0,17 і 0,25); размыццё і зрух — удвая меншыя за мака (бурбалка 7/2 супраць 14/4, знак 4/1 супраць 9/2 — адхіленне, DR4 чакае рашэння) — загаловак модуля; каментар тэста «the marks sit…» | M137 — размыццё цені бурбалкі вярнулася да мака (7 → 14); M138 — зрух цені бурбалкі вярнуўся да мака (2 → 4); M139 — размыццё цені знака «?!» вярнулася да мака (4 → 9); M140 — зрух цені знака «?!» вярнуўся да мака (1 → 2); M146 — празрыстасць цені бурбалкі падвоена (0.17 → 0.34); M147 — празрыстасць цені знака «?!» падвоена (0.25 → 0.5) | К «the marks sit on the mockup's spots and keep the…» |
+| Вага гліфа «✦» — 600 (у мака звычайная — адхіленне, DR4 чакае рашэння) — загаловак модуля; каментар тэста «box metrics» | M136 — вага гліфа знаходкі «✦» прыбраная (600 → звычайная, як у мацы) | К «the bubble and the marks keep the mockup's box…» |
 | Тон бурбалкі — фікаваны святлы тон прынятага арту, незалежны ад тэмы — каментар тонаў; design-QA (кантролі канона) | M49 — тон бурбалкі заменены | К «the marks sit on the mockup's spots and keep the…»; К «the bubble rises into its place and carries its tail…»; К «the bubble hugs the figure…» |
 | Рэпліка ўсплывае: зрух бурбалкі — узлёт з мадэлі (9u → 0 за 350 мс) — каментар `SpeechBubble`; мака `say` | M74 — узлёт рэплікі на ўзроўні рэндэру прыбраны (translateY 0); M110 — узлёт рэплікі даўжэйшы (350→500 мс) | К «the bubble rises into its place and carries its tail…»; К «invite peeks from below on the mockup's beat and…»; К «curious enters from the right on its own beat»; К «cheer uses the bigger plan from below»; К «the secret chain plays the mockup's beats…» |
 | Кожная сцэна — са сваёй рэплікай; словы жывуць па-за SVG, і люстэрка іх не закранае — кантракт дамена `native.dragon`; загаловак кампанента | M106 — «цікаўнасць» гаворыць рэплікай радасці; M118 — словы ўнутры SVG фігуркі; M119 — словы бурбалкі люстэркаваныя (scaleX −1) | К «every scene renders its own replica, outside the SVG…»; К «the bubble rises into its place and carries its tail…» |
-| Хвосцік бурбалкі — трыкутнік у тоне бурбалкі пад левым краем (25u ад яго, 8u ніжэй) — каментар `SpeechBubble`; мака `.speech::after` | M75 — хвосцік бурбалкі прыбраны; M76 — хвосцік бурбалкі ў чужым тоне; M77 — хвосцік бурбалкі зрушаны да правага краю (25→250u); M78 — форма хвосціка заменена | М «one frame re-renders the pose container alone…»; К «the bubble rises into its place and carries its tail…» |
+| Хвосцік бурбалкі — трыкутнік у тоне бурбалкі пад левым краем: 25u ад яго — мака `.speech::after`; памер 10×9u і адступ 8u — рэалізацыя (мака: 20×10 px на 9 px — адхіленне, DR4 чакае рашэння) — каментар `SpeechBubble`; мака `.speech::after`; загаловак модуля | M75 — хвосцік бурбалкі прыбраны; M76 — хвосцік бурбалкі ў чужым тоне; M77 — хвосцік бурбалкі зрушаны да правага краю (25→250u); M78 — форма хвосціка заменена | К «the bubble rises into its place and carries its tail…»; М «one frame re-renders the pose container alone…» |
 | Чарніла маўлення — `#743d25` — маца `.speech` | M80 — тон чарніла маўлення заменены (#743d25→#0000ff) | М «the mount renders the overlay and stays…» |
 | Чарніла знакаў — `#8c5b16` — каментар тонаў; маца `.secret-marker` | M79 — тон чарніла знакаў заменены (#8c5b16→#0000ff) | К «the marks sit on the mockup's spots and keep the…» |
 | Фон знаходкі — `#fff3c8` — каментар тонаў; design-QA (кантроль 2: шэсць тонаў) | M83 — тон фону знаходкі заменены (#fff3c8→#ff00ff) | К «the marks sit on the mockup's spots and keep the…» |
@@ -146,6 +150,7 @@ Reanimated.
 | Словы дракона — праз `ScaledText` (G06.05: вялікі тэкст не далей за кананічны каэфіцыент) — канон G06.05; `components/scaled-text.tsx` | M84 — кап шрыфту знят са слоў маўлення (ScaledText → без капа) | М «the mount renders the overlay and stays…» |
 | Гліфы знакаў — праз `ScaledText` (G06.05) — тамсама | M85 — кап шрыфту знят з гліфа знаходкі; M86 — кап шрыфту знят з гліфа «?!» | К «the marks sit on the mockup's spots and keep the…» |
 | Дэма-пілы — шрыфт інтэрфейсу, не Caveat — design-QA (кандыдат «Caveat па-за маўленнем») | M48 — Caveat на дэма-пілах | Э «the demo build shows the trigger row and plays the…» |
+| Фон дэма-піла — токен `dragonTones.demoPillBg` (тон бурбалкі з празрыстасцю 0,92): літарала колару ў кодзе экрана няма — загаловак блока `dragonTones`; `docs/agent-rules/code-review.md` §4 | M135 — фон дэма-піла заменены (токен demoPillBg) | Э «the demo build shows the trigger row and plays the…» |
 | Маўленне — live region `polite` — design-QA (TalkBack) | M34 — бурбалка без live region | М «the mount renders the overlay and stays…» |
 | Фігурка — дэкарацыя: `Svg` — не элемент доступу — design-QA (TalkBack) | M35 — Svg фігуркі даступны чытальніку | М «the mount renders the overlay and stays…» |
 | Знакі «✦» і «?!» схаваныя ад экраннага чытальніка — пропы маркера і знака | M36 — знаходка бачная чытальніку | К «the secret stage renders follow the frame time…» |
@@ -157,9 +162,9 @@ Reanimated.
 |---|---|---|
 | Названы трыгер выклікае сваю рэакцыю — загаловак кантролера; DR2 | M41 — названы трыгер выклікае чужую рэакцыю | М «the named animation triggers set their kind and keep…»; Э «the demo build shows the trigger row and plays the…»; Э «the overlay and the demo pills speak the UI locale» |
 | Дракон паказваецца толькі па трыгеры: экран меню сам яго не выклікае — DR2; загаловак кантролера | M39 — меню выклікае дракона пры мантаванні | Э «the menu screen hosts the overlay idle…» |
-| Паўторны трыгер перазапускае сцэну (nonce) — каментар стану крамы | M15 — крама не павялічвае nonce | М «the trigger store restarts a playing reaction and…» |
-| Новы трыгер пачынае адлік часу нанова (`startedAt`) — тамсама | M40 — крама не абнаўляе startedAt | М «one frame re-renders the pose container alone…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
-| `dismiss` зачыняе накладку — кантракт крамы | M60 — dismiss нічога не робіць | М «the trigger store restarts a playing reaction and…»; М «the named animation triggers set their kind and keep…»; М «the mount renders the overlay and stays…»; М «one frame re-renders the pose container alone…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| Паўторны трыгер перазапускае сцэну (nonce) — і той жа сцэны: у мацаванні поза вяртаецца да стартавай — каментар стану крамы; каментар `startedAt` | M15 — крама не павялічвае nonce; M130 — крама ігнаруе паўторны трыгер той жа сцэны | М «the trigger store restarts a playing reaction and…»; М «a repeat of the playing scene's trigger restarts it…» |
+| Новы трыгер пачынае адлік часу нанова (`startedAt`) — тамсама | M40 — крама не абнаўляе startedAt | М «the mount renders the overlay and stays…»; М «one frame re-renders the pose container alone…»; М «a repeat of the playing scene's trigger restarts it…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| `dismiss` зачыняе накладку — кантракт крамы | M60 — dismiss нічога не робіць | М «the trigger store restarts a playing reaction and…»; М «the named animation triggers set their kind and keep…»; М «the mount renders the overlay and stays…»; М «one frame re-renders the pose container alone…»; М «a repeat of the playing scene's trigger restarts it…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
 | Лапы ёсць па змаўчанні — кантракт `show(kind, opts)` | M42 — лапы па змаўчанні выключаны | М «the trigger store restarts a playing reaction and…»; Э «the demo build shows the trigger row and plays the…» |
 | Мацаванне перадае сцяг лапак накладцы — каментар мацавання | M43 — мацаванне ігнаруе сцяг лапак | Э «the demo build shows the trigger row and plays the…» |
 | Кнопка «галава без лап» выклікае рэакцыю без лап — каментар дэма-стужкі | M58 — кнопка «галава без лап» з лапамі | Э «the demo build shows the trigger row and plays the…» |
@@ -171,11 +176,13 @@ Reanimated.
 |---|---|---|
 | Накладка не перахоплівае націсканні: `pointerEvents="none"` на корані выключае ўсё паддрэва — загаловак кампанента; каментар кораня | M11 — корань бярэ націсканні | М «the mount renders the overlay and stays…» |
 | Абсалютнае запаўненне: накладка не бярэ слота ў раскладцы гаспадара; корань запаўняе яе па чатырох краях — тамсама | M12 — корань без absoluteFill; M105 — корань накладкі без нулявых уставак (absoluteFill → толькі position) | М «the mount renders the overlay and stays…»; К «every scene's figure box keeps the mockup's bottom mark…» |
-| Idle: нічога не рэндэрыцца — каментар мацавання | M13 — idle рэндэрыць накладку | М «the mount renders the overlay and stays…»; М «one frame re-renders the pose container alone…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the menu screen hosts the overlay idle…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
-| Гадзіннік кадраў належыць мацаванню: крок гадзінніка рухае фігурку — каментар мацавання (#553) | M10 — мёртвы гадзіннік | М «one frame re-renders the pose container alone…»; М «the auto-hide waits for the exit to finish and unmounts…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| Idle: нічога не рэндэрыцца — каментар мацавання | M13 — idle рэндэрыць накладку | М «the mount renders the overlay and stays…»; М «one frame re-renders the pose container alone…»; М «a repeat of the playing scene's trigger restarts it…»; М «the auto-hide waits for the exit to finish and unmounts…»; М «the mount answers reduced motion with the final pose…»; Э «the menu screen hosts the overlay idle…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
+| Гадзіннік кадраў належыць мацаванню: крок гадзінніка рухае фігурку — па плану выбаркі (32 мс): за ўвод 720 мс не менш за 18 розных позаў — каментар мацавання (#553); каментар `useDragonOverlayClock` | M10 — мёртвы гадзіннік; M129 — крок гадзінніка ў мацаванні заменены фіксаванай паўзай (32 мс → 150 мс); M129b — крок гадзінніка ў мацаванні заменены фіксаванай паўзай (32 мс → 100 мс) | М «one frame re-renders the pose container alone…»; М «a repeat of the playing scene's trigger restarts it…»; М «the auto-hide waits for the exit to finish and unmounts…»; Э «the overlay clock moves the peek and auto-dismisses at…» |
 | Фігурка — `memo`: дрэва `Svg` не рэндэрыцца на кожным кадры — каментар `DragonFigure` | M91 — memo фігуркі знятае (дрэва Svg рэндэрыцца на кожным кадры) | М «one frame re-renders the pose container alone…» |
 | Дэма-трыгеры — толькі ў зборцы `EXPO_PUBLIC_DEMO_MODE=1` — каментар `app/menu.tsx`; загаловак кантролера | M14 — дэма-стужка па-за дэма-зборкай | Э «the menu screen hosts the overlay idle…» |
 | Стужка прапускае націсканні паміж піламі (`box-none`) — каментар дэма-стужкі | M22 — стужка блакуе націсканні паміж кнопкамі | Э «the demo build shows the trigger row and plays the…» |
+| Піл дэма-стужкі — кнопка з подпісам-словам каталога для сваёй сцэны (чытальнік абвяшчае сцэну, якую піл прайграе) — каментар дэма-стужкі ў `app/menu.tsx` | M143 — подпіс піла заменены на назву сцэны (не слова каталога); M144 — піл больш не кнопка для чытальніка (ролю прыбраная) | Э «the demo build shows the trigger row and plays the…» |
+| Дэма-стужка плавае над загалоўкам: верхні край — 52 ад верхняга бяспечнага края (высата шапкі 48 плюс 4) — каментар дэма-стужкі | M145 — дэма-стужка зрушана з-над загалоўка (52 → 252 ад верхняга краю) | Э «the demo build shows the trigger row and plays the…» |
 | Дэма-стужка не паказваецца, пакінуўшы аркуш онбордзінгу — умова ў `app/menu.tsx` (не дакументавана як правіла) | M57 — дэма-стужка павярх онбордзінгу | Э «the demo build shows no trigger row while the…» |
 
 **Гвард здароўя воркера**
@@ -292,6 +299,99 @@ Tests:       25 skipped, 1 passed, 26 total
 закранае», «цікаўнасць», «старое цела», «правая лапа рэндэрыцца і пры
 схаваных лапах»).
 
+## Раўнд 6 рэв'ю (2026-12-11; код `d6d1a509`, тэсты `d6291397`)
+
+Шостае рэв'ю па сур'ёзнасці прапусціла PR, гейт якасці тэстаў — WARN: у
+каментарах кода засталося чатыры правілы без тэста, які падае на адкат
+(#576), і адно Low (#622) — каментары і табліца называлі даслоўнай копіяй
+мака тое, ад чаго код адхіляецца. Дзве праўкі кода паводзін не мяняюць:
+мёртвы абмежавальнік `Math.max(12u, …)` прыбраны (з прынятымі анкерамі
+левыя краі бурбалак — 122u і 43,5u, ён ніколі не спрацоўваў), літарал
+`rgba` дэма-піла перанесены ў токен `dragonTones.demoPillBg` з тым самым
+значэннем.
+
+Крок гадзінніка ў мацаванні ідзе па плану выбаркі (32 мс), а не фіксаванай
+паўзай: за ўвод 720 мс фігурка прымае не менш за 18 розных позаў.
+
+```bash
+npx jest app/dragon-overlay.test.tsx -t "one frame re-renders" 2>&1 | grep -E "^PASS|Tests:" | sed -E 's/ \([0-9.]+ s\)$//'
+```
+
+```output
+PASS app/dragon-overlay.test.tsx
+Tests:       6 skipped, 1 passed, 7 total
+```
+
+Паўторны націск той самой сцэны пачынае яе нанова: лічыльнік `nonce`
+расце, поза вяртаецца да стартавай.
+
+```bash
+npx jest app/dragon-overlay.test.tsx -t "a repeat of the playing scene" 2>&1 | grep -E "^PASS|Tests:" | sed -E 's/ \([0-9.]+ s\)$//'
+```
+
+```output
+PASS app/dragon-overlay.test.tsx
+Tests:       6 skipped, 1 passed, 7 total
+```
+
+Сярэдні сегмент адкату (40 → 65 %) нясе вярчанне, маштаб і абодва зрухі да
+пазы спачынку; дыханне даходзіць да піка 1,015; крывая — smoothstep у
+кожнай кропцы выкліку; стрыбок знака дасягае 1,25 роўна на 70 %.
+
+```bash
+npx jest components/dragon-overlay.test.tsx -t "secret chain plays" 2>&1 | grep -E "^PASS|Tests:" | sed -E 's/ \([0-9.]+ s\)$//'
+```
+
+```output
+PASS components/dragon-overlay.test.tsx
+Tests:       25 skipped, 1 passed, 26 total
+```
+
+Фон дэма-піла — токен, а не літарал у кодзе экрана.
+
+```bash
+npx jest app/dragon-overlay-menu.test.tsx -t "plays the reactions" 2>&1 | grep -E "^PASS|Tests:" | sed -E 's/ \([0-9.]+ s\)$//'
+```
+
+```output
+PASS app/dragon-overlay-menu.test.tsx
+Tests:       4 skipped, 1 passed, 5 total
+```
+
+Адхіленні ад прынятага мака руху пералічаны ў загаловку модуля
+(`components/dragon-overlay.tsx`) і вынесены ўладару як DR4 — пытанне, якое
+чакае рашэння: крывая (smoothstep супраць `cubic-bezier(.2,1.3,.4,1)` з
+пералётам), дыханне (сінус ±1,5 % ува ўсіх сцэнах супраць `1 → 1.015 → 1`
+у трох), хвосцік бурбалкі, свячэнне знаходкі, вага гліфа «✦», параметры
+цені. Каментары і радкі табліцы больш не называюць гэтыя значэнні
+даслоўнай копіяй мака.
+
+Запіс адхіленняў зрабіў іх задакументаванымі правіламі, таму кожнае
+пінута (`d6291397` — толькі тэсты і адзін каментар у `app/menu.tsx`): вага
+гліфа, чарніла, доля, размыццё і зрух цені, палоса свячэння ад края да края
+дыска, дыханне ніжэй за 1. Там жа пінуты каментары дэма-стужкі: піл — кнопка
+з подпісам-словам каталога, стужка плавае над загалоўкам.
+
+```bash
+npx jest components/dragon-overlay.test.tsx -t "box metrics" 2>&1 | grep -E "^PASS|Tests:" | sed -E 's/ \([0-9.]+ s\)$//'
+```
+
+```output
+PASS components/dragon-overlay.test.tsx
+Tests:       25 skipped, 1 passed, 26 total
+```
+
+Матрыца на кодзе `d6291397` (выканаўчы код — `d6d1a509`): 173 мутацыі, 173
+ловяцца, у спісе даслоўна чатыры мутацыі рэв'юера гэтага цыкла і
+дванаццаць мутацый блока пра адхіленні.
+
+Кадры на прыладзе для кода гэтага раўнда — NOT-VERIFIED: спарванне
+тэлефона па wireless ADB згублена пасля перазагрузкі тэлефона, пераздымка
+шасці станаў чакае спарвання. Кадры ў папцы evidence — з кода `a677339e`.
+Пасля яго выканаўчы код змянілі дзве праўкі без змены паводзін (мёртвы
+абмежавальнік левага краю бурбалкі; літарал фону дэма-піла заменены токенам
+з тым самым значэннем); абедзве пінутыя тэстамі.
+
 ## Раўнд 4 рэв'ю (знаходка 2026-12-04, выпраўленні 2026-12-05)
 
 Чацвёртае рэв'ю па сур'ёзнасці прапусціла PR, а гейт якасці тэстаў — не:
@@ -324,7 +424,7 @@ npx jest app/dragon-overlay.test.tsx -t "auto-hide waits" 2>&1 | grep -E "^PASS|
 
 ```output
 PASS app/dragon-overlay.test.tsx
-Tests:       5 skipped, 1 passed, 6 total
+Tests:       6 skipped, 1 passed, 7 total
 ```
 
 Аўтасхаванне чакае канца выхаду: за 120 мс да поўнай працягласці накладка
@@ -391,7 +491,7 @@ npx jest app/dragon-overlay.test.tsx -t "one frame re-renders the pose container
 
 ```output
 PASS app/dragon-overlay.test.tsx
-Tests:       5 skipped, 1 passed, 6 total
+Tests:       6 skipped, 1 passed, 7 total
 ```
 
 Гадзіннік кадраў жыве ў мацаванні накладкі: за 160 мс руху поза фігуркі
@@ -413,7 +513,7 @@ npx jest app/dragon-overlay.test.tsx -t "answers reduced motion" 2>&1 | grep -E 
 
 ```output
 PASS app/dragon-overlay.test.tsx
-Tests:       5 skipped, 1 passed, 6 total
+Tests:       6 skipped, 1 passed, 7 total
 ```
 
 Пры ўключаным паменшаным руху рэакцыя адкрываецца на фінальнай позе
@@ -526,7 +626,8 @@ app.config.js, плагіны, рэсурсы іконак/сплэшу) не м
 кадры здзіўлення, знятым пасярод анімацыі, розніца толькі ад фазы руху.
 Колькасць пікселяў кожнага тона — у межах дыхання. Адрозненні па
 ўсёй вобласці экрана — ад амбіентнага руху кавалкаў карты меню. Лічбы — у
-design-QA рэпарце.
+design-QA рэпарце. Кадры кода `d6d1a509` (раўнд 6) пакуль не знятыя — гл.
+раздзел «Раўнд 6 рэв'ю».
 
 ### Рух сакрэту: схаваны старт, бесперапынны ўвод
 
