@@ -5989,13 +5989,13 @@
     {
       "id": "native.dragon.demoSecret",
       "source": "Ашалеў ад сакрэта",
-      "context": "Дэма-трыгер: кнопка выкліку ланцуга «нечаканы сакрэт» (знаходка → дракон → адхістванне → рэпліка); слова — пазнака сцэны з макета",
+      "context": "Дэма-трыгер: кнопка выкліку ланцуга «нечаканы сакрэт» (знаходка → дракон → адкат і здзіўленне → рэпліка); слова — пазнака сцэны з макета",
       "format": "plain",
       "parameters": [],
       "migratedFrom": [
         "components/dragon-overlay.tsx#demoSecret"
       ],
-      "sourceHash": "545ff0a220a71ce3f28aa39de7d291a70a5550ca8c76ae32beb62b00e57a50e9"
+      "sourceHash": "d110dc543f50a8bc4a3186b3ca2eafe663fb49f5995a6311ba5f52178e8c6e30"
     },
     {
       "id": "native.dragon.demoHeadOnly",
