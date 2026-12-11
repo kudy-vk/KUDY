@@ -258,6 +258,10 @@ test("invite peeks from below on the mockup's beat and settles breathing", () =>
   // departure, see the module note).
   expect(settled.figureScale).toBeGreaterThan(1);
   expect(dragonFramePose("invite", 720 + 750, W, H).figureScale).toBeCloseTo(1.015, 6);
+  // … and under 1 at the first trough, 750 ms further on: the sine is centred
+  // on 1, where the mockup never drops below it (a departure, the module
+  // note).
+  expect(dragonFramePose("invite", 720 + 2_250, W, H).figureScale).toBeCloseTo(0.985, 6);
   // The speech arrives with its own beat: hidden before, risen in after.
   expect(dragonFramePose("invite", 700, W, H).speechOpacity).toBe(0);
   expect(dragonFramePose("invite", 1_070, W, H).speechOpacity).toBe(1);
@@ -374,6 +378,8 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   // … at the mockup's amplitude: the first peak is the end pose's scale
   // times 1.015.
   expect(dragonFramePose("secret", 2_270, W, H).figureScale).toBeCloseTo(1.05 * 1.015, 6);
+  // … and under the pose at its trough, a period's half further on.
+  expect(dragonFramePose("secret", 3_770, W, H).figureScale).toBeCloseTo(1.05 * 0.985, 6);
   // The shock mark pops between the recoil and the replica.
   expect(dragonFramePose("secret", 1_100, W, H).shockOpacity).toBe(0);
   expect(dragonFramePose("secret", 1_465, W, H).shockScale).toBeGreaterThan(1.2);
@@ -511,9 +517,17 @@ test("the marks sit on the mockup's spots and keep the accepted set's tones", as
   expect(flatStyle(shockGlyph).color).toBe("#8c5b16");
   expect(shockStyle.backgroundColor).toBe("#faf7f2");
   // The mock's shadow ink of both boxes (its box-shadow): the one token
-  // dragonTones.artShadow.
+  // dragonTones.artShadow, at the mockup's own share of it. Blur and offset
+  // are half the mockup's — a departure put to the owner (the module note).
   expect(shockStyle.shadowColor).toBe("#332417");
-  expect(flatStyle(screen.getByTestId("dragon-speech")).shadowColor).toBe("#332417");
+  expect(shockStyle.shadowOpacity).toBe(0.25);
+  expect(shockStyle.shadowRadius).toBe(4);
+  expect(shockStyle.shadowOffset).toEqual({ width: 0, height: 1 });
+  const speechStyle = flatStyle(screen.getByTestId("dragon-speech"));
+  expect(speechStyle.shadowColor).toBe("#332417");
+  expect(speechStyle.shadowOpacity).toBe(0.17);
+  expect(speechStyle.shadowRadius).toBe(7);
+  expect(speechStyle.shadowOffset).toEqual({ width: 0, height: 2 });
   // The glyphs are user-facing Text: they scale no further than the canon's
   // big-text factor (G06.05 — ScaledText, never the raw Text).
   for (const glyph of [findingGlyph, shockGlyph]) {
@@ -729,8 +743,15 @@ test("the bubble and the marks keep the mockup's box metrics", async () => {
   expect(markerStyle.height).toBeCloseTo(48 * u, 6);
   expect(markerStyle.borderWidth).toBeCloseTo(2 * u, 6);
   expect(markerStyle.borderRadius).toBeCloseTo(24 * u, 6);
-  expect(flatStyle(within(marker).getByText("✦")).fontSize).toBeCloseTo(29 * u, 6);
+  const findingGlyph = flatStyle(within(marker).getByText("✦"));
+  expect(findingGlyph.fontSize).toBeCloseTo(29 * u, 6);
+  // The glyph's weight is the implementation's — 600 where the mockup's is
+  // normal (a departure put to the owner, the module note).
+  expect(findingGlyph.fontWeight).toBe("600");
+  // The band spans the disc edge to edge, inside it.
   const glow = queryAllByType(marker, "View").map(flatStyle).find((style) => style.opacity === 0.35);
+  expect(glow?.width).toBeCloseTo(48 * u, 6);
+  expect(glow?.height).toBeCloseTo(48 * u, 6);
   expect(glow?.borderWidth).toBeCloseTo(10 * u, 6);
   expect(glow?.borderRadius).toBeCloseTo(24 * u, 6);
   // .shock-mark: radius 12, padding 3 × 7, a 34 px bold glyph.

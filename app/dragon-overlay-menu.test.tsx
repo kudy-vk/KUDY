@@ -149,6 +149,9 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     for (const [scene, word, mockupBox, mirrored, mouth] of scenes) {
       const pill = screen.getByTestId(`btn-dragon-demo-${scene}`);
       expect(within(pill).getByText(words[word])).toBeTruthy();
+      // … and is a button named with that word for the reader.
+      expect(pill.props.accessibilityRole).toBe("button");
+      expect(pill.props.accessibilityLabel).toBe(words[word]);
       // The store commit rides one async act.
       await act(async () => { fireEvent.press(pill); });
       expect(drawnParts()).toBe(13);
@@ -162,8 +165,16 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     }
     await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-head-only")); });
     expect(drawnParts()).toBe(9);
-    // The trigger row never blocks the screen between its buttons.
+    const headOnlyPill = screen.getByTestId("btn-dragon-demo-head-only");
+    expect(headOnlyPill.props.accessibilityRole).toBe("button");
+    expect(headOnlyPill.props.accessibilityLabel).toBe(words.demoHeadOnly);
+    // The trigger row never blocks the screen between its buttons …
     expect(screen.getByTestId("dragon-demo-triggers").props.pointerEvents).toBe("box-none");
+    // … and floats over the heading: its top edge is the header's minimum
+    // height (48) plus 4, counted from the safe-area top.
+    const row = flatStyle(screen.getByTestId("dragon-demo-triggers"));
+    expect(row.position).toBe("absolute");
+    expect(row.top).toBe((flatStyle(screen.getByTestId("screen-Menu")).paddingTop as number) + 52);
     // The pills speak the interface's font — Caveat stays the dragon's voice alone.
     const pillWords = within(screen.getByTestId("btn-dragon-demo-invite")).getByText(/./);
     expect(flatStyle(pillWords).fontFamily).not.toBe(tokens.fontFamilyDragon);
