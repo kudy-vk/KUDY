@@ -17,7 +17,7 @@ import Map from "./map";
 import PlaceDetail from "./place/[id]";
 import RoutePreview from "./route/[id]";
 import { createServices } from "../controllers/createServices";
-import { fixtureText, layoutWith, makeRunSession, serve, sha256 } from "../test/render-helpers";
+import { CATALOG_POINTER, NEARBY_CATALOG_FIXTURES, SPLIT_CATALOG_FIXTURES, layoutWith, makeRunSession, serve, sha256 } from "../test/render-helpers";
 import type { FakeAudioPlayerPort } from "../services/audio/fake-port";
 import type { FakeLocationOsPort } from "../services/location/fake-port";
 import { getByType } from "../test/render-helpers";
@@ -25,9 +25,9 @@ import { getByType } from "../test/render-helpers";
 
 beforeEach(() => { AppState.currentState = "active"; });
 
-const CATALOG_TEXT = fixtureText("catalog-with-discovery.json");
-const INDEX_TEXT = fixtureText("index-valid.json");
-const POINTER_PATH = "discovery/city-a/r-2026-09-14-1/index.json";
+const CATALOG_TEXT = NEARBY_CATALOG_FIXTURES["catalog.json"];
+const INDEX_TEXT = NEARBY_CATALOG_FIXTURES[CATALOG_POINTER];
+const POINTER_PATH = CATALOG_POINTER;
 
 const withMapRoutes = (services: ReturnType<typeof createServices>) => ({
   _layout: layoutWith(services),
@@ -92,6 +92,16 @@ afterEach(() => {
 });
 
 describe("Nearby surface (G07.01)", () => {
+  test("#618: only explicitly nearby places render; guide cards remain", async () => {
+    serve(SPLIT_CATALOG_FIXTURES);
+    const services = createServices({ catalogOrigin: "https://catalog.test", catalogSha256: sha256 });
+    await renderRouter(withMapRoutes(services), { initialUrl: "/map" });
+    expect(await screen.findByTestId("nearby-card-offer-c1-place")).toBeTruthy();
+    expect(screen.getByTestId("nearby-card-offer-b1-guide")).toBeTruthy();
+    expect(screen.queryByTestId("nearby-card-offer-a1-place")).toBeNull();
+    expect(screen.queryByTestId("nearby-card-offer-g1-place")).toBeNull();
+  });
+
   test("only the demo build shows the illustrative map", async () => {
     const previous = process.env.EXPO_PUBLIC_DEMO_MODE;
     try {

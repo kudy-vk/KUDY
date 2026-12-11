@@ -126,12 +126,15 @@
     "offer": {
       "type": "object",
       "required": ["offer_id", "ref", "city_id", "editorial_order", "themes", "localized", "season_recommendations", "availability", "access", "detail_ref"],
+      "if": { "required": ["placement"] },
+      "then": { "properties": { "ref": { "properties": { "kind": { "const": "place" } } } } },
       "additionalProperties": false,
       "properties": {
         "offer_id": { "type": "string", "pattern": "^(?!imp\\.)[a-z0-9._-]{1,64}$" },
         "ref": { "$ref": "#/definitions/ref" },
         "city_id": { "type": "string", "pattern": "^(?!imp\\.)[a-z0-9._-]{1,64}$" },
         "editorial_order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "placement": { "description": "Толькі для place: discovery — Чым заняцца, nearby — Побач. Адсутнасць = discovery.", "enum": ["discovery", "nearby"] },
         "themes": {
           "type": "array",
           "maxItems": 8,

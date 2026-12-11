@@ -16,7 +16,7 @@
 // data and is always safe to delete.
 import { readCatalogEnvelope } from '../catalog/envelope.ts';
 import type { CatalogPathLoader } from '../catalog/types.ts';
-import type { DiscoveryIndexV1 } from '../../core/discovery/selectDiscovery.ts';
+import { validOfferPlacement, type DiscoveryIndexV1, type DiscoveryRef } from '../../core/discovery/selectDiscovery.ts';
 import { isSafeRel } from '../safe-path.ts';
 import type { Sha256 } from './types.ts';
 
@@ -84,7 +84,7 @@ function isNonEmptyBounded(value: unknown): value is string {
 // The ref kinds the contract names (21 §3.2): the kind's own id is a SAFE_ID
 // (it interpolates into surface hrefs), the version pair is a bounded string
 // (disk paths re-check it through isSafeSegment at the download boundary).
-function isOfferRef(value: unknown): boolean {
+function isOfferRef(value: unknown): value is DiscoveryRef {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const ref = value as Record<string, unknown>;
   if (ref.kind === 'guide') return isSafeId(ref.route_id) && isNonEmptyBounded(ref.version);
@@ -103,6 +103,7 @@ function isOfferShape(offer: unknown): boolean {
   if (!offer || typeof offer !== 'object' || Array.isArray(offer)) return false;
   const o = offer as Record<string, unknown>;
   if (!isSafeId(o.offer_id) || !isOfferRef(o.ref)) return false;
+  if (!validOfferPlacement(o.ref.kind, o.placement)) return false;
   if (typeof o.city_id !== 'string' || o.city_id.length === 0) return false;
   if (typeof o.editorial_order !== 'number' || !Number.isFinite(o.editorial_order)) return false;
   if (!Array.isArray(o.themes) || !o.themes.every((theme) => typeof theme === 'string')) return false;

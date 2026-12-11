@@ -94,7 +94,8 @@
       "detail_ref": {
         "kind": "place_public",
         "path": "places/e2e-place-1/public.json"
-      }
+      },
+      "placement": "nearby"
     },
     {
       "offer_id": "offer-collection-e2e-day",
@@ -137,6 +138,43 @@
         "kind": "collection_public",
         "path": "collections/e2e-day/public.json"
       }
+    },
+    {
+      "offer_id": "offer-place-e2e-2",
+      "ref": {
+        "kind": "place",
+        "place_id": "e2e-place-2",
+        "content_version": "1"
+      },
+      "city_id": "e2e-city",
+      "editorial_order": 2,
+      "themes": [
+        "theme-e2e-walk"
+      ],
+      "localized": {
+        "title": {
+          "be": "E2E-гарадское месца",
+          "en": "E2E city place"
+        },
+        "summary": {
+          "be": "Сінтэтычнае гарадское месца для аўтатэстаў.",
+          "en": "Synthetic city place for autotests."
+        },
+        "why_recommended": {
+          "be": "Праверка гарадской прапановы.",
+          "en": "City offer test."
+        },
+        "conditions": {
+          "be": "Сінтэтычныя даныя",
+          "en": "Synthetic data"
+        }
+      },
+      "season_recommendations": [],
+      "detail_ref": {
+        "kind": "place_public",
+        "path": "places/e2e-place-2/public.json"
+      },
+      "placement": "discovery"
     }
   ],
   "collections": [

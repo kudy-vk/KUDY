@@ -70,11 +70,16 @@ await update('discovery.json', (doc) => {
   guide.localized.conditions = { be: 'Кропкі і адлегласці прыкладныя; не выкарыстоўвайце гэты маршрут для навігацыі.', en: 'Stops and distances are illustrative; do not use this route for navigation.' };
   guide.distance_m = 400;
   guide.estimated_duration = { min_minutes: 10, max_minutes: 15, basis: 'author_estimate' };
-  const place = doc.offers.find((offer) => offer.ref.kind === 'place');
+  const place = doc.offers.find((offer) => offer.ref.place_id === 'e2e-place-1');
   place.localized.title = { be: 'Першая кропка · дэма', en: 'First stop · demo' };
   place.localized.summary = { be: 'Прыклад карткі месца і кароткай гукавой гісторыі.', en: 'An example place card with a short audio story.' };
   place.localized.why_recommended = { be: 'Пачніце тут, каб паглядзець картку месца.', en: 'Start here to see how a place card works.' };
   place.localized.conditions = { be: 'Месца выдуманае; фота і рэжым працы не падаюцца.', en: 'This place is fictional; no photo or opening hours are provided.' };
+  const cityPlace = doc.offers.find((offer) => offer.ref.place_id === 'e2e-place-2');
+  cityPlace.localized.title = { be: 'Другая кропка · дэма', en: 'Second stop · demo' };
+  cityPlace.localized.summary = { be: 'Прыклад гарадской карткі месца.', en: 'An example city place card.' };
+  cityPlace.localized.why_recommended = { be: 'Паглядзіце гарадскую прапанову.', en: 'Explore a sample city offer.' };
+  cityPlace.localized.conditions = { be: 'Месца выдуманае; фота і рэжым працы не падаюцца.', en: 'This place is fictional; no photo or opening hours are provided.' };
   const collection = doc.offers.find((offer) => offer.ref.kind === 'collection');
   collection.localized.title = { be: 'Маленькая падборка · дэма', en: 'A small collection · demo' };
   collection.localized.summary = { be: 'Прыклад таго, як месца і гід могуць быць разам.', en: 'An example of a place and guide grouped together.' };
@@ -95,6 +100,10 @@ await update('voices.json', (voices) => {
 await update('places/e2e-place-1/public.json', (place) => {
   place.name = { be: 'Першая кропка · дэма', en: 'First stop · demo' };
   place.summary = { be: 'Выдуманае месца для паказу карткі і гукавой гісторыі.', en: 'A fictional place showing the card and audio flow.' };
+});
+await update('places/e2e-place-2/public.json', (place) => {
+  place.name = { be: 'Другая кропка · дэма', en: 'Second stop · demo' };
+  place.summary = { be: 'Прыклад гарадской карткі месца.', en: 'An example city place card.' };
 });
 await update('collections/e2e-day/public.json', (collection) => {
   collection.name = { be: 'Маленькая падборка · дэма', en: 'A small collection · demo' };

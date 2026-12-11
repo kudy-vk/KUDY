@@ -110,6 +110,9 @@ export interface NearbyOfferFacts {
   readonly content_locale: string | null;
 }
 
+// Place details use the same verified projection without the screen-membership filter.
+export type NearbyPurpose = 'nearby' | 'place-detail';
+
 // The Nearby load outcome — the same reader-policy states the city list uses
 // (09 §4: a failure is fatal only with no previous result).
 export type NearbyLoadState =
@@ -142,7 +145,7 @@ export interface CatalogService {
   // G07.01 (issue #281) — the Nearby (Побач) offer list: the validated
   // index's guide and place offers projected for the proximity/review views,
   // canon-ordered and deduped per ref (21 §4 rule 6, the #324 discipline).
-  loadNearby(previous: readonly NearbyOfferFacts[] | null): Promise<NearbyLoadState>;
+  loadNearby(previous: readonly NearbyOfferFacts[] | null, purpose?: NearbyPurpose): Promise<NearbyLoadState>;
 }
 
 // One stop row of the preview. Locked = the stop's narrative is not in the

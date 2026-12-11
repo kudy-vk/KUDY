@@ -16,6 +16,16 @@ test('offline demo is the published, hash-verified sample catalog', async () => 
   assert.equal(index.city_id, 'gdansk');
   assert.match(index.offers[0].localized.title.be, /дэма/);
   assert.match(index.offers[0].localized.title.en, /demo/);
+  const places = index.offers.filter((offer) => offer.ref.kind === 'place');
+  assert.deepEqual(places.map((offer) => [offer.ref.place_id, offer.placement]).sort(), [
+    ['e2e-place-1', 'nearby'], ['e2e-place-2', 'discovery'],
+  ]);
+  for (const offer of places) {
+    const projection = JSON.parse(await loadDemoText(offer.detail_ref.path));
+    assert.deepEqual(projection.name, offer.localized.title);
+    assert.match(projection.name.be, /дэма/);
+    assert.match(projection.name.en, /demo/);
+  }
   const route = JSON.parse(await loadDemoText('bundle/e2e-free-guide/1/be/base/route.json'));
   assert.equal(route.stops.length, 3);
   assert.equal(route.stops[0].preview.name.be, 'Пачатак гісторыі');

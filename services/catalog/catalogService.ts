@@ -8,7 +8,7 @@
 // route-entry cards without inventing content. All inputs are untrusted:
 // corrupt text answers with a named state, never a thrown error.
 import type { Sha256 } from '../contentRepo/types.ts';
-import { byEditorialOrder } from '../../core/discovery/selectDiscovery.ts';
+import { byEditorialOrder, placePlacement, validOfferPlacement } from '../../core/discovery/selectDiscovery.ts';
 import { isSafeRel, isSafeSegment } from '../safe-path.ts';
 import { publicCoverPath } from './guide-card-facts.ts';
 import { readCatalogEnvelope, type CatalogEnvelope } from './envelope.ts';
@@ -31,6 +31,7 @@ import type {
   GuideCardFacts,
   NearbyOfferFacts,
   NearbyLoadState,
+  NearbyPurpose,
   PreviewLoadState,
   PreviewStop,
 } from './types.ts';
@@ -97,6 +98,7 @@ function projectOfferCore(value: unknown, preference: readonly string[]): {
   if (typeof v.offer_id !== 'string' || v.offer_id.length === 0) return null;
   const ref = v.ref as Record<string, unknown> | undefined;
   if (!ref || typeof ref.kind !== 'string') return null;
+  if (!validOfferPlacement(ref.kind, v.placement)) return null;
   if (typeof v.editorial_order !== 'number' || !Number.isFinite(v.editorial_order)) return null;
   const localized = (v.localized ?? {}) as Record<string, unknown>;
   const availability = (v.availability ?? {}) as Record<string, unknown>;
@@ -440,6 +442,7 @@ export async function loadNearby(
   deps: CatalogDeps,
   options: CatalogDisplayOptions,
   previous: readonly NearbyOfferFacts[] | null,
+  purpose: NearbyPurpose = 'nearby',
 ): Promise<NearbyLoadState> {
   const read = await readEnvelope(deps);
   if (!read.ok) {
@@ -458,7 +461,9 @@ export async function loadNearby(
     const projected: NearbyOfferFacts[] = [];
     for (const entry of raw.offers) {
       const offer = projectNearbyOffer(entry, options.localePreference);
-      if (offer !== null) projected.push(offer);
+      if (offer === null) continue;
+      if (purpose === 'nearby' && offer.kind === 'place' && placePlacement(entry.placement) !== 'nearby') continue;
+      projected.push(offer);
     }
     const seen = new Set<string>();
     for (const offer of projected.sort(byEditorialOrder)) {
@@ -821,6 +826,6 @@ export function createCatalogService(
     load: (previous) => loadCatalog(deps, resolve(), previous),
     loadGuideCardFacts: (routeId, version) => loadGuideCardFacts(deps, routeId, version),
     loadPreview: (routeId, previous) => loadPreview(deps, resolve(), routeId, previous),
-    loadNearby: (previous) => loadNearby(deps, resolve(), previous),
+    loadNearby: (previous, purpose) => loadNearby(deps, resolve(), previous, purpose),
   };
 }

@@ -142,7 +142,7 @@ export async function runDiscoverySuite({ driver, url, runCase, coldStart, stopO
     requireId(nodes, 'theme-theme-e2e-day');
     // Five published offers overflow the first Android viewport. Verify
     // each card where it is actually visible instead of one clipped dump.
-    for (const offer of ['offer-guide-e2e-free', 'offer-place-e2e-1',
+    for (const offer of ['offer-guide-e2e-free', 'offer-place-e2e-2',
       'offer-collection-e2e-day', 'offer-guide-e2e-paid']) {
       await scrollTo(driver, `offer-card-${offer}`, `offer-${offer}`);
     }
@@ -163,8 +163,8 @@ export async function runDiscoverySuite({ driver, url, runCase, coldStart, stopO
     await driver.waitFor({ testID: 'screen-Collection' }, { timeoutMs: SHORT_MS });
     await driver.tapSelector({ testID: 'btn-collection-back' });
     await driver.waitFor({ testID: 'screen-Discovery' }, { timeoutMs: SHORT_MS });
-    await scrollTo(driver, 'offer-card-offer-place-e2e-1', 'place-link', { direction: 'up' });
-    await driver.tapSelector({ testID: 'offer-card-offer-place-e2e-1' });
+    await scrollTo(driver, 'offer-card-offer-place-e2e-2', 'place-link', { direction: 'up' });
+    await driver.tapSelector({ testID: 'offer-card-offer-place-e2e-2' });
     await driver.waitFor({ testID: 'screen-Place detail' }, { timeoutMs: SHORT_MS });
     await driver.tapSelector({ testID: 'btn-place-back' });
     await driver.waitFor({ testID: 'screen-Discovery' }, { timeoutMs: SHORT_MS });

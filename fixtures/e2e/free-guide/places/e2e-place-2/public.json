@@ -1,0 +1,12 @@
+{
+  "place_id": "e2e-place-2",
+  "content_version": "1",
+  "name": {
+    "be": "E2E-гарадское месца",
+    "en": "E2E city place"
+  },
+  "summary": {
+    "be": "Сінтэтычнае гарадское месца для аўтатэстаў.",
+    "en": "Synthetic city place for autotests."
+  }
+}
