@@ -14,6 +14,15 @@ import { setImmediate as nodeSetImmediate, setTimeout as nodeSetTimeout } from "
 
 import { Dimensions } from "react-native";
 
+// The safe-area stub of app/menu.test.tsx: the trigger row hangs from the
+// top inset, and the jest host's own inset is 0 — a row pinned to the
+// screen's top edge reads the same there.
+let mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+jest.mock("react-native-safe-area-context", () => ({
+  ...(jest.requireActual("react-native-safe-area-context") as Record<string, unknown>),
+  useSafeAreaInsets: () => mockInsets,
+}));
+
 import { DRAGON_TOTAL_MS, dragonStrings } from "../components/dragon-overlay";
 import { DRAGON_MOUTHS, type DragonMouthName } from "../components/dragon-overlay-paths";
 import { tokens } from "../components/design-tokens";
@@ -24,6 +33,7 @@ import { dismissDragonReaction, dragonOverlayStore } from "../controllers/dragon
 import { flatStyle, frameRoutes, layoutWith, svgNodes } from "../test/render-helpers";
 
 afterEach(() => {
+  mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
   jest.useRealTimers();
   dismissDragonReaction();
 });
@@ -168,6 +178,11 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     const headOnlyPill = screen.getByTestId("btn-dragon-demo-head-only");
     expect(headOnlyPill.props.accessibilityRole).toBe("button");
     expect(headOnlyPill.props.accessibilityLabel).toBe(words.demoHeadOnly);
+    // The head-only check is that one trigger's option: a scene pressed
+    // after it plays with its paws again. Revert check: a trigger that keeps
+    // the previous run's paws draws every later scene legless.
+    await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-cheer")); });
+    expect(drawnParts()).toBe(13);
     // The trigger row never blocks the screen between its buttons …
     expect(screen.getByTestId("dragon-demo-triggers").props.pointerEvents).toBe("box-none");
     // … and floats over the heading: its top edge is the header's minimum
@@ -181,6 +196,24 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     // … and sit on the bubble's tone with transparency — the demo token, not
     // a colour literal in the screen.
     expect(flatStyle(screen.getByTestId("btn-dragon-demo-invite")).backgroundColor).toBe("rgba(250,247,242,0.92)");
+  } finally {
+    if (demoMode === undefined) delete process.env.EXPO_PUBLIC_DEMO_MODE;
+    else process.env.EXPO_PUBLIC_DEMO_MODE = demoMode;
+  }
+});
+
+// The row hangs from the top SAFE AREA, not from the screen's top edge: on
+// a notched phone it sits the same 52 below it. Revert check: a fixed
+// `top: 52` reads right on the jest host, whose inset is 0 — only a nonzero
+// inset tells the two apart.
+test("the trigger row hangs from the safe-area top", async () => {
+  const demoMode = process.env.EXPO_PUBLIC_DEMO_MODE;
+  process.env.EXPO_PUBLIC_DEMO_MODE = "1";
+  mockInsets = { top: 50, bottom: 34, left: 0, right: 0 };
+  try {
+    await renderRouter({ ...frameRoutes(), menu: Menu }, { initialUrl: "/menu" });
+    // 50 (the inset) + 48 (the header's minimum height) + 4.
+    expect(flatStyle(screen.getByTestId("dragon-demo-triggers")).top).toBe(102);
   } finally {
     if (demoMode === undefined) delete process.env.EXPO_PUBLIC_DEMO_MODE;
     else process.env.EXPO_PUBLIC_DEMO_MODE = demoMode;

@@ -49,11 +49,23 @@ test("the trigger store restarts a playing reaction and dismisses", () => {
   showDragonReaction("invite");
   expect(dragonOverlayStore.getState().kind).toBe("invite");
   expect(dragonOverlayStore.getState().paws).toBe(true);
-  const firstNonce = dragonOverlayStore.getState().nonce;
+  // A trigger commits a NEW state object — the identity the mount's clock
+  // restarts on — even for the scene already playing. Revert check: a store
+  // answering a repeat with its same object leaves the clock running on the
+  // old trigger.
+  const playing = dragonOverlayStore.getState();
+  showDragonReaction("invite");
+  expect(dragonOverlayStore.getState()).not.toBe(playing);
   showDragonReaction("secret");
-  expect(dragonOverlayStore.getState().nonce).toBe(firstNonce + 1);
+  expect(dragonOverlayStore.getState().kind).toBe("secret");
+  // The paws option is per call: the head-only check of one trigger never
+  // carries over to the next. Revert check: a store keeping the previous
+  // run's paws draws every later scene legless.
   showDragonReaction("invite", { paws: false });
   expect(dragonOverlayStore.getState().paws).toBe(false);
+  showDragonReaction("cheer");
+  expect(dragonOverlayStore.getState().kind).toBe("cheer");
+  expect(dragonOverlayStore.getState().paws).toBe(true);
   dismissDragonReaction();
   expect(dragonOverlayStore.getState().kind).toBeNull();
 });
@@ -159,11 +171,11 @@ test("one frame re-renders the pose container alone — the host screen and the 
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });
 
-// A trigger restarts cleanly through the nonce (the controller's note): the
-// same scene's trigger pressed again while it plays starts the scene over —
-// the nonce grows and the figure is back on its start pose. Revert check: a
-// store that ignores a trigger for the scene already playing leaves the
-// figure mid-entrance.
+// A trigger restarts cleanly: it commits a new state object and the mount's
+// clock re-runs on it (useDragonOverlayClock) — the same scene's trigger
+// pressed again while it plays starts the scene over, the figure back on
+// its start pose. Revert check: a store that ignores a trigger for the
+// scene already playing leaves the figure mid-entrance.
 test("a repeat of the playing scene's trigger restarts it from the start pose", async () => {
   jest.useFakeTimers();
   const { width, height } = Dimensions.get("window");
@@ -179,10 +191,12 @@ test("a repeat of the playing scene's trigger restarts it from the start pose", 
   expect(pose()).toBe(startPose);
   await act(async () => { jest.advanceTimersByTime(160); });
   expect(pose()).not.toBe(startPose);
-  const nonceBefore = dragonOverlayStore.getState().nonce;
+  const playing = dragonOverlayStore.getState();
   // One async act turns both the store commit and its scheduler flush.
   await act(async () => { showDragonReaction("invite"); });
-  expect(dragonOverlayStore.getState().nonce).toBe(nonceBefore + 1);
+  // The trigger committed a new state object …
+  expect(dragonOverlayStore.getState()).not.toBe(playing);
+  // … and the figure is back on its start pose.
   expect(pose()).toBe(startPose);
   // … and the restarted scene plays on from there.
   await act(async () => { jest.advanceTimersByTime(32); });
@@ -211,6 +225,35 @@ test("the auto-hide waits for the exit to finish and unmounts at the total durat
   expect(dropping[1].translateY).toBeGreaterThan(0);
   // The total duration ends it with nobody calling dismiss.
   await act(async () => { jest.advanceTimersByTime(120 + 32); });
+  expect(screen.queryByTestId("dragon-overlay")).toBeNull();
+});
+
+// A restart resets the auto-hide with the clock: the cleanup of the clock's
+// effect cancels the previous run's hide timer together with its sampler,
+// and the new run ends at ITS total duration. Revert checks: a cleanup that
+// leaves the earlier hide timer alive ends the restarted scene at the first
+// trigger's total duration — a second early; a clock that does not re-run
+// on the new state object keeps that same timer for the same reason.
+test("a restart cancels the previous run's auto-hide: the scene lives its own full duration", async () => {
+  jest.useFakeTimers();
+  const restartAt = 1_000;
+  // The first run ends 5440 ms after its trigger, the restarted one 5440 ms
+  // after the restart — a second later.
+  const firstRunEnds = DRAGON_TOTAL_MS;
+  const restartedRunEnds = restartAt + DRAGON_TOTAL_MS;
+  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" />);
+  await act(async () => { showDragonReaction("invite"); });
+  // A second in — the words are up and the scene holds …
+  await act(async () => { jest.advanceTimersByTime(restartAt); });
+  expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
+  // … and the same scene's trigger starts it over.
+  await act(async () => { showDragonReaction("invite"); });
+  expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
+  // 160 ms past the FIRST run's end the restarted scene is still up …
+  await act(async () => { jest.advanceTimersByTime(firstRunEnds + 160 - restartAt); });
+  expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
+  // … and at its own end it leaves with nobody calling dismiss.
+  await act(async () => { jest.advanceTimersByTime(restartedRunEnds - (firstRunEnds + 160)); });
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });
 

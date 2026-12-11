@@ -30,16 +30,28 @@
 //
 // Where the code departs from the accepted motion (body-options.html) —
 // recorded as a pending owner decision (decisions.md, DR4; review #622):
-// every segment steps with the shared smoothstep where the mockup runs
-// cubic-bezier(.2,1.3,.4,1) with an overshoot; the breath is a ±1.5 % sine
-// that dips below 1 and also plays in the secret scene, where the mockup
-// breathes 1 → 1.015 → 1 in the three entrance scenes only; the bubble's
-// tail is 10×9u at 25u/8u where the mockup's ::after is 20×10 px at 9 px;
-// the finding's glow is a 10u band inside the disc where the mockup's
-// box-shadow ring spreads 10 px outside it; the ✦ glyph is weight 600
-// where the mockup's is normal; the box shadows carry half the mockup's
-// blur and offset. The scene boxes, the bubble anchors and the beats are
-// the mockup's.
+// - Curves: every segment steps with the shared smoothstep. The mockup runs
+//   cubic-bezier(.2,1.3,.4,1) with an overshoot on the entrances and the
+//   recoil, the default ease on the replica's rise and the marks' pop, and
+//   ease-in-out on the breath.
+// - Breath: a ±1.5 % sine that dips below 1 and also plays in the secret
+//   scene, where the mockup breathes 1 → 1.015 → 1 in the three entrance
+//   scenes only.
+// - Figure shadow: none, where the mockup's .dragon carries
+//   drop-shadow(0 7px 6px #321b1338).
+// - Units: everything scales from the mockup's 344×618 frame box (u = the
+//   screen width / 344). The mockup's own screen is 330×604 inside its 7 px
+//   frame, and there the two right-side scene boxes sit 131 and 114 px from
+//   the left edge — 145u and 128u here.
+// - Bubble: the tail is 10×9u at 25u/8u where the mockup's ::after is 20×10
+//   px at 9 px; the words' line is 26u where the mockup's 1.15 is 26.45 px.
+// - Finding: its glow is a 10u band inside the disc, where the mockup's
+//   box-shadow is a ring spreading 10 px outside it plus a soft halo
+//   (0 0 24px 9px); the ✦ glyph is weight 600, the mockup's is normal.
+// - Shadows: the bubble's and the «?!» box shadows carry half the mockup's
+//   blur and offset.
+// The scene boxes, the bubble anchors and the beats carry the mockup's own
+// pixel values, in those units.
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Ellipse, G, Path } from "react-native-svg";
@@ -91,7 +103,7 @@ function popOpacity(time: number, start: number, duration: number): number {
   return Math.max(0, Math.min(1, ease((time - start) / (duration * 0.7))));
 }
 
-// ---- Scene geometry — the mockup's fractions over its 344×618 phone. ----
+// ---- Scene geometry — the mockup's values over its 344×618 frame box. ----
 interface FigureAnchor {
   readonly widthFraction: number;
   // The box's left edge over the screen width; null centers the box.
@@ -105,8 +117,11 @@ interface FigureAnchor {
 // The two right-side scenes are placed by the mockup as `right: -45px` and
 // `right: -49px`: the box's RIGHT edge lies 45 and 49 px beyond the screen
 // edge, which puts the left edges at 145 (344 + 45 − 244) and 128
-// (344 + 49 − 265). The dragon is cut by the right edge there and starts its
-// entrance fully off-screen.
+// (344 + 49 − 265) in the code's units. The mockup's own screen is narrower
+// than its frame — 330 px inside the 7 px border — and there the same boxes
+// sit at 131 and 114: the code counts from the frame box (a departure put
+// to the owner, the module note). The dragon is cut by the right edge and
+// starts its entrance fully off-screen.
 const FIGURE_ANCHORS: Record<DragonReactionKind, FigureAnchor> = {
   invite: { widthFraction: 244 / 344, leftFraction: -37 / 344, bottomFraction: -14 / 618, mirror: false, mouth: "smile", entrance: "peek-up" },
   curious: { widthFraction: 244 / 344, leftFraction: 145 / 344, bottomFraction: 96 / 618, mirror: true, mouth: "open", entrance: "peek-right" },
@@ -137,7 +152,7 @@ interface SpeechAnchor {
 }
 
 const SPEECH_ANCHORS: Record<DragonReactionKind, SpeechAnchor> = {
-  // Distances derived from the accepted mockup's phone (344×618): invite
+  // Distances derived from the accepted mockup's frame box (344×618): invite
   // bubble left 122 / bottom 246 over the figure box (-37, 244); curious
   // bubble right 198 / bottom 365 over the box (145, 244); cheer left 43 /
   // bottom 305; secret bubble right 227 / bottom 375 over the box (128, 265).
@@ -597,7 +612,6 @@ interface DragonOverlayBinding {
   readonly kind: DragonReactionKind | null;
   readonly paws: boolean;
   readonly startedAt: number;
-  readonly nonce: number;
   readonly dismiss: () => void;
 }
 
@@ -639,6 +653,10 @@ export function DragonOverlayMount({
 // while something moves, the dismiss rides the same loop at the total
 // duration, and reduced motion answers the final pose without any sampling.
 // Private to the mount: the samples live in the mount's own state.
+// `state` is a dependency on purpose: every trigger commits a new state
+// object, and the effect re-runs on it — the cleanup cancels the previous
+// run's timers, its auto-hide included, and the new run starts from the new
+// `startedAt`.
 function useDragonOverlayClock(
   store: { readonly getState: () => DragonOverlayBinding } | null | undefined,
   state: DragonOverlayBinding | null,
@@ -646,7 +664,6 @@ function useDragonOverlayClock(
 ): number | null {
   const [now, setNow] = useState<number | null>(null);
   const kind = state?.kind ?? null;
-  const nonce = state?.nonce ?? 0;
   useEffect(() => {
     if (kind === null || state === null) {
       setNow(null);
@@ -674,6 +691,6 @@ function useDragonOverlayClock(
       if (timer !== undefined) clearTimeout(timer);
       clearTimeout(hide);
     };
-  }, [kind, nonce, reduceMotion, store, state]);
+  }, [kind, reduceMotion, store, state]);
   return now;
 }

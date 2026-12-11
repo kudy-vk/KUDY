@@ -28,12 +28,15 @@ export interface DragonOverlayState {
   // the paws (the option-A README's anatomy note).
   readonly paws: boolean;
   // The trigger wall-clock: the mount's sampling clock derives every pose
-  // from `now - startedAt`, so a trigger restarts cleanly through the nonce.
+  // from `now - startedAt`. Each trigger commits a NEW state object, and the
+  // mount restarts its clock on that identity — a trigger restarts cleanly.
   readonly startedAt: number;
-  readonly nonce: number;
 }
 
 export interface DragonOverlayActions {
+  // Every call starts a scene from its first pose, a playing one included.
+  // `paws` is per call: on unless the call says otherwise — a head-only check
+  // never carries over to the next trigger.
   show: (kind: DragonReactionKind, opts?: { readonly paws?: boolean }) => void;
   dismiss: () => void;
 }
@@ -45,9 +48,7 @@ export function createDragonOverlayStore(): DragonOverlayStore {
     kind: null,
     paws: true,
     startedAt: 0,
-    nonce: 0,
-    show: (kind, opts) =>
-      set((state) => ({ kind, paws: opts?.paws ?? true, startedAt: Date.now(), nonce: state.nonce + 1 })),
+    show: (kind, opts) => set({ kind, paws: opts?.paws ?? true, startedAt: Date.now() }),
     dismiss: () =>
       set((state) => (state.kind === null ? state : { kind: null })),
   }));

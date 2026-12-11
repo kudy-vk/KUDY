@@ -44,7 +44,9 @@ import { flatStyle, queryAllByType, svgNodes } from "../test/render-helpers";
 // under test never would.
 const CHIN_D = "M170 680 C330 650 620 680 790 690 L806 823 C740 920 625 958 520 954 C385 951 255 852 170 680Z";
 
-// The mockup's beats (body-options.html), screen 344×618 like the mockup phone.
+// The mockup's beats (body-options.html) on its 344×618 frame box — the
+// units the code scales from. (The mockup's own screen is 330×604 inside the
+// frame's 7 px border — a departure put to the owner, the module note.)
 const W = 344;
 const H = 618;
 
@@ -162,16 +164,25 @@ test("the mouth switches between the three prepared expressions", async () => {
   expect(smileMouth).not.toBe(openMouth);
 });
 
+// The mirror flips about the box's own middle: the group's matrix is
+// x' = 1024 − x. A bare scale(-1 1) — the translates dropped — mirrors about
+// x = 0 and draws the whole figure outside the viewBox, yet still reads as
+// "mirrored" to a sign check in the matrix; only the literal tells the two
+// apart. Unmirrored, the three transforms fold back into the identity.
+const MIRRORED_MATRIX = [-1, 0, 0, 1, 1024, 0];
+const PLAIN_MATRIX = [1, 0, 0, 1, 0, 0];
+
 test("the mirror flips the whole figure as one group", async () => {
   const plain = await render(<DragonFigure mouth="smile" paws mirrored={false} />);
-  const plainMatrix = JSON.stringify(screen.getByTestId("dragon-mirror").props.matrix);
+  const plainMatrix = screen.getByTestId("dragon-mirror").props.matrix;
   await plain.unmount();
   await render(<DragonFigure mouth="smile" paws mirrored />);
-  const mirroredMatrix = JSON.stringify(screen.getByTestId("dragon-mirror").props.matrix);
+  const mirroredMatrix = screen.getByTestId("dragon-mirror").props.matrix;
   // One flip for the whole head with its paws — the host group carries the
-  // mirrored matrix.
-  expect(mirroredMatrix).not.toBe(plainMatrix);
-  expect(mirroredMatrix).toContain("-");
+  // mirrored matrix (the host turns the transform into the node's matrix,
+  // as the icon conversion's below).
+  expect(mirroredMatrix).toEqual(MIRRORED_MATRIX);
+  expect(plainMatrix).toEqual(PLAIN_MATRIX);
 });
 
 // The accepted icon's source SVG (assets/kudy-splash/dragon-paths.json)
@@ -215,6 +226,38 @@ test("the icon-space layers carry the source SVG's conversion; the layers drawn 
   // manifest slot), the eye rim, then two paths per leg.
   expect(svgNodes(screen.getByTestId("dragon-figure-svg")).map((path) => path.props.matrix ?? null)).toEqual([
     null, ICON_MATRIX, null, ICON_MATRIX, ICON_MATRIX, ICON_MATRIX, ICON_MATRIX, null, ICON_MATRIX, null, null, null, null,
+  ]);
+});
+
+// The renderer hands each stroked part its stroke. The data carries the
+// accepted set's width, cap and tone verbatim (the digest above), and the
+// rendered nodes must carry them too: a Path drawn without its stroke, its
+// width or its cap keeps that digest green and loses the eye rim, the mouth
+// or the toe strokes on the device alone. Read off the rendered nodes the
+// way the matrices are — the width, the cap (the host's code for "round" is
+// 1) and the stroke's colour payload — in the render order of the smiling
+// figure with its paws.
+test("the renderer hands every stroked part its stroke: width, cap and tone", async () => {
+  await render(<DragonFigure mouth="smile" paws mirrored={false} />);
+  const strokeOf = (path: { props: { strokeWidth?: number; strokeLinecap?: number; stroke?: { payload: number } } }) => [
+    path.props.strokeWidth ?? null,
+    path.props.strokeLinecap ?? null,
+    path.props.stroke?.payload ?? null,
+  ];
+  expect(svgNodes(screen.getByTestId("dragon-figure-svg")).map(strokeOf)).toEqual([
+    [null, null, null],       // the near horn
+    [null, null, null],       // the far horn
+    [null, null, null],       // the chin
+    [18, null, 0xff743d25],   // the face: its outline in the head tone
+    [null, null, null],       // the eye whites
+    [null, null, null],       // the pupils
+    [null, null, null],       // the jaw
+    [12, 1, 0xff2e150b],      // the smile mouth: the outline, round caps
+    [45, null, 0xff2e150b],   // the eye rim: the outline
+    [null, null, null],       // the left paw
+    [7, 1, 0xff743d25],       // its toe strokes: the head tone, round caps
+    [null, null, null],       // the right paw
+    [7, 1, 0xff743d25],       // its toe strokes
   ]);
 });
 
@@ -296,7 +339,7 @@ test("cheer uses the bigger plan from below", () => {
   expect(dragonFramePose("cheer", 1_070, W, H).speechOpacity).toBe(1);
 });
 
-// The mockup's boxes on its 344×618 phone (body-options.html): invite
+// The mockup's boxes in its 344×618 frame units (body-options.html): invite
 // (-37, 244); curious `right: -45px` → left 145; cheer centered; secret
 // `right: -49px` → left 128. The two right-side dragons are cut by the
 // screen edge and start their entrance fully beyond it — a box moved left
@@ -358,6 +401,13 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   expect(midway.figureTranslateX).toBeCloseTo(-12 * 0.352, 6);
   expect(midway.figureTranslateY).toBeCloseTo(7 * 0.352, 6);
   expect(dragonFramePose("secret", 1_204, W, H).figureRotate).toBeCloseTo(-9, 2);
+  // The recoil's last segment (65% → 100%) runs on the same curve, and so
+  // does every value it carries: halfway along it (1331 ms) the pose is
+  // smoothstep(0.4) = 0.352 of the way from the rest pose to the end pose —
+  // a linear segment would be 0.4 of the way there (−7.4°, −10 px).
+  const returning = dragonFramePose("secret", 1_331, W, H);
+  expect(returning.figureRotate).toBeCloseTo(-7.592, 6);
+  expect(returning.figureTranslateX).toBeCloseTo(-10.24, 6);
   // The dragon enters on 620–1520: 65% of the recoil is the rest pose …
   const rest = dragonFramePose("secret", 1_205, W, H);
   expect(rest.figureTranslateX).toBeCloseTo(-12, 0);
@@ -390,6 +440,12 @@ test("the secret chain plays the mockup's beats: finding, dragon, recoil, replic
   expect(dragonFramePose("secret", 1_150 + 0.7 * 450, W, H).shockScale).toBeCloseTo(1.25, 6);
   expect(dragonFramePose("secret", 150 + 0.85 * 650, W, H).markerScale).toBeCloseTo(1.125, 6);
   expect(dragonFramePose("secret", 1_150 + 0.85 * 450, W, H).shockScale).toBeCloseTo(1.125, 6);
+  // … and on the shared smoothstep inside their segments: a quarter into
+  // the pop (263.75 ms for the finding, 1498.75 ms for the shock) the scale
+  // has covered smoothstep(0.25) = 0.15625 of its way — a linear pop would
+  // be at 0.4625 and 1.1875.
+  expect(dragonFramePose("secret", 263.75, W, H).markerScale).toBeCloseTo(0.3640625, 8);
+  expect(dragonFramePose("secret", 1_498.75, W, H).shockScale).toBeCloseTo(1.2109375, 8);
   // The replica is the last beat — after the recoil has settled.
   expect(dragonFramePose("secret", 1_500, W, H).speechOpacity).toBe(0);
   expect(dragonFramePose("secret", 1_870, W, H).speechOpacity).toBe(1);
@@ -529,9 +585,12 @@ test("the marks sit on the mockup's spots and keep the accepted set's tones", as
   expect(speechStyle.shadowRadius).toBe(7);
   expect(speechStyle.shadowOffset).toEqual({ width: 0, height: 2 });
   // The glyphs are user-facing Text: they scale no further than the canon's
-  // big-text factor (G06.05 — ScaledText, never the raw Text).
+  // big-text factor (G06.05 — ScaledText, never the raw Text) …
   for (const glyph of [findingGlyph, shockGlyph]) {
     expect(glyph.props.maxFontSizeMultiplier).toBe(tokens.fontBigTextFactor);
+    // … and the marks are not the dragon's voice: neither glyph carries the
+    // Caveat family (the font canon — Caveat only for dragon speech).
+    expect(flatStyle(glyph).fontFamily).not.toBe(tokens.fontFamilyDragon);
   }
 });
 
@@ -664,6 +723,10 @@ test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen"
   const inviteSpeech = flatStyle(screen.getByTestId("dragon-speech"));
   expect(inviteSpeech.bottom).toBeCloseTo(230 + 0.066 * (244 / 344 * W), 0);
   expect(inviteSpeech.left).toBeCloseTo(-37 / 344 * W + 0.652 * (244 / 344 * W), 0);
+  // Both left-anchored bubbles cap at the mockup's .speech width — 180 on
+  // its frame box — like the curious one above; a wider cap would let the
+  // words run over the figure.
+  expect(inviteSpeech.maxWidth).toBeCloseTo((180 / 344) * W, 6);
   // The cheer bubble rides the big plan's box the same way: bottom -18 +
   // box 275 = 257 from the screen bottom, left-anchored at the mockup's 43.
   await render(
@@ -672,6 +735,7 @@ test("the bubble hugs the figure; left-of-figure bubbles stay inside the screen"
   const cheerSpeech = flatStyle(screen.getByTestId("dragon-speech"));
   expect(cheerSpeech.bottom).toBeCloseTo(257 + (48 / 275) * 275, 0);
   expect(cheerSpeech.left).toBeCloseTo(34.5 + ((43 - 34) / 275) * 275, 0);
+  expect(cheerSpeech.maxWidth).toBeCloseTo((180 / 344) * W, 6);
 });
 
 test("the head-only overlay renders the figure without legs and the solid chin", async () => {
@@ -725,7 +789,9 @@ test("the bubble and the marks keep the mockup's box metrics", async () => {
   await render(
     <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={width} height={640} reduceMotion={false} speech={dragonStrings("en")} />,
   );
-  // .speech: radius 15, padding 9 × 12, the words 23/26.
+  // .speech: radius 15, padding 9 × 12, the words 23 px. The mockup's line
+  // is 1.15 — 26.45 px; the code's is 26u (a departure put to the owner, the
+  // module note).
   const speech = flatStyle(screen.getByTestId("dragon-speech"));
   expect(speech.borderRadius).toBeCloseTo(15 * u, 6);
   expect(speech.paddingVertical).toBeCloseTo(9 * u, 6);
