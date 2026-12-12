@@ -5908,6 +5908,105 @@
         "components/ui-strings.ts#guideNoAudio"
       ],
       "sourceHash": "fc3bdd500dd7b14a268417587c77bf8e81c5f0c62ef869deab88dc43ed780be2"
+    },
+    {
+      "id": "native.dragon.invite",
+      "source": "А вось і я! Што мы сёння знойдзем?",
+      "context": "Рэпліка дракона паверх галоўнага экрана (варыянт А, з'яўленне знізу): запрашэнне разгледзець сённяшнюю знаходку; бярэ чарнавік макета, але слова новыя",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#invite"
+      ],
+      "sourceHash": "83f87d1316d10631dd4677401ca50bf3dfa363f2f8ae2c36aa46dbbbd4b4a8ae"
+    },
+    {
+      "id": "native.dragon.curious",
+      "source": "Што гэта там тырчыць? Дай пагляджу!",
+      "context": "Рэпліка дракона паверх галоўнага экрана (варыянт А, цікаўнасць справа): пытанне пра тое, што выглядвае з-за краю",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#curious"
+      ],
+      "sourceHash": "0d12dfdf718839d2b46c768688bf59a5f8de0a2ff7bda23fe78aae8730f6e600"
+    },
+    {
+      "id": "native.dragon.cheer",
+      "source": "Ура! Лоўля! Вось гэта знаходка!",
+      "context": "Рэпліка дракона паверх галоўнага экрана (варыянт А, радасць): радасны выкрык пра знаходку",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#cheer"
+      ],
+      "sourceHash": "c76db6d91ab4af15b35ee58cefdced8c5b177a00b5fb11f7fb39d58c6aa3262c"
+    },
+    {
+      "id": "native.dragon.secret",
+      "source": "Воно тут?! Я і не здагадаваўся!",
+      "context": "Рэпліка дракона паверх галоўнага экрана (варыянт А, нечаканы сакрэт): здзіўленне пасля знаходкі; трыгер чакае будучую падзею сакрэтных кропак (рашэнне B10)",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#secret"
+      ],
+      "sourceHash": "835c0653bd12f78f1f82c3e55457f006c1133ca522ed7326cf547e9af9d4fa1f"
+    },
+    {
+      "id": "native.dragon.demoInvite",
+      "source": "З'явіўся знізу",
+      "context": "Дэма-трыгер (EXPO_PUBLIC_DEMO_MODE): кнопка выкліку рэакцыі «з'яўленне знізу»; слова — пазнака сцэны з макета",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#demoInvite"
+      ],
+      "sourceHash": "dee1f451c929e5c5cef701de5364d1518d2a78414bc48399ee6a8854c96ae8c2"
+    },
+    {
+      "id": "native.dragon.demoCurious",
+      "source": "Выглянуў справа",
+      "context": "Дэма-трыгер: кнопка выкліку рэакцыі «цікаўнасць справа»; слова — пазнака сцэны з макета",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#demoCurious"
+      ],
+      "sourceHash": "cfc45e8940b04ca0ce6daee5edd58c32b35451422a9a288fa3b52b7d90804cfd"
+    },
+    {
+      "id": "native.dragon.demoCheer",
+      "source": "Узрадаваўся",
+      "context": "Дэма-трыгер: кнопка выкліку рэакцыі «радасць»; слова — пазнака сцэны з макета",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#demoCheer"
+      ],
+      "sourceHash": "cca868ae5e30818c13dd67e7461b00f34eeeb2729c6ef3fa7dd09c7b1afed2dd"
+    },
+    {
+      "id": "native.dragon.demoSecret",
+      "source": "Ашалеў ад сакрэта",
+      "context": "Дэма-трыгер: кнопка выкліку ланцуга «нечаканы сакрэт» (знаходка → дракон → адкат і здзіўленне → рэпліка); слова — пазнака сцэны з макета",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#demoSecret"
+      ],
+      "sourceHash": "d110dc543f50a8bc4a3186b3ca2eafe663fb49f5995a6311ba5f52178e8c6e30"
+    },
+    {
+      "id": "native.dragon.demoHeadOnly",
+      "source": "Галава без лап",
+      "context": "Дэма-трыгер праверкі анатоміі: галава без лап, суцэльны падбародак (README варыянту А)",
+      "format": "plain",
+      "parameters": [],
+      "migratedFrom": [
+        "components/dragon-overlay.tsx#demoHeadOnly"
+      ],
+      "sourceHash": "910e3fb5dae935d76af99a7ea5da073e94f5d02656d692089819a03b734c3993"
     }
   ]
 }
