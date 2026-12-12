@@ -175,6 +175,12 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     }
     await act(async () => { fireEvent.press(screen.getByTestId("btn-dragon-demo-head-only")); });
     expect(drawnParts()).toBe(9);
+    // The anatomy check plays the invite scene legless: the invite box and
+    // the smile mouth. Revert check: a pill playing another scene legless
+    // draws nine parts all the same.
+    expect((flatStyle(screen.getByTestId("dragon-figure")).width as number) / width).toBeCloseTo(244 / 344, 6);
+    expect(svgNodes(screen.getByTestId("dragon-mouth"), "RNSVGEllipse")).toHaveLength(0);
+    expect(svgNodes(screen.getByTestId("dragon-mouth"))[0].props.d).toBe(DRAGON_MOUTHS.smile[0].d);
     const headOnlyPill = screen.getByTestId("btn-dragon-demo-head-only");
     expect(headOnlyPill.props.accessibilityRole).toBe("button");
     expect(headOnlyPill.props.accessibilityLabel).toBe(words.demoHeadOnly);
@@ -190,9 +196,14 @@ test("the demo build shows the trigger row and plays the reactions over the menu
     const row = flatStyle(screen.getByTestId("dragon-demo-triggers"));
     expect(row.position).toBe("absolute");
     expect(row.top).toBe((flatStyle(screen.getByTestId("screen-Menu")).paddingTop as number) + 52);
-    // The pills speak the interface's font — Caveat stays the dragon's voice alone.
+    // … as one row, the five pills side by side. Revert check: a column hangs
+    // down over the menu instead of riding the heading.
+    expect(row.flexDirection).toBe("row");
+    // The pills are not the dragon's voice: the label names no family at all
+    // — the platform's system font draws it (a demo tool's own look, no
+    // mockup surface).
     const pillWords = within(screen.getByTestId("btn-dragon-demo-invite")).getByText(/./);
-    expect(flatStyle(pillWords).fontFamily).not.toBe(tokens.fontFamilyDragon);
+    expect(flatStyle(pillWords).fontFamily).toBeUndefined();
     // … and scale no further than the canon's big-text factor (G06.05): the
     // label is a ScaledText, never the raw Text.
     expect(pillWords.props.maxFontSizeMultiplier).toBe(tokens.fontBigTextFactor);

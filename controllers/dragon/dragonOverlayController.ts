@@ -49,6 +49,7 @@ export function createDragonOverlayStore(): DragonOverlayStore {
     paws: true,
     startedAt: 0,
     show: (kind, opts) => set({ kind, paws: opts?.paws ?? true, startedAt: Date.now() }),
+    // A dismiss on the idle store keeps its object: only a change commits.
     dismiss: () =>
       set((state) => (state.kind === null ? state : { kind: null })),
   }));

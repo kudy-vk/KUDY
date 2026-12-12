@@ -549,12 +549,16 @@ test("the secret stage renders follow the frame time: finding first, replica las
   }
 });
 
-// The marks sit on the mockup's spots on its 344×618 phone (.secret-marker:
-// 19% / 58% of the screen, 48 px wide; .shock-mark: 13 px off the right edge,
-// 350 px up the screen) and keep the accepted set's fixed light tones —
+// The marks keep their places and the accepted set's fixed light tones —
 // theme-independent like the menu's medallions: the finding's paper disc
-// with its rim and glow ring, the ink of both marks, the shock's paper.
-test("the marks sit on the mockup's spots and keep the accepted set's tones", async () => {
+// with its rim and glow ring, the ink of both marks, the shock's paper. The
+// shock mark sits on its mockup spot on the 344×618 phone (.shock-mark: 13 px
+// off the right edge, 350 px up the screen, in the code's units). The finding
+// keeps the mockup's 19 % of the width (.secret-marker) and sits at 58 % of
+// the SCREEN height — the mockup counts its 58 % inside the menu scene,
+// under the status bar, which puts the disc 23 px higher (a departure put to
+// the owner, the module note).
+test("the marks keep their places and the accepted set's tones", async () => {
   await render(
     <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={W} height={H} reduceMotion={false} speech={dragonStrings("en")} />,
   );
@@ -564,6 +568,9 @@ test("the marks sit on the mockup's spots and keep the accepted set's tones", as
   expect(markerStyle.left).toBeCloseTo(0.19 * W, 10);
   expect(markerStyle.top).toBeCloseTo(0.58 * H, 10);
   expect(markerStyle.width).toBeCloseTo(48, 10);
+  // The glyph sits centred in its disc (the mockup's place-items: center).
+  expect(markerStyle.alignItems).toBe("center");
+  expect(markerStyle.justifyContent).toBe("center");
   const shockStyle = flatStyle(shock);
   expect(shockStyle.right).toBeCloseTo(13, 10);
   expect(shockStyle.bottom).toBeCloseTo(350, 10);
@@ -598,8 +605,38 @@ test("the marks sit on the mockup's spots and keep the accepted set's tones", as
   for (const glyph of [findingGlyph, shockGlyph]) {
     expect(glyph.props.maxFontSizeMultiplier).toBe(tokens.fontBigTextFactor);
     // … and the marks are not the dragon's voice: neither glyph carries the
-    // Caveat family (the font canon — Caveat only for dragon speech).
-    expect(flatStyle(glyph).fontFamily).not.toBe(tokens.fontFamilyDragon);
+    // Caveat family (the font canon — Caveat only for dragon speech) — nor
+    // any other: the platform's system font draws both. For «?!» that is a
+    // departure (the mockup sets Golos 700 on a 1-high line); for «✦» it is
+    // what the mockup shows too, its Golos file having no such glyph.
+    expect(flatStyle(glyph).fontFamily).toBeUndefined();
+  }
+  expect(flatStyle(shockGlyph).lineHeight).toBeUndefined();
+});
+
+// Every box of the overlay is placed absolutely inside the tap-transparent
+// root, the way the mockup places .dragon, .speech, its ::after tail,
+// .secret-marker and .shock-mark: their places are offsets from the root's
+// edges, and an in-flow box keeps the offsets in its style yet renders from
+// the flow — the figure from the root's top-left corner.
+test("every overlay box is placed absolutely inside the root", async () => {
+  await render(
+    <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={W} height={H} reduceMotion={false} speech={dragonStrings("en")} />,
+  );
+  const marker = screen.getByTestId("dragon-marker");
+  const speech = screen.getByTestId("dragon-speech");
+  const innerViews = queryAllByType(marker, "View").filter((node) => node !== marker);
+  expect(innerViews).toHaveLength(1);
+  const boxes: readonly (readonly [string, { props: { style?: unknown } }])[] = [
+    ["figure", screen.getByTestId("dragon-figure")],
+    ["finding", marker],
+    ["glow ring", innerViews[0]],
+    ["shock", screen.getByTestId("dragon-shock")],
+    ["bubble", speech],
+    ["tail", svgNodes(speech, "RNSVGSvgView")[0]],
+  ];
+  for (const [name, box] of boxes) {
+    expect([name, flatStyle(box).position]).toEqual([name, "absolute"]);
   }
 });
 
@@ -685,6 +722,11 @@ test("the bubble rises into its place and carries its tail under the left edge",
   expect(triangle.props.fill).toEqual({ type: 0, payload: 0xfffaf7f2 });
   expect(tail.props.width).toBeCloseTo(10 * u, 10);
   expect(tail.props.height).toBeCloseTo(9 * u, 10);
+  // The triangle is drawn in the tail's own 10×9 box: the viewBox maps it
+  // onto that box whatever the units make of it — without the viewBox the
+  // path stays 10×9 px inside a box that grows with u. (The jest host
+  // flattens viewBox into its four components.)
+  expect([tail.props.minX, tail.props.minY, tail.props.vbWidth, tail.props.vbHeight]).toEqual([0, 0, 10, 9]);
   const tailStyle = flatStyle(tail);
   expect(tailStyle.position).toBe("absolute");
   expect(tailStyle.left).toBeCloseTo(25 * u, 10);
@@ -760,15 +802,21 @@ test("the head-only overlay renders the figure without legs and the solid chin",
 
 // The figure boxes' bottom marks are the mockup's for every scene (−14, 96,
 // −18 and 85 of its 618): the bubbles anchor to the box top, so a moved mark
-// moves the whole scene. The root fills the host on all four edges — the
-// marks' places count from them.
+// moves the whole scene. The rendered box also carries the model's left edge
+// and width, and is square — the mockup's .dragon keeps its image's own 1:1
+// ratio. The root fills the host on all four edges — the marks' places count
+// from them.
 test("every scene's figure box keeps the mockup's bottom mark; the root fills the host", async () => {
   const marks: readonly (readonly [DragonReactionKind, number])[] = [["invite", -14], ["curious", 96], ["cheer", -18], ["secret", 85]];
   for (const [kind, bottom] of marks) {
     await render(
       <DragonOverlay kind={kind} paws startedAt={1_000} now={2_000} width={320} height={640} reduceMotion={false} speech={dragonStrings("en")} />,
     );
-    expect(flatStyle(screen.getByTestId("dragon-figure")).bottom).toBeCloseTo((bottom / 618) * 640, 6);
+    // The box the placement promises is the box the screen gets.
+    const box = dragonFigureBox(kind, 320);
+    const figure = flatStyle(screen.getByTestId("dragon-figure"));
+    expect(figure.bottom).toBeCloseTo((bottom / 618) * 640, 6);
+    expect([figure.left, figure.width, figure.height]).toEqual([box.left, box.width, box.width]);
   }
   const root = flatStyle(screen.getByTestId("dragon-overlay"));
   expect([root.position, root.top, root.left, root.right, root.bottom]).toEqual(["absolute", 0, 0, 0, 0]);

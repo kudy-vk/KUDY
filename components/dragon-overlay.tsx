@@ -42,9 +42,11 @@
 // - Units: everything scales from the mockup's 344×618 frame box (u = the
 //   screen width / 344). The mockup's own screen is 330×604 inside its 7 px
 //   frame, and there the two right-side scene boxes sit 131 and 114 px from
-//   the left edge — 145u and 128u here.
-// - Bubble: the tail is 10×9u at 25u/8u where the mockup's ::after is 20×10
-//   px at 9 px; the words' line is 26u where the mockup's 1.15 is 26.45 px.
+//   the left edge — 145u and 128u here — while every height comes out 2.3 %
+//   shorter (the «?!» mark's 350 px is 342 there).
+// - Bubble: the tail is a 10×9u triangle, its apex 2u in from the left edge,
+//   at 25u/8u where the mockup's ::after is a 20×10 px one, apex centred, at
+//   9 px; the words' line is 26u where the mockup's 1.15 is 26.45 px.
 // - Finding: its glow is a 10u band inside the disc, where the mockup's
 //   box-shadow is a ring spreading 10 px outside it plus a soft halo
 //   (0 0 24px 9px); the ✦ glyph is weight 600, the mockup's is normal.
@@ -52,8 +54,21 @@
 //   blur and offset. On Android — the platform of the device evidence —
 //   they are instead a contour cast by elevation 3 and 2 in the artShadow
 //   tone: Android reads neither the blur nor the offset.
+// - Finding's height: 58 % of the screen. The mockup counts that 58 % inside
+//   its menu scene — under the 32 px status bar, over the 63 px nav, 509 px
+//   tall — which puts the disc 23 px higher, 327 px from the screen top.
+// - «?!» typeface: none is named, so the platform's system font draws it on
+//   the font's own line; the mockup sets Golos 700 on a 1-high line. (The ✦
+//   glyph is a system one in the mockup too: its Golos file has no ✦.)
 // The scene boxes, the bubble anchors and the beats carry the mockup's own
 // pixel values, in those units.
+// Every box of the layer is placed absolutely inside the root, the way the
+// mockup places .dragon, .speech, its ::after tail, .secret-marker and
+// .shock-mark: their places are offsets from the root's edges. The figure
+// box is square — the mockup's .dragon takes its height from its image's own
+// 1:1 ratio — and the rendered box is the model's: its left edge, width and
+// bottom. The finding's ✦ is centred in its disc (the mockup's place-items:
+// center).
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Ellipse, G, Path } from "react-native-svg";

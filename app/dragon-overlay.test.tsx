@@ -34,11 +34,20 @@ const svgRenders = SvgProbe as unknown as jest.Mock;
 const rendersOf = (testID: string): number =>
   svgRenders.mock.calls.filter(([props]) => (props as { testID?: string }).testID === testID).length;
 
+// The delays the mount's clock asks its frames for. The spy sees every
+// setTimeout of the test's threads, delay included, and passes it through to
+// the fake clock; the short numeric delays are the clock's own frames.
+let timeoutSpy: { mock: { calls: unknown[][] } } | null = null;
+const frameDelays = (): number[] =>
+  (timeoutSpy?.mock.calls ?? []).map(([, delay]) => delay).filter((delay): delay is number => typeof delay === "number" && delay > 0 && delay <= 40);
+
 afterEach(() => {
   reducedMotion.mockReturnValue(false);
   jest.useRealTimers();
   dismissDragonReaction();
   svgRenders.mockClear();
+  if (timeoutSpy) (timeoutSpy as unknown as { mockRestore: () => void }).mockRestore();
+  timeoutSpy = null;
 });
 
 test("the trigger store restarts a playing reaction and dismisses", () => {
@@ -68,6 +77,13 @@ test("the trigger store restarts a playing reaction and dismisses", () => {
   expect(dragonOverlayStore.getState().paws).toBe(true);
   dismissDragonReaction();
   expect(dragonOverlayStore.getState().kind).toBeNull();
+  // A dismiss on the idle store commits nothing new — the same object comes
+  // back, so nothing that subscribes to the store renders for it. Revert
+  // check: a dismiss that always commits a new object renders the idle mount
+  // on every call.
+  const idle = dragonOverlayStore.getState();
+  dismissDragonReaction();
+  expect(dragonOverlayStore.getState()).toBe(idle);
 });
 
 // The NAMED animations (owner's decision of 2026-11-30 —
@@ -254,6 +270,75 @@ test("a restart cancels the previous run's auto-hide: the scene lives its own fu
   expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
   // … and at its own end it leaves with nobody calling dismiss.
   await act(async () => { jest.advanceTimersByTime(restartedRunEnds - (firstRunEnds + 160)); });
+  expect(screen.queryByTestId("dragon-overlay")).toBeNull();
+});
+
+// The auto-hide counts from the trigger, not from the clock's start: the
+// mount's effect may run some milliseconds after the store committed, and the
+// scene still ends at its total duration. Revert check: a hide timer of the
+// full duration started at the effect keeps the scene up by that gap.
+test("the auto-hide counts from the trigger, not from the clock's start", async () => {
+  jest.useFakeTimers();
+  jest.setSystemTime(50_000);
+  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" />);
+  await act(async () => {
+    showDragonReaction("invite");
+    // The clock's effect runs 40 ms after the trigger committed.
+    jest.setSystemTime(50_040);
+  });
+  // 100 ms before the total duration counted from the trigger: still up …
+  await act(async () => { jest.advanceTimersByTime(DRAGON_TOTAL_MS - 40 - 100); });
+  expect(screen.getByTestId("dragon-overlay")).toBeTruthy();
+  // … and gone at that duration with nobody calling dismiss.
+  await act(async () => { jest.advanceTimersByTime(100); });
+  expect(screen.queryByTestId("dragon-overlay")).toBeNull();
+});
+
+// The clock schedules every frame from the plan, never a fixed pause after
+// the previous tick: a sampling window's end is a frame of its own — 720 ms
+// closes the entrance and starts the replica's rise. Revert check: a fixed
+// 32 ms after each tick reaches 704 ms and then overshoots that boundary by
+// 16 ms, moving every later frame along with it.
+test("the clock's frames land on the plan: the step into a window's end is cut short", async () => {
+  jest.useFakeTimers();
+  timeoutSpy = jest.spyOn(globalThis, "setTimeout") as unknown as { mock: { calls: unknown[][] } };
+  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" />);
+  await act(async () => { showDragonReaction("invite"); });
+  // Twenty-two frames of 32 ms bring the reaction to 704 ms …
+  for (let frame = 0; frame < 22; frame += 1) {
+    await act(async () => { jest.advanceTimersByTime(32); });
+  }
+  expect(frameDelays().at(-1)).toBe(16);
+  // … and the window after it steps by the full 32 again.
+  await act(async () => { jest.advanceTimersByTime(16); });
+  expect(frameDelays().at(-1)).toBe(32);
+  await act(async () => { dismissDragonReaction(); });
+});
+
+// The cleanup of the clock's effect cancels the sampler together with the
+// hide timer: a reaction dismissed mid-run leaves no frame behind — nothing
+// keeps re-rendering the idle mount for the rest of the old run. Revert
+// check: a cleanup that clears only the hide timer leaves the old sampler
+// stepping on to the window's end.
+test("a dismiss mid-run cancels the sampler: no frame outlives the reaction", async () => {
+  jest.useFakeTimers();
+  timeoutSpy = jest.spyOn(globalThis, "setTimeout") as unknown as { mock: { calls: unknown[][] } };
+  await render(<DragonOverlayMount store={dragonOverlayStore} locale="be" />);
+  await act(async () => { showDragonReaction("invite"); });
+  // The entrance samples unbroken: the frames are being scheduled …
+  for (let frame = 0; frame < 10; frame += 1) {
+    await act(async () => { jest.advanceTimersByTime(32); });
+  }
+  const scheduledWhilePlaying = frameDelays().length;
+  expect(scheduledWhilePlaying).toBeGreaterThan(10);
+  await act(async () => { dismissDragonReaction(); });
+  const scheduledAtDismiss = frameDelays().length;
+  expect(scheduledAtDismiss).toBe(scheduledWhilePlaying);
+  // … and none follows the dismiss.
+  for (let step = 0; step < 10; step += 1) {
+    await act(async () => { jest.advanceTimersByTime(32); });
+  }
+  expect(frameDelays().length).toBe(scheduledAtDismiss);
   expect(screen.queryByTestId("dragon-overlay")).toBeNull();
 });
 

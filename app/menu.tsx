@@ -119,10 +119,14 @@ export default function Menu() {
 // to call each NAMED animation while nothing in production calls them yet —
 // the future events are named in the controller (the secret chain waits for
 // the B10 secret-points decision). The four scene names are the accepted
-// mockup's choice-button words; the fifth is the anatomy check (head without
-// paws — the chin stays solid). Every pill is a button named with that word,
-// so the reader announces the scene it plays. The row floats over the heading
-// and lets taps pass between its buttons (pointerEvents box-none).
+// mockup's choice-button words; the fifth is the anatomy check — the invite
+// scene without its paws, the chin staying solid. Every pill is a button
+// named with that word, so the reader announces the scene it plays. The row
+// floats over the heading and lets taps pass between its buttons
+// (pointerEvents box-none). The row's and the pills' own look — the border,
+// radius, padding, the wrap, the gaps, the side margins, zIndex, the label's
+// ink and size and its system font — is the demo tool's own: none of it is a
+// design rule.
 const DEMO_TRIGGERS: readonly { readonly kind: DragonReactionKind | "head-only"; readonly labelKey: "demoInvite" | "demoCurious" | "demoCheer" | "demoSecret" | "demoHeadOnly" }[] = [
   { kind: "invite", labelKey: "demoInvite" },
   { kind: "curious", labelKey: "demoCurious" },
