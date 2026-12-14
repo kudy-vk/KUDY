@@ -304,13 +304,16 @@ export async function coldStart(driver, url, { timeoutMs, caseSlug, homeOnly = f
   let lastDumpError = null;
   let menuVerified = false;
   let catalogOpened = false;
+  let onboardingVisible = false;
+  let onboardingTapped = false;
   for (;;) {
     const remainingMs = deadline - Date.now();
     if (remainingMs <= 0) {
       throw new DriverError(
         `timeout after ${timeoutMs} ms waiting for screen-Menu${homeOnly?'':' then screen-Explore'} on cold start; ` +
         `last UI dump: ${lastDumpPath ?? '(no successful dump)'}` +
-        (lastDumpError ? `; last dump error: ${lastDumpError.message}` : ''),
+        (lastDumpError ? `; last dump error: ${lastDumpError.message}` : '') +
+        (onboardingVisible ? '; language onboarding sheet still visible' : ''),
       );
     }
     let dump;
@@ -323,16 +326,28 @@ export async function coldStart(driver, url, { timeoutMs, caseSlug, homeOnly = f
     }
     if (dump) {
       const nodes = parseDump(dump.xml);
-      if (findNode(nodes, { testID: 'screen-Menu' })) {
-        menuVerified = true;
-        if (homeOnly) return;
-        if (!catalogOpened) {
-          await driver.launchDeepLink('kudy://explore');
-          catalogOpened = true;
+      // Android exposes screen-Menu even when first-run language selection
+      // blocks its touch targets (#624). Confirm through the real UI and
+      // require a new dump without the sheet before accepting the menu.
+      onboardingVisible = Boolean(findNode(nodes, { testID: 'language-onboarding-sheet' }));
+      if (onboardingVisible) {
+        const confirm = findNode(nodes, { testID: 'btn-language-onboarding-confirm', enabled: true });
+        if (!onboardingTapped && confirm?.clickable) {
+          await driver.tapNode(confirm);
+          onboardingTapped = true;
         }
+      } else {
+        if (findNode(nodes, { testID: 'screen-Menu' })) {
+          menuVerified = true;
+          if (homeOnly) return;
+          if (!catalogOpened) {
+            await driver.launchDeepLink('kudy://explore');
+            catalogOpened = true;
+          }
+        }
+        if (menuVerified && findNode(nodes, { testID: 'screen-Explore' })) return;
+        if (findNode(nodes, { text: 'Continue' })) await driver.back();
       }
-      if (menuVerified && findNode(nodes, { testID: 'screen-Explore' })) return;
-      if (findNode(nodes, { text: 'Continue' })) await driver.back();
     }
     await sleep(Math.min(500, Math.max(0, deadline - Date.now())));
   }

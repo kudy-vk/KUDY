@@ -174,6 +174,65 @@ test('home-only cold start stays on the new menu', async () => {
   assert.deepEqual(launches,['kudy://expo-development-client/']);
 });
 
+// Both #624 CI dumps expose the menu and the blocking first-run sheet together.
+const menuXml = '<node resource-id="screen-Menu"/>';
+const onboardingXml = menuXml + '<node resource-id="language-onboarding-sheet"/>' +
+  '<node resource-id="btn-language-onboarding-confirm" enabled="true" clickable="true" bounds="[44,2032][1036,2164]"/>';
+
+for (const homeOnly of [true, false]) {
+  test(`cold start confirms first-run language before ${homeOnly ? 'returning home' : 'opening Explore'}`, async () => {
+    const calls = [];
+    let dumps = 0;
+    const driver = {
+      forceStop: async () => { calls.push('stop'); },
+      launchDeepLink: async (url) => { calls.push(url); },
+      dump: async () => {
+        dumps += 1;
+        calls.push('dump-' + dumps);
+        const xml = dumps <= 2 ? onboardingXml : dumps === 3 ? menuXml : '<node resource-id="screen-Explore"/>';
+        return { localPath: 'fresh.xml', xml };
+      },
+      tapNode: async (node) => {
+        assert.equal(node.resourceId, 'btn-language-onboarding-confirm');
+        assert.deepEqual(node.center, { x: 540, y: 2098 });
+        calls.push('confirm');
+      },
+    };
+    await coldStart(driver, 'kudy://expo-development-client/', { timeoutMs: 5_000, caseSlug: 'onboarding', homeOnly });
+    const expected = ['stop', 'kudy://expo-development-client/', 'dump-1', 'confirm', 'dump-2', 'dump-3'];
+    if (!homeOnly) expected.push('kudy://explore', 'dump-4');
+    assert.deepEqual(calls, expected);
+  });
+}
+
+test('cold start fails when the language sheet stays open after confirmation', async () => {
+  let taps = 0;
+  const driver = {
+    forceStop: async () => {},
+    launchDeepLink: async () => {},
+    dump: async () => ({ localPath: 'blocked.xml', xml: onboardingXml }),
+    tapNode: async () => { taps += 1; },
+  };
+  await assert.rejects(
+    coldStart(driver, 'kudy://expo-development-client/', { timeoutMs: 650, caseSlug: 'blocked', homeOnly: true }),
+    /waiting for screen-Menu.*language onboarding sheet still visible/,
+  );
+  assert.equal(taps, 1);
+});
+
+test('cold start does not tap a disabled language confirmation or accept the covered menu', async () => {
+  const driver = {
+    forceStop: async () => {},
+    launchDeepLink: async () => {},
+    dump: async () => ({ localPath: 'disabled.xml', xml: onboardingXml.replace('enabled="true"', 'enabled="false"') }),
+    tapNode: async () => assert.fail('disabled confirmation must not be tapped'),
+  };
+  await assert.rejects(
+    coldStart(driver, 'kudy://expo-development-client/', { timeoutMs: 20, caseSlug: 'disabled', homeOnly: true }),
+    /waiting for screen-Menu.*language onboarding sheet still visible/,
+  );
+});
+
 test('the old home marker alone cannot satisfy the new cold-start contract', async () => {
   const driver={forceStop:async()=>{},launchDeepLink:async()=>{},dump:async()=>({localPath:'old.xml',xml:'<node resource-id="screen-Explore"/>'})};
   await assert.rejects(coldStart(driver,'kudy://expo-development-client/',{timeoutMs:20,caseSlug:'old'}),/waiting for screen-Menu/);
