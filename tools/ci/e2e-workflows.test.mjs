@@ -59,6 +59,7 @@ test('Android E2E has no automatic trigger; PR acceptance requires a physical de
   assert.match(rule, /### Standard Android risk/);
   assert.match(rule, /adb -s <phone-serial> install -r <apk-path>/);
   assert.match(rule, /exact current PR HEAD/);
+  assert.match(rule, /Verify that the installed APK matches\s+the recorded artifact/);
   assert.match(rule, /full commit SHA, SHA-256 APK, device model,\s*Android version/);
   assert.match(rule, /Required Android acceptance that is FAIL or\s*NOT-VERIFIED blocks merge/);
   assert.match(rule, /### High Android risk/);
@@ -75,6 +76,9 @@ test('Android E2E has no automatic trigger; PR acceptance requires a physical de
   }
   assert.match(rule, /without a fresh position; verify no automatic playback/);
   assert.match(rule, /A UI label such as "playing" alone is not audio proof/);
+  assert.match(rule, /the free guide remains visible after selecting 60 minutes/);
+  assert.match(rule, /autoplay is suspended even at the next stop with a fresh fix; only explicit Continue clears\s+suspension/);
+  assert.match(rule, /Edit to five stars \(revision 2\/score 5\) and verify sent status in the UI/);
   for (const entry of ['AGENTS.md', 'CLAUDE.md', path.join('.cursor', 'rules', 'android-e2e-local.mdc')]) {
     assert.match(fs.readFileSync(path.join(root, entry), 'utf8'), /docs\/agent-rules\/android-e2e-local\.md/, entry + ' must route to the rule');
   }

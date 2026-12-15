@@ -129,8 +129,8 @@ runner (1.5 s during pause, 2.5 s without a fresh position) at minimum.
 ### Discovery (manual equivalent)
 
 1. `discovery-offers`: Verify city offers (free/paid guides, place and collection), paid badge,
-   time/theme filters (60 minutes, then combine with the theme to obtain an empty result) and
-   empty alternatives; reset filters. Open each preview/detail and return; check the paid
+   the 60-minute filter: the free guide remains visible after selecting 60 minutes. Combine
+   that filter with the theme to obtain an empty result and verify empty alternatives; reset filters. Open each preview/detail and return; check the paid
    preview free-stop count, and verify it does not start a walk.
 2. `discovery-moment`: Download the free guide, open a nearby place with a published Moment and
    confirm it is silent before explicit Play. Tap Play and verify its active state and native audio.
@@ -140,7 +140,7 @@ runner (1.5 s during pause, 2.5 s without a fresh position) at minimum.
    Back returns to the still-live original session. Explicitly play and mark an original guide story heard.
 4. `discovery-feedback`: End that guide, open the rating invitation and submit four stars with
    the synthetic feedback origin unavailable; verify pending delivery. Restore the origin and
-   confirm sent status plus server revision 1/score 4. Edit to five stars (revision 2/score 5);
+   confirm sent status plus server revision 1/score 4. Edit to five stars (revision 2/score 5) and verify sent status in the UI;
    delete (revision 3, null score, deleted); verify delivery disappears and there is no public rating.
    Interrupt only the isolated test endpoint, not the host network or other apps.
 
