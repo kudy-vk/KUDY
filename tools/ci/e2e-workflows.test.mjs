@@ -44,26 +44,39 @@ test('Android E2E workflow runs smoke, walk and discovery when started manually'
   assert.match(source, /tools\/e2e-android\/artifacts\//);
 });
 
-// Owner decision 2026-11-04: the hosted emulator job (up to 90 min) no
-// longer runs automatically; the local Android verification rule owns PR evidence.
-test('Android E2E starts only manually; PRs use the risk-based verification rule', () => {
+// The owner disabled the manual hosted workflow (#627); keep its historical
+// wiring guarded while the physical-device policy owns acceptance.
+test('Android E2E has no automatic trigger; PR acceptance requires a physical device', () => {
   const { workflow } = read('android-e2e.yml');
   assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch'], 'no pull_request, push or schedule trigger');
   assert.deepEqual(Object.keys(workflow.jobs), ['smoke-and-walk']);
-  assert.equal(workflow.jobs['smoke-and-walk'].needs, undefined, 'a manual run always runs the suites');
+  assert.equal(workflow.jobs['smoke-and-walk'].needs, undefined, 'historical manual job wiring is unchanged');
   const rule = fs.readFileSync(path.join(root, 'docs', 'agent-rules', 'android-e2e-local.md'), 'utf8');
+  assert.match(rule, /Do not dispatch or re-enable it/);
+  assert.match(rule, /Neither hosted nor local emulator E2E is required for merge/);
+  assert.match(rule, /Android acceptance uses a physical Android device/);
+  assert.match(rule, /All other required CI checks, web E2E, branch protection, Voka and Judge remain mandatory/);
   assert.match(rule, /### Standard Android risk/);
-  assert.match(rule, /adb -s <phone-serial> install -r <apk-path>/, 'standard Android PRs use a physical device');
+  assert.match(rule, /adb -s <phone-serial> install -r <apk-path>/);
+  assert.match(rule, /exact current PR HEAD/);
+  assert.match(rule, /full commit SHA, SHA-256 APK, device model,\s*Android version/);
+  assert.match(rule, /Required Android acceptance that is FAIL or\s*NOT-VERIFIED blocks merge/);
   assert.match(rule, /### High Android risk/);
-  assert.match(rule, /npm run e2e:android -- --suite smoke --serial <emulator-serial> --apk <apk-path>/,
-    'high-risk PRs can run smoke without starting every suite');
+  assert.match(rule, /require Android smoke before merge/);
+  assert.match(rule, /npm run e2e:android -- --suite smoke --serial <phone-serial> --apk <apk-path>/);
+  assert.doesNotMatch(rule, /--serial <emulator-serial>/);
   assert.match(rule, /### No Android impact/);
-  assert.match(rule, /npm run e2e:android:local/, 'the rule names the one-command local runner');
+  assert.match(rule, /npm run e2e:android:local/, 'preserve the optional diagnostic runner');
   assert.match(rule, /npm run ci:local/, 'the rule names the local fast-check command');
-  assert.match(rule, /runs the suites `smoke`, `walk` and `discovery`/, 'the rule must enumerate the suites smoke, walk and discovery as the one-command runner contract');
-  assert.match(rule, /NOT-VERIFIED/, 'a host without an emulator must report, not pass');
+  assert.match(rule, /runs the suites `smoke`, `walk` and `discovery`/);
+  for (const id of ['walk-preview', 'walk-download', 'walk-run', 'walk-end', 'walk-manual',
+    'discovery-offers', 'discovery-moment', 'discovery-active', 'discovery-feedback']) {
+    assert.ok(rule.includes('`' + id + '`'), 'manual equivalent missing: ' + id);
+  }
+  assert.match(rule, /without a fresh position; verify no automatic playback/);
+  assert.match(rule, /A UI label such as "playing" alone is not audio proof/);
   for (const entry of ['AGENTS.md', 'CLAUDE.md', path.join('.cursor', 'rules', 'android-e2e-local.mdc')]) {
-    assert.match(fs.readFileSync(path.join(root, entry), 'utf8'), /docs\/agent-rules\/android-e2e-local\.md/, `${entry} must route to the rule`);
+    assert.match(fs.readFileSync(path.join(root, entry), 'utf8'), /docs\/agent-rules\/android-e2e-local\.md/, entry + ' must route to the rule');
   }
 });
 
