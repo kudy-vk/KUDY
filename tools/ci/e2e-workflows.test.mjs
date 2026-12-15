@@ -59,15 +59,26 @@ test('Android E2E has no automatic trigger; PR acceptance requires a physical de
   assert.match(rule, /### Standard Android risk/);
   assert.match(rule, /adb -s <phone-serial> install -r <apk-path>/);
   assert.match(rule, /exact current PR HEAD/);
+  assert.match(rule, /Record the build provenance: clean checkout, build configuration,\s*full commit SHA and SHA-256 APK/, 'record clean build provenance');
+  assert.match(rule, /A build service's commit label alone does not establish that\s*uncommitted source or configuration changes were absent/, 'commit label alone is insufficient');
   assert.match(rule, /Verify that the installed APK matches\s+the recorded artifact/);
+  assert.match(rule, /A signature mismatch is a blocker; do not uninstall or clear existing data without the owner's\s*explicit permission/, 'protect device data on signature mismatch');
   assert.match(rule, /full commit SHA, SHA-256 APK, device model,\s*Android version/);
   assert.match(rule, /Required Android acceptance that is FAIL or\s*NOT-VERIFIED blocks merge/);
+  assert.match(rule, /A new HEAD requires fresh evidence for that HEAD/);
+  assert.match(rule, /any required evidence is missing, record `Android device: NOT-VERIFIED \(<reason>\)`, not PASS/);
+  assert.match(rule, /A failed scenario is FAIL, not NOT-VERIFIED/);
   assert.match(rule, /### High Android risk/);
   assert.match(rule, /require Android smoke before merge/);
   assert.match(rule, /npm run e2e:android -- --suite smoke --serial <phone-serial> --apk <apk-path>/);
   assert.doesNotMatch(rule, /--serial <emulator-serial>/);
   assert.match(rule, /### No Android impact/);
   assert.match(rule, /npm run e2e:android:local/, 'preserve the optional diagnostic runner');
+  assert.match(rule, /when the owner explicitly requests\s*an emulator experiment/);
+  assert.match(rule, /They are not Android acceptance and not a merge prerequisite/);
+  assert.match(rule, /The runner restricts walk and discovery to emulator serials\. Do not bypass that restriction/);
+  assert.match(rule, /do not change production data/);
+  assert.match(rule, /If a prerequisite cannot be reproduced safely, mark the affected case NOT-VERIFIED/);
   assert.match(rule, /npm run ci:local/, 'the rule names the local fast-check command');
   assert.match(rule, /runs the suites `smoke`, `walk` and `discovery`/);
   for (const id of ['walk-preview', 'walk-download', 'walk-run', 'walk-end', 'walk-manual',
