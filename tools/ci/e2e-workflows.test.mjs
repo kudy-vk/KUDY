@@ -44,27 +44,190 @@ test('Android E2E workflow runs smoke, walk and discovery when started manually'
   assert.match(source, /tools\/e2e-android\/artifacts\//);
 });
 
-// Owner decision 2026-11-04: the hosted emulator job (up to 90 min) no
-// longer runs automatically; the local Android verification rule owns PR evidence.
-test('Android E2E starts only manually; PRs use the risk-based verification rule', () => {
+// The owner disabled the manual hosted workflow (#627); keep its historical
+// wiring guarded while the physical-device policy owns acceptance.
+test('Android E2E has no automatic trigger; PR acceptance requires a physical device', () => {
   const { workflow } = read('android-e2e.yml');
   assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch'], 'no pull_request, push or schedule trigger');
   assert.deepEqual(Object.keys(workflow.jobs), ['smoke-and-walk']);
-  assert.equal(workflow.jobs['smoke-and-walk'].needs, undefined, 'a manual run always runs the suites');
+  assert.equal(workflow.jobs['smoke-and-walk'].needs, undefined, 'historical manual job wiring is unchanged');
   const rule = fs.readFileSync(path.join(root, 'docs', 'agent-rules', 'android-e2e-local.md'), 'utf8');
+  assert.match(rule, /Do not dispatch or re-enable it/);
+  assert.match(rule, /Neither hosted nor local emulator E2E is required for merge/);
+  assert.match(rule, /Android acceptance uses a physical Android device/);
+  assert.match(rule, /All other required CI checks, web E2E, branch protection, Voka and Judge remain mandatory/);
   assert.match(rule, /### Standard Android risk/);
-  assert.match(rule, /adb -s <phone-serial> install -r <apk-path>/, 'standard Android PRs use a physical device');
+  assert.match(rule, /adb -s <phone-serial> install -r <apk-path>/);
+  assert.match(rule, /exact current PR HEAD/);
+  assert.match(rule, /Record the build provenance: clean checkout, build configuration,\s*full commit SHA and SHA-256 APK/, 'record clean build provenance');
+  assert.match(rule, /A build service's commit label alone does not establish that\s*uncommitted source or configuration changes were absent/, 'commit label alone is insufficient');
+  assert.match(rule, /Verify that the installed APK matches\s+the recorded artifact/);
+  assert.match(rule, /A signature mismatch is a blocker; do not uninstall or clear existing data without the owner's\s*explicit permission/, 'protect device data on signature mismatch');
+  assert.match(rule, /full commit SHA, SHA-256 APK, device model,\s*Android version/);
+  assert.match(rule, /Android version, build provenance, each scenario, expected and actual result, and links to\s*redacted logs\/screenshots or other direct evidence in the PR/, 'record scenario results and evidence');
+  assert.match(rule, /Required Android acceptance that is FAIL or\s*NOT-VERIFIED blocks merge/);
+  assert.match(rule, /A new HEAD requires fresh evidence for that HEAD/);
+  assert.match(rule, /any required evidence is missing, record `Android device: NOT-VERIFIED \(<reason>\)`, not PASS/);
+  assert.match(rule, /A failed scenario is FAIL, not NOT-VERIFIED/);
   assert.match(rule, /### High Android risk/);
-  assert.match(rule, /npm run e2e:android -- --suite smoke --serial <emulator-serial> --apk <apk-path>/,
-    'high-risk PRs can run smoke without starting every suite');
+  assert.match(rule, /require Android smoke before merge/);
+  assert.match(rule, /npm run e2e:android -- --suite smoke --serial <phone-serial> --apk <apk-path>/);
+  assert.doesNotMatch(rule, /--serial <emulator-serial>/);
   assert.match(rule, /### No Android impact/);
-  assert.match(rule, /npm run e2e:android:local/, 'the rule names the one-command local runner');
+  assert.match(rule, /npm run e2e:android:local/, 'preserve the optional diagnostic runner');
+  assert.match(rule, /when the owner explicitly requests\s*an emulator experiment/);
+  assert.match(rule, /They are not Android acceptance and not a merge prerequisite/);
+  assert.match(rule, /The runner restricts walk and discovery to emulator serials\. Do not bypass that restriction/);
+  assert.match(rule, /do not change production data/);
+  assert.match(rule, /If a prerequisite cannot be reproduced safely, mark the affected case NOT-VERIFIED/);
   assert.match(rule, /npm run ci:local/, 'the rule names the local fast-check command');
-  assert.match(rule, /runs the suites `smoke`, `walk` and `discovery`/, 'the rule must enumerate the suites smoke, walk and discovery as the one-command runner contract');
-  assert.match(rule, /NOT-VERIFIED/, 'a host without an emulator must report, not pass');
-  for (const entry of ['AGENTS.md', 'CLAUDE.md', path.join('.cursor', 'rules', 'android-e2e-local.mdc')]) {
-    assert.match(fs.readFileSync(path.join(root, entry), 'utf8'), /docs\/agent-rules\/android-e2e-local\.md/, `${entry} must route to the rule`);
+  assert.match(rule, /runs the suites `smoke`, `walk` and `discovery`/);
+  for (const id of ['walk-preview', 'walk-download', 'walk-run', 'walk-end', 'walk-manual',
+    'discovery-offers', 'discovery-moment', 'discovery-active', 'discovery-feedback']) {
+    assert.ok(rule.includes('`' + id + '`'), 'manual equivalent missing: ' + id);
   }
+  assert.match(rule, /without a fresh position; verify no automatic playback/);
+  assert.match(rule, /A UI label such as "playing" alone is not audio proof/);
+  assert.match(rule, /record fresh-fix evidence, location listener state and Android\s*audio-player state/, 'GPS and native audio evidence');
+  assert.match(rule, /record audible\s*output when the requirement concerns sound output/, 'audible output evidence');
+  assert.match(rule, /Observe the no-play intervals from the\s*runner \(1\.5 s during pause, 2\.5 s without a fresh position\) at minimum/, 'minimum no-play intervals');
+  assert.match(rule, /the free guide remains visible after selecting 60 minutes/);
+  assert.match(rule, /autoplay is suspended even at the next stop with a fresh fix; only explicit Continue clears\s+suspension/);
+  assert.match(rule, /Edit to five stars \(revision 2\/score 5\) and verify sent status in the UI/);
+  for (const entry of ['AGENTS.md', 'CLAUDE.md', path.join('.cursor', 'rules', 'android-e2e-local.mdc')]) {
+    assert.match(fs.readFileSync(path.join(root, entry), 'utf8'), /docs\/agent-rules\/android-e2e-local\.md/, entry + ' must route to the rule');
+  }
+});
+
+// Keep the requirements in their own sections; whitespace-only edits are harmless.
+test('physical Android acceptance retains decision and scenario assertions', () => {
+  const rule = fs.readFileSync(path.join(root, 'docs', 'agent-rules', 'android-e2e-local.md'), 'utf8');
+  const requireClauses = (start, end, clauses) => {
+    const from = rule.indexOf(start);
+    const to = rule.indexOf(end, from + start.length);
+    assert.ok(from >= 0 && to > from, 'missing section: ' + start);
+    const section = rule.slice(from, to).replace(/\s+/g, ' ');
+    for (const clause of clauses) {
+      assert.ok(section.includes(clause), start + ': missing requirement: ' + clause);
+    }
+  };
+
+  requireClauses('## 1.', '### Standard Android risk', [
+    'changes the device, not the risk threshold or assertions',
+    'records the Android impact and reason in the PR',
+    'updates the decision after relevant changes to the diff',
+    'A reviewer can require smoke and name the scenario at risk',
+    'If Android impact cannot be ruled out, use the standard Android checks at minimum',
+  ]);
+  requireClauses('### Standard Android risk', '### High Android risk', [
+    'do not use an older or differently configured build as acceptance proof',
+    'Include an ABI supported by the phone',
+    'Pair a test phone through Android Wireless Debugging',
+    'confirm its serial with `adb devices`',
+    'use Metro from the same commit as the APK',
+    'If the build, physical device or any required evidence is missing',
+    'stop the Metro process started for this session yourself',
+    'Record its PID or process handle at launch',
+    'verify ownership before stopping it',
+    "leave another session's or the user's processes alone",
+  ]);
+  requireClauses('### High Android risk', '## 2.', [
+    'changes startup or bootstrapping, native dependency integration or permissions, shared navigation or persistence',
+    'when a reviewer identifies a comparable regression risk',
+    'Cover walk or discovery when the change or issue requires those suites',
+    'an explicitly selected physical serial',
+    'APK, package, fixtures and Metro prerequisites are compatible',
+    'A nonzero exit is a failure',
+    '`SKIP e2e:android` line is not acceptance',
+    'Record each required scenario separately',
+    'Resolve a regression before merge',
+    'compare it with a fresh `origin/main` build on the physical phone',
+    'record both SHAs, both APK SHA-256 values, the logs and the tracking issue',
+    'A historical emulator failure is not proof of a false failure, nor does emulator success replace the physical-device result',
+  ]);
+  requireClauses('## 2.', '### Smoke', [
+    'Keep the existing runner and its assertions unchanged',
+    'on a dedicated test phone with synthetic test content',
+    'Prepare equivalent nearby stops, free and paid guide offers, a collection, a place Moment, a controllable download',
+    'an isolated feedback endpoint',
+    'keep it isolated from production',
+    'Use real movement and fresh location fixes for GPS-dependent cases',
+    'do not claim a case passed if the fixture is out of reach',
+    'Record any fixture difference and prove it preserves the assertion',
+    'If a prerequisite cannot be reproduced safely, mark the affected case NOT-VERIFIED',
+  ]);
+  requireClauses('### Smoke', '### Walk', [
+    'Cold start with no persisted UI locale: confirm the language, check the sheet closes, and reach the map menu',
+    'verify the settings piece is enabled, the header has no settings gear, Guides and its hints switch are visible, and Back returns to the menu',
+    'open About City, Nearby, Guides and Discovery and return after each',
+    'open Nearby, What-to-do and KUDY and return after each',
+    'open an unknown deep link and verify Not found and Back',
+    'Open missing guide route, Run, place, collection and city Guides links; verify each specific unavailable state',
+    'confirm the catalog loads and its fixture guide card is visible',
+  ]);
+  requireClauses('`walk-preview`', '`walk-download`', [
+    'the paid preview has both locked stops',
+    'expected text/audio languages (be and en in the runner fixture)',
+    'the free preview shows its theme, languages, three unlocked stops and Download',
+  ]);
+  requireClauses('`walk-download`', '`walk-run`', [
+    'Hold one test package response at the test origin and observe its start and completion logs',
+    'Start must remain unavailable until the verified package delivery finishes; afterwards it must be enabled',
+  ]);
+  requireClauses('`walk-run`', '`walk-end`', [
+    'Start near stop 1 with fresh GPS',
+    'the native location listener starts, autoplay marks stop 1 heard, and manual replay starts actual Android audio',
+    'audio and location listener stop; moving to stop 3 while paused must not play audio',
+    'listener restarts and a fresh fix at stop 3 plays it out of order, leaving stop 2 unheard',
+    'Back returns to preview/Explore without ending the session',
+    'the same single session is live, not in history; reopen Run and verify its state',
+  ]);
+  requireClauses('`walk-end`', '`walk-manual`', [
+    'the missed list contains stop 2 but not stops 1 and 3',
+    'the same session moves from live to history without duplication',
+  ]);
+  requireClauses('`walk-manual`', 'For the GPS', [
+    'Disable location on the test phone (restore its prior setting afterwards)',
+    'without a fresh position; verify no automatic playback, including no playing UI state and no active native audio player',
+    'Select stop 2 and explicitly Play; verify actual Android audio starts',
+  ]);
+  requireClauses('For the GPS', '### Discovery', [
+    'record fresh-fix evidence, location listener state and Android audio-player state',
+    'alongside the visible UI',
+    'A UI label such as "playing" alone is not audio proof',
+    'record audible output when the requirement concerns sound output',
+    'Observe the no-play intervals from the runner (1.5 s during pause, 2.5 s without a fresh position) at minimum',
+  ]);
+  requireClauses('`discovery-offers`', '`discovery-moment`', [
+    'city offers (free/paid guides, place and collection), paid badge',
+    'the free guide remains visible after selecting 60 minutes',
+    'Combine that filter with the theme to obtain an empty result and verify empty alternatives; reset filters',
+    'Open each preview/detail and return; check the paid preview free-stop count, and verify it does not start a walk',
+  ]);
+  requireClauses('`discovery-moment`', '`discovery-active`', [
+    'Download the free guide, open a nearby place with a published Moment',
+    'confirm it is silent before explicit Play',
+    'Tap Play and verify its active state and native audio',
+  ]);
+  requireClauses('`discovery-active`', '`discovery-feedback`', [
+    'With a live guide, play the Moment and return to Run',
+    'autoplay is suspended even at the next stop with a fresh fix; only explicit Continue clears suspension',
+    'Approach a different, uninstalled guide and open its nearby hint: preview only',
+    'Back returns to the still-live original session',
+    'Explicitly play and mark an original guide story heard',
+  ]);
+  requireClauses('`discovery-feedback`', 'For placement changes', [
+    'open the rating invitation and submit four stars with the synthetic feedback origin unavailable; verify pending delivery',
+    'Restore the origin and confirm sent status plus server revision 1/score 4',
+    'Edit to five stars (revision 2/score 5) and verify sent status in the UI',
+    'delete (revision 3, null score, deleted); verify delivery disappears and there is no public rating',
+    'Interrupt only the isolated test endpoint, not the host network or other apps',
+  ]);
+  requireClauses('For placement changes', '## 3.', [
+    'the expected place appears only on its assigned Nearby or Discovery screen',
+    'legacy behavior, and guide/collection/detail navigation',
+    "Keep the issue's specific acceptance criteria and production-path tests",
+  ]);
 });
 
 test('scope: docs-only change sets skip, anything else or an unknown set runs', () => {
