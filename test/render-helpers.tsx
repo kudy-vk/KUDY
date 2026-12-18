@@ -215,6 +215,12 @@ export function getAllByType(screen: SearchRoot, type: unknown): TestInstance[] 
   return allByType(screen, type);
 }
 
+// Every rendered node of one react-native-svg type under a root (the jest
+// host names them RNSVGPath, RNSVGEllipse…); an absent root has none.
+export function svgNodes(root: unknown, type: unknown = "RNSVGPath"): TestInstance[] {
+  return root == null ? [] : getAllByType(root as SearchRoot, type);
+}
+
 export function queryAllByType(screen: SearchRoot, type: unknown): TestInstance[] {
   return allByType(screen, type);
 }
