@@ -11,9 +11,10 @@
 // The explicit trigger is the point of this module: the app has no secret
 // discovery event yet — the physical treasures and compass secret points of
 // decision B10 are deferred (docs/design/brand/decisions.md, row B10) — so
-// nothing wires these actions to a production event. When that event (or the
-// menu-puzzle completion, if the owner prefers it as the stand-in) is picked
-// for the secret chain, the wiring calls `showDragonReaction("secret")` at
+// nothing wires these actions to a production event. When that event is
+// picked for the secret chain (the owner declined the stand-in of the
+// assembled menu on 2026-12-18 — decisions.md, DR6), the wiring calls
+// `showDragonReaction("secret")` at
 // the moment the finding appears — the overlay then plays the accepted
 // sequence (finding → dragon → recoil and shock → replica). The same holds
 // for invite/curious/cheer: future mascot moments call the matching action;

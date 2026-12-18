@@ -46,7 +46,7 @@ const CHIN_D = "M170 680 C330 650 620 680 790 690 L806 823 C740 920 625 958 520 
 
 // The mockup's beats (body-options.html) on its 344×618 frame box — the
 // units the code scales from. (The mockup's own screen is 330×604 inside the
-// frame's 7 px border — a departure put to the owner, the module note.)
+// frame's 7 px border — the owner's accepted departure, DR4 — the module note.)
 const W = 344;
 const H = 618;
 
@@ -556,8 +556,8 @@ test("the secret stage renders follow the frame time: finding first, replica las
 // off the right edge, 350 px up the screen, in the code's units). The finding
 // keeps the mockup's 19 % of the width (.secret-marker) and sits at 58 % of
 // the SCREEN height — the mockup counts its 58 % inside the menu scene,
-// under the status bar, which puts the disc 23 px higher (a departure put to
-// the owner, the module note).
+// under the status bar, which puts the disc 23 px higher (the owner's accepted
+// departure, DR4 — the module note).
 test("the marks keep their places and the accepted set's tones", async () => {
   await render(
     <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={W} height={H} reduceMotion={false} speech={dragonStrings("en")} />,
@@ -586,7 +586,7 @@ test("the marks keep their places and the accepted set's tones", async () => {
   expect(shockStyle.backgroundColor).toBe("#faf7f2");
   // The mock's shadow ink of both boxes (its box-shadow): the one token
   // dragonTones.artShadow, at the mockup's own share of it. Blur and offset
-  // are half the mockup's — a departure put to the owner (the module note).
+  // are half the mockup's — the owner's accepted departure (DR4; the module note).
   expect(shockStyle.shadowColor).toBe("#332417");
   expect(shockStyle.shadowOpacity).toBe(0.25);
   expect(shockStyle.shadowRadius).toBe(4);
@@ -711,8 +711,8 @@ test("the bubble rises into its place and carries its tail under the left edge",
   const { speech, tail, triangle } = speechParts();
   expect(flatStyle(speech).transform).toEqual([{ translateY: 0 }]);
   // The tail: the one small Svg inside the bubble — the implementation's
-  // triangle (10 wide, 9 tall; the mockup's ::after is 20×10 px at 9 px — a
-  // departure put to the owner, see the module note) in the bubble's tone,
+  // triangle (10 wide, 9 tall; the mockup's ::after is 20×10 px at 9 px —
+  // the owner's accepted departure, DR4 — see the module note) in the bubble's tone,
   // 25u along the left edge and 8u below the bubble (one unit overlaps it,
   // so no seam shows). The jest host hands a colour to a node as its ARGB
   // payload.
@@ -847,8 +847,8 @@ test("the bubble and the marks keep the mockup's box metrics", async () => {
     <DragonOverlay kind="secret" paws startedAt={1_000} now={2_000} width={width} height={640} reduceMotion={false} speech={dragonStrings("en")} />,
   );
   // .speech: radius 15, padding 9 × 12, the words 23 px. The mockup's line
-  // is 1.15 — 26.45 px; the code's is 26u (a departure put to the owner, the
-  // module note).
+  // is 1.15 — 26.45 px; the code's is 26u (the owner's accepted departure,
+  // DR4 — the module note).
   const speech = flatStyle(screen.getByTestId("dragon-speech"));
   expect(speech.borderRadius).toBeCloseTo(15 * u, 6);
   expect(speech.paddingVertical).toBeCloseTo(9 * u, 6);
@@ -858,8 +858,8 @@ test("the bubble and the marks keep the mockup's box metrics", async () => {
   expect(words.lineHeight).toBeCloseTo(26 * u, 6);
   // .secret-marker: a 48 px disc with a 2 px rim and a 29 px glyph. The glow
   // is the implementation's — a 10u band inside the disc where the mockup's
-  // box-shadow ring spreads 10 px outside it (a departure put to the owner,
-  // see the module note).
+  // box-shadow ring spreads 10 px outside it (the owner's accepted departure,
+  // DR4 — see the module note).
   const marker = screen.getByTestId("dragon-marker");
   const markerStyle = flatStyle(marker);
   expect(markerStyle.width).toBeCloseTo(48 * u, 6);
@@ -869,7 +869,7 @@ test("the bubble and the marks keep the mockup's box metrics", async () => {
   const findingGlyph = flatStyle(within(marker).getByText("✦"));
   expect(findingGlyph.fontSize).toBeCloseTo(29 * u, 6);
   // The glyph's weight is the implementation's — 600 where the mockup's is
-  // normal (a departure put to the owner, the module note).
+  // normal (the owner's accepted departure, DR4; the module note).
   expect(findingGlyph.fontWeight).toBe("600");
   // The band spans the disc edge to edge, inside it.
   const glow = queryAllByType(marker, "View").map(flatStyle).find((style) => style.opacity === 0.35);
@@ -887,8 +887,8 @@ test("the bubble and the marks keep the mockup's box metrics", async () => {
   expect(shockGlyph.fontSize).toBeCloseTo(34 * u, 6);
   expect(shockGlyph.fontWeight).toBe("700");
   // The figure has no shadow of its own — the mockup's .dragon carries
-  // drop-shadow(0 7px 6px #321b1338) (a departure put to the owner, the
-  // module note).
+  // drop-shadow(0 7px 6px #321b1338) (the owner's accepted departure, DR4 —
+  // the module note).
   expect(flatStyle(screen.getByTestId("dragon-figure")).shadowColor).toBeUndefined();
 });
 
