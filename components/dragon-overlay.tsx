@@ -29,7 +29,8 @@
 // and never intercepts its taps.
 //
 // Where the code departs from the accepted motion (body-options.html) —
-// recorded as a pending owner decision (decisions.md, DR4; review #622):
+// every departure below is the owner's accepted decision of 2026-12-18
+// (decisions.md, DR4; review #622):
 // - Curves: every segment steps with the shared smoothstep. The mockup runs
 //   cubic-bezier(.2,1.3,.4,1) with an overshoot on the entrances and the
 //   recoil, the default ease on the replica's rise and the marks' pop, and
@@ -136,9 +137,9 @@ interface FigureAnchor {
 // edge, which puts the left edges at 145 (344 + 45 − 244) and 128
 // (344 + 49 − 265) in the code's units. The mockup's own screen is narrower
 // than its frame — 330 px inside the 7 px border — and there the same boxes
-// sit at 131 and 114: the code counts from the frame box (a departure put
-// to the owner, the module note). The dragon is cut by the right edge and
-// starts its entrance fully off-screen.
+// sit at 131 and 114: the code counts from the frame box (the owner's
+// accepted departure, DR4 — the module note). The dragon is cut by the
+// right edge and starts its entrance fully off-screen.
 const FIGURE_ANCHORS: Record<DragonReactionKind, FigureAnchor> = {
   invite: { widthFraction: 244 / 344, leftFraction: -37 / 344, bottomFraction: -14 / 618, mirror: false, mouth: "smile", entrance: "peek-up" },
   curious: { widthFraction: 244 / 344, leftFraction: 145 / 344, bottomFraction: 96 / 618, mirror: true, mouth: "open", entrance: "peek-right" },
