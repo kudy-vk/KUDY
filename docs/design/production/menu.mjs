@@ -6,6 +6,7 @@ import { findMagnet, joinGroups } from '../brand/outputs/menu-map-city-only/magn
 import { ambientGlow, amberMotion, amberPalette, lightThreads, shineStrips } from '../brand/outputs/menu-map-city-only/amber-light.mjs';
 import { adZone, el, mountBoard, panorama, plainLabel, svg, walkButton } from './kit.mjs';
 import { MENU_LOCALES } from './board-state.mjs';
+import { mountMenuTour } from './menu-tour.mjs';
 
 import { atlasLight, BASTION_CLIP_PATH, insideBastions, waveRings } from '../brand/outputs/menu-map-city-only/atlas-art.mjs';
 import { atlasMotifs, atlasScenery, atlasVignette, createRibbon } from './menu-atlas.mjs';
@@ -34,7 +35,12 @@ const SETTINGS_ICON_CHOICES = {
   'settings-icon-medallion': new URL('../brand/outputs/settings-icon-523/compass-gear.png', import.meta.url),
   'settings-icon-wheel': new URL('../brand/outputs/settings-icon-523/setting-wheel.png', import.meta.url),
 };
-const settingsIcon = SETTINGS_ICON_CHOICES[location.hash.slice(1)];
+const tourPreview = location.hash === '#onboarding-612';
+const settingsIcon = SETTINGS_ICON_CHOICES[tourPreview ? 'settings-icon-gear' : location.hash.slice(1)];
+if (tourPreview) {
+  document.querySelector('.board h1').textContent = 'Галоўны экран — прапанова #612';
+  document.querySelector('.board .lead').textContent = 'Прывітанне пасля выбару мовы, потым неабавязковыя паслядоўныя падказкі. Не зацверджана.';
+}
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 window.addEventListener('hashchange', () => location.reload());
@@ -232,6 +238,7 @@ class MenuMap {
   }
 
   open(actor) {
+    this.onOpen?.();
     const entry = ENTRIES[actor.id];
     this.say(`Адкрываецца раздзел «${this.title(actor)}» → ${entry.route}`);
   }
@@ -502,13 +509,14 @@ class MenuMap {
 
 await mountBoard({
   controls: [
+    ...(tourPreview ? [{ id: 'tourVisit', label: 'Запуск', options: [['first', 'Першы пасля выбару мовы'], ['returning', 'Паўторны']] }] : []),
     { id: 'ambientGlow', label: 'Свячэнне', options: [['baseline', 'Зацверджанае раскрыццё'], ['ambient', 'Прапанова · бляск на лініях фону']] },
     { id: 'ad', label: 'Банер', options: [['loaded', 'Загрузіўся'], ['none', 'Не загрузіўся']] },
     { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
   ],
   stringIds: STRING_IDS,
   locales: MENU_LOCALES,
-  build({ body, state, strings, say }) {
+  build({ body, state, strings, say, markFallback }) {
     const head = el('div', { className: 'menu-head' },
       el('span', { className: 'brand', textContent: 'KUDY' }),
       el('span', { className: 'city', textContent: strings[CITY] }),
@@ -522,6 +530,8 @@ await mountBoard({
       rest,
       adZone(state.ad === 'loaded'));
     const map = new MenuMap(stage, { strings, say, scale: state.scale, rest, ambient: state.ambientGlow === 'ambient' });
-    return () => map.destroy();
+    const tour = tourPreview ? mountMenuTour({ body, head, stage, locale: state.locale, first: state.tourVisit === 'first', markFallback }) : null;
+    if (tour) map.onOpen = tour.stop;
+    return () => { tour?.destroy(); map.destroy(); };
   },
 });

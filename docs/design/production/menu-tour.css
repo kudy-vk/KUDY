@@ -1,0 +1,26 @@
+.tour-preview { position: relative; }
+.tour-help { font: 600 calc(18px * var(--fs))/1 "Golos Text", sans-serif; }
+.tour-help::before {
+  content: ""; position: absolute; width: 25px; height: 25px;
+  border: 1.5px solid currentColor; border-radius: 50%;
+}
+.tour-welcome {
+  position: absolute; inset: 0; z-index: 4; display: flex;
+  flex-direction: column; justify-content: center; gap: 14px;
+  padding: 20px; overflow: auto; background: var(--paper-fill); color: var(--ink);
+  text-align: center;
+}
+.tour-welcome[hidden], .tour-hint[hidden] { display: none; }
+.tour-welcome-art { flex: 0 1 124px; min-height: 0; display: grid; align-items: end; overflow: hidden; }
+.tour-welcome-art .panorama { max-height: 124px; }
+.tour-welcome h2 { font-size: calc(26px * var(--fs)); line-height: 1.15; margin: 0; }
+.tour-welcome p { font-size: calc(16px * var(--fs)); line-height: 1.45; margin: 0 0 6px; }
+.tour-arrow, .tour-hint { position: absolute; z-index: 3; pointer-events: none; }
+.tour-arrow { inset: 0; width: 100%; height: 100%; stroke: var(--accent); filter: drop-shadow(0 1px 1px var(--paper)); }
+.tour-hint {
+  width: max-content; max-width: min(212px, calc(100% - 16px));
+  background: var(--card); color: var(--ink); border: 1px solid var(--accent);
+  border-radius: 10px; padding: 7px 10px; text-align: center;
+  font-size: calc(13px * var(--fs)); line-height: 1.3; font-weight: 600;
+  box-shadow: 0 2px 6px rgb(30 20 10 / 13%);
+}
