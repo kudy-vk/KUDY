@@ -10,7 +10,7 @@ export interface DeviceWakelock {
 
 export interface KeepAwakeFacility {
   activate(tag: string): Promise<void>;
-  deactivate(tag: string): void;
+  deactivate(tag: string): Promise<void>;
 }
 
 // One tag for the app's one live walk: overlapping acquires of the same tag
@@ -25,6 +25,13 @@ export function createDeviceWakelock(keepAwake: KeepAwakeFacility): DeviceWakelo
       // for it. Every other fault keeps its throw.
       void keepAwake.activate(TAG).catch(() => undefined);
     },
-    release: () => keepAwake.deactivate(TAG),
+    release: () => {
+      // Android can destroy the activity before teardown releases the lease.
+      // The window is already gone; this rejection must not escape cleanup.
+      void keepAwake.deactivate(TAG).catch((error: unknown) => {
+        if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ERR_MISSING_ACTIVITY') return;
+        console.warn('wakelock release failed', error instanceof Error ? error.message : String(error));
+      });
+    },
   };
 }

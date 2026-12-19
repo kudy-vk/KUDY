@@ -121,7 +121,16 @@ export type NearbyLoadState =
 // load call re-runs the reader policy over the ports and returns the next
 // surface state; `previous` is the last ready/offline projection (09 §4 —
 // a failure is fatal only with no previous result).
+// #217: public metadata read on demand for a mounted guide card. Unknown
+// fields stay null; the catalogue remains usable without the route document.
+export interface GuideCardFacts {
+  readonly durationMin: number | null;
+  readonly stopCount: number | null;
+  readonly coverUri: string | null;
+}
+
 export interface CatalogService {
+  loadGuideCardFacts?(routeId: string, version: string): Promise<GuideCardFacts | null>;
   load(previous: readonly CatalogGuideCard[] | null): Promise<CatalogLoadState>;
   // G06.01.b — the guide preview (RouteDetail) assembly for one route: the
   // envelope's route entry + offer facts, plus the route's public document

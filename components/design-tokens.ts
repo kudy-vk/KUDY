@@ -143,3 +143,31 @@ export const darkBackground = {
 } as const;
 
 export type ThemeTokens = typeof tokens | typeof darkTokens;
+
+// Дракон (PR #551; DR1/DR3 — docs/design/brand/decisions.md#dragon-option-a):
+// тоны прынятага набору даслоўна, без змены значэнняў. Сем анатамічных —
+// fill/stroke слаёў прынятай іконкі (assets/kudy-splash/dragon-paths.json,
+// README набору); рэшта — фікаваныя тоны арту мака body-options.html (.speech,
+// .secret-marker, .shock-mark), у абедзвюх тэмах, што і медальёны меню.
+// Канан (visual-language.md) колераў дракона пакуль не мае, таму запісы без
+// кананічнага анкера: значэнні трымаюць суіты dragon-overlay — дыджэсты
+// слаёў набору і колеры рэндэру. demoPillBg — дэма-хром стужкі трыгераў
+// (толькі EXPO_PUBLIC_DEMO_MODE; канон яго не вызначае): тан бурбалкі з
+// празрыстасцю.
+export const dragonTones = {
+  paw: '#a85f35', // лапы
+  head: '#743d25', // галава, яе кантур і штрыхы пальцаў
+  horn: '#c98945', // рогі
+  eyeWhite: '#fcfaf3', // белі вачэй
+  pupil: '#432315', // зрачкі
+  jaw: '#e4bd8f', // сківіца і падбародак
+  outline: '#2e150b', // абводка вачэй і тры роты
+  bubble: '#faf7f2', // фон бурбалкі і знака «?!»
+  dragonInk: '#743d25', // чарніла рэплік дракона
+  markInk: '#8c5b16', // чарніла знакаў
+  markerBg: '#fff3c8', // фон знаходкі
+  markerRim: '#bd852c', // абводка знаходкі
+  markerGlow: '#eec66b', // свячэнне знаходкі
+  artShadow: '#332417', // цень бурбалкі і знака
+  demoPillBg: 'rgba(250,247,242,0.92)', // фон дэма-піла
+} as const;

@@ -118,7 +118,7 @@ const facilities = (
     activate: async (tag: string) => {
       wakeCalls.push(`activate:${tag}`);
     },
-    deactivate: (tag: string) => {
+    deactivate: async (tag: string) => {
       wakeCalls.push(`deactivate:${tag}`);
     },
   },

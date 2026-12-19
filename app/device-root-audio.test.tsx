@@ -32,7 +32,7 @@ jest.mock('expo-crypto', () => ({
 }));
 jest.mock('expo-keep-awake', () => ({
   activateKeepAwakeAsync: async () => {},
-  deactivateKeepAwake: () => {},
+  deactivateKeepAwake: async () => {},
 }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: null } }));
 jest.mock('../services/location/expo/expo-location-port', () => ({

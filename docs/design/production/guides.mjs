@@ -6,6 +6,14 @@
 // tag; the ad zone under the list.
 import { adZone, el, icon, iconButton, mountBoard, panorama, plainLabel, resolveDraftString, topbar, walkButton } from './kit.mjs';
 
+import { vignetteSvg } from './polish-enhancers.mjs';
+
+const ownerReview = window.location.hash === '#owner-217';
+if (ownerReview) {
+  document.documentElement.dataset.guidesReview = '217';
+  document.documentElement.dataset.headerReview = '214';
+}
+
 const IDS = {
   back: 'native.chrome.backToCity',
   guides: 'native.chrome.guidesLink',
@@ -45,6 +53,8 @@ const FILTERS_NOTE = {
   sv: 'Kategorierna håller på att tas fram. Tills vidare visas alla guider.',
 };
 // What a screen reader hears where the card shows a dash: no audio published.
+const POINTS = { be: 'Кропкі', en: 'Stops', uk: 'Точки', de: 'Stationen', es: 'Paradas', fr: 'Étapes', cs: 'Zastávky', sv: 'Stopp' };
+const WITH_AUDIO = { be: 'З аўдыё', en: 'With audio', uk: 'З аудіо', de: 'Mit Audio', es: 'Con audio', fr: 'Avec audio', cs: 'S audiem', sv: 'Med ljud' };
 const NO_AUDIO = {
   be: 'няма', en: 'none', uk: 'немає', de: 'keins', es: 'no hay', fr: 'aucun', cs: 'není', sv: 'saknas',
 };
@@ -54,6 +64,10 @@ const NO_AUDIO = {
 const response = await fetch(new URL('../../../content/discovery/discovery.json', import.meta.url));
 if (!response.ok) throw new Error(`discovery.json: ${response.status}`);
 const offer = (await response.json()).offers.find((entry) => entry.ref.kind === 'guide');
+const route = ownerReview ? await fetch(new URL('../../../content/discovery/route.json', import.meta.url)).then(response => {
+  if (!response.ok) throw new Error('route.json: ' + response.status);
+  return response.json();
+}) : null;
 const REAL = {
   id: offer.ref.route_id,
   title: offer.localized.title,
@@ -61,6 +75,8 @@ const REAL = {
   access: 'paid',
   text: ['be', 'en'],
   audio: ['be'],
+  duration: offer.estimated_duration,
+  points: route?.route_id === offer.ref.route_id && route.version === offer.ref.version && Array.isArray(route.stops) ? route.stops.length : null,
 };
 // Synthetic cards for the long list; every one says it is a test card.
 const TEST = [
@@ -85,12 +101,27 @@ function guideCard(guide, { state, strings, say, theme, draft }) {
       icon(iconName, 16),
       el('span', { className: 'sr' }, `${label}: `,
         none ? el('span', { lang: none.language, textContent: none.value }) : null),
-      codes.length ? codes.join(', ') : Object.assign(el('span', { textContent: '—' }), { ariaHidden: 'true' }));
+      codes.length ? (ownerReview ? codes.map(code => code.toUpperCase()).join(' · ') : codes.join(', ')) : Object.assign(el('span', { textContent: '—' }), { ariaHidden: 'true' }));
   };
+  const pointLabel = ownerReview ? draft(POINTS) : null;
+  const facts = ownerReview ? el('span', { className: 'g-facts t-secondary' },
+    guide.duration ? el('span', { className: 'g-fact' }, icon('clock', 14),
+      String(guide.duration.min_minutes) + '–' + String(guide.duration.max_minutes) + ' ' + strings['native.nearby.durationUnit']) : null,
+    Number.isInteger(guide.points) ? el('span', { className: 'g-fact', lang: pointLabel.language },
+      icon('map-pin', 14), pointLabel.value + ': ' + guide.points) : null) : null;
+  if (facts && !facts.childElementCount) facts.hidden = true;
+  const name = el('span', { className: 'g-name t-display', textContent: title });
+  const image = ownerReview ? el('span', { className: 'g-photo' }, vignetteSvg()) :
+    state.photo === 'yes' ? el('span', { className: 'g-photo' }, icon('image', 20)) : null;
+  if (ownerReview && guide.photoUrl) {
+    const photo = el('img', { alt: '' });
+    photo.addEventListener('load', () => image.replaceChildren(photo), { once: true });
+    photo.src = guide.photoUrl;
+  }
   const card = el('button', { className: 'card g-card', type: 'button' },
     el('span', { className: 'g-head' },
-      state.photo === 'yes' ? el('span', { className: 'g-photo' }, icon('image', 20)) : null,
-      el('span', { className: 'g-name t-display', textContent: title })),
+      image,
+      ownerReview ? el('span', { className: 'g-heading' }, name, facts) : name),
     summary ? el('span', { className: 'g-summary', textContent: summary }) : null,
     el('span', { className: 'g-meta' },
       el('span', { className: 'g-langs t-secondary', id: langsId },
@@ -100,20 +131,26 @@ function guideCard(guide, { state, strings, say, theme, draft }) {
   // As in the app: the name carries the guide and its access; languages follow as a description.
   card.setAttribute('aria-label', `${title}, ${access}`);
   card.setAttribute('aria-describedby', langsId);
+  if (ownerReview && facts && !facts.hidden) {
+    facts.id = langsId + '-facts';
+    card.setAttribute('aria-describedby', facts.id + ' ' + langsId);
+  }
   card.addEventListener('click', () => say(`Адкрываецца прэв'ю гіда «${title}» → /route/${guide.id}?from=rubric. Націск нічога не купляе і не пачынае прагулку.`));
   return el('li', {}, card);
 }
 
 const headerReview = window.location.hash === '#header-214';
 
+if (ownerReview) document.querySelector('.board').append(el('p', { className: 'lead', textContent: 'Зацверджаны макет #217. Маршрут з аўтарскіх даных (не апублікаваны); мовы і доўгі спіс — тэставыя. Сапраўднага фота пакуль няма. Фільтры: усе, бясплатныя, з аўдыё.' }));
+
 await mountBoard({
   controls: [
     { id: 'list', label: 'Спіс', options: [['one', 'Адзін маршрут'], ['long', 'Доўгі спіс'], ['cache', 'З кэша'], ['nolang', 'Няма гідаў на мове']] },
-    { id: 'photo', label: 'Фота', options: [['yes', 'Месца для фота'], ['no', 'Без фота']] },
+    ...(!ownerReview ? [{ id: 'photo', label: 'Фота', options: [['yes', 'Месца для фота'], ['no', 'Без фота']] }] : []),
     { id: 'ad', label: 'Банер', options: [['loaded', 'Загрузіўся'], ['none', 'Не загрузіўся']] },
-    { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
+    { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе'], ...(ownerReview ? [['paused', 'Прыпыненая']] : [])] },
   ],
-  stringIds: headerReview ? [...Object.values(IDS), 'native.chrome.back'] : Object.values(IDS),
+  stringIds: [...Object.values(IDS), ...(headerReview || ownerReview ? ['native.chrome.back'] : []), ...(ownerReview ? ['native.chrome.guidesSection', 'native.nearby.durationUnit'] : [])],
   build({ body, state, strings, say, theme, markFallback }) {
     const locale = state.locale;
     const draft = (values) => {
@@ -121,42 +158,52 @@ await mountBoard({
       if (resolved.language !== locale) markFallback(resolved.language);
       return resolved;
     };
-    const city = draft(CITY);
+    const city = ownerReview ? null : draft(CITY);
     const context = { state, strings, say, theme, draft };
 
-    // Filters: no categories yet, so the panel names the one state there is.
+    const guides = { one: [REAL], long: [REAL, ...TEST], cache: [REAL], nolang: [] }[state.list];
+    const options = ownerReview ? [
+      { label: draft(ALL_GUIDES), predicate: () => true },
+      { label: { value: strings[IDS.free], language: locale }, predicate: guide => guide.access === 'free' },
+      { label: draft(WITH_AUDIO), predicate: guide => guide.audio.length > 0 },
+    ] : [];
+    const available = options.filter((option, index) => {
+      const count = guides.filter(option.predicate).length;
+      return index === 0 || (count > 0 && count < guides.length);
+    });
+    const canFilter = !ownerReview || available.length > 1;
+    // The historical version retains its original placeholder for comparison.
     const allLabel = draft(ALL_GUIDES);
-    const note = draft(FILTERS_NOTE);
+    const note = ownerReview ? null : draft(FILTERS_NOTE);
     const filterLabel = draft(FILTERS);
     const all = el('button', { className: 'chip', type: 'button', lang: allLabel.language, textContent: allLabel.value });
     all.setAttribute('aria-pressed', 'true');
     all.addEventListener('click', () => say('Фільтр «Усе гіды» ўжо выбраны: іншых катэгорый пакуль няма.'));
     const panel = el('div', { className: 'g-filters', id: `${theme}-filters`, hidden: true },
-      all, el('p', { className: 't-secondary', lang: note.language, textContent: note.value }));
+      ...(ownerReview ? [] : [all, el('p', { className: 't-secondary', lang: note.language, textContent: note.value })]));
     const filter = iconButton('sliders-horizontal', filterLabel.value, () => {
       panel.hidden = !panel.hidden;
       filter.setAttribute('aria-expanded', String(!panel.hidden));
       fit();
-      say(panel.hidden ? 'Фільтры схаваныя.' : 'Адкрыліся фільтры: месца пад будучыя катэгорыі каталога.');
+      say(panel.hidden ? 'Фільтры схаваныя.' : ownerReview ? 'Адкрыліся фільтры.' : 'Адкрыліся фільтры: месца пад будучыя катэгорыі каталога.');
     });
     filter.lang = filterLabel.language;
     filter.setAttribute('aria-expanded', 'false');
     filter.setAttribute('aria-controls', panel.id);
 
     const bar = topbar({
-      title: headerReview ? plainLabel(strings[IDS.guides]) : city.value,
-      backLabel: headerReview ? strings['native.chrome.back'] : strings[IDS.back],
+      title: ownerReview ? strings['native.chrome.guidesSection'] : headerReview ? plainLabel(strings[IDS.guides]) : city.value,
+      backLabel: headerReview || ownerReview ? strings['native.chrome.back'] : strings[IDS.back],
       onBack: () => say('Назад: вяртанне ў горад, на галоўны экран.'),
-      right: [filter, ...(state.walk === 'yes' ? [walkButton(strings[IDS.walk], () => say(`Вяртанне да бягучай прагулкі («${strings[IDS.walk]}»); гучанне не спыняецца.`))] : [])],
+      right: [...(canFilter ? [filter] : []), ...(state.walk === 'yes' || (ownerReview && state.walk === 'paused') ? [walkButton(strings[IDS.walk], () => say(`Вяртанне да бягучай прагулкі («${strings[IDS.walk]}»); гучанне не спыняецца.`))] : [])],
     });
     const heading = bar.querySelector('.title');
-    if (!headerReview) {
+    if (!headerReview && !ownerReview) {
       heading.classList.add('g-title');
       heading.replaceChildren(icon('route', 18), el('span', { lang: city.language, textContent: city.value }));
       heading.setAttribute('aria-label', `${plainLabel(strings[IDS.guides])} · ${city.value}`);
     }
 
-    const guides = { one: [REAL], long: [REAL, ...TEST], cache: [REAL], nolang: [] }[state.list];
     const scroller = el('div', { className: 'scroll g-scroll' });
     if (state.list === 'cache') {
       const cache = el('p', { className: 'notice g-cache' }, icon('wifi-off', 18), strings[IDS.cache]);
@@ -166,18 +213,34 @@ await mountBoard({
     if (state.list === 'nolang') scroller.append(el('p', { className: 'g-empty', textContent: strings[IDS.empty] }));
     const list = el('ul', { className: 'g-list' }, ...guides.map((guide) => guideCard(guide, context)));
     if (guides.length) scroller.append(list);
+    if (ownerReview && canFilter) {
+      const chips = available.map((option, index) => {
+        const chip = el('button', { className: 'chip', type: 'button', lang: option.label.language, textContent: option.label.value });
+        chip.setAttribute('aria-pressed', String(index === 0));
+        chip.addEventListener('click', () => {
+          chips.forEach(node => node.setAttribute('aria-pressed', String(node === chip)));
+          list.replaceChildren(...guides.filter(option.predicate).map(guide => guideCard(guide, context)));
+          fit();
+        });
+        return chip;
+      });
+      panel.append(...chips);
+    }
 
     // Without a network no ad arrives, so the cached list also takes the ad's room.
     const ad = adZone(state.ad === 'loaded' && state.list !== 'cache');
     ad.classList.add('g-ad');
-    body.append(bar, panel, scroller, ad);
+    body.append(bar, ...(canFilter ? [panel] : []), scroller, ad);
 
     // A short list leaves free room; the panorama fills it only when it fits whole.
     const rest = el('div', { className: 'g-rest' }, panorama());
     function fit() {
       rest.remove();
       const used = [...scroller.children].reduce((sum, child) => sum + child.offsetHeight + 16, 0);
-      if (scroller.clientHeight - used >= 150) scroller.append(rest);
+      if (ownerReview) {
+        scroller.append(rest);
+        if (scroller.scrollHeight > scroller.clientHeight || list.children.length === 0) rest.remove();
+      } else if (scroller.clientHeight - used >= 150) scroller.append(rest);
     }
     fit();
   },

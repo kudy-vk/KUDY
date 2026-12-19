@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 
 import { createCatalogController } from './catalogController.ts';
 import { createCatalogService } from '../../services/catalog/catalogService.ts';
-import type { CatalogPathLoader } from '../../services/catalog/types.ts';
+import type { CatalogPathLoader, GuideCardFacts } from '../../services/catalog/types.ts';
 import { deferred, loaderFromTexts, waitUntil } from './test-helpers.ts';
 
 // The root constructs the service over its ports and hands it to the
@@ -78,4 +78,70 @@ describe('catalog controller', () => {
     assert.ok(surface.kind === 'ready' && surface.guides[0]?.routeId === 'r-new');
     assert.equal(controller.getState().refreshing, false);
   });
+});
+
+describe('#217 card facts request lifecycle', () => {
+  const complete: GuideCardFacts = { durationMin: 45, stopCount: 3, coverUri: null };
+
+  function withFacts(load: (routeId: string, version: string) => Promise<GuideCardFacts | null>) {
+    const service = createCatalogService({ loader: loaderFromTexts({ 'catalog.json': EMPTY_CATALOG }), sha256 },
+      { localePreference: ['be', 'en'] });
+    const controller = createCatalogController({ ...service, loadGuideCardFacts: load });
+    const read = controller.getState().loadGuideCardFacts;
+    assert.ok(read);
+    return read;
+  }
+
+  it('coalesces concurrent and subsequent requests for the same route version', async () => {
+    const gate = deferred<GuideCardFacts | null>();
+    const calls: [string, string][] = [];
+    const read = withFacts((id, version) => { calls.push([id, version]); return gate.promise; });
+    const first = read('r-1', '1');
+    const second = read('r-1', '1');
+    assert.deepEqual(calls, [['r-1', '1']]);
+    assert.equal(first, second);
+    gate.resolve(complete);
+    assert.deepEqual(await first, complete);
+    assert.deepEqual(await second, complete);
+    assert.deepEqual(await read('r-1', '1'), complete);
+    assert.deepEqual(calls, [['r-1', '1']]);
+  });
+
+  it('isolates concurrent requests by route ID and version', async () => {
+    const calls: [string, string][] = [];
+    const read = withFacts(async (id, version) => {
+      calls.push([id, version]);
+      return { ...complete, stopCount: calls.length };
+    });
+    const results = await Promise.all([read('r-1', '1'), read('r-1', '2'), read('r-2', '1')]);
+    assert.deepEqual(results.map(facts => facts?.stopCount), [1, 2, 3]);
+    assert.deepEqual(calls, [['r-1', '1'], ['r-1', '2'], ['r-2', '1']]);
+  });
+
+  for (const [name, outcome] of [
+    ['null', null],
+    ['incomplete', { ...complete, stopCount: null }],
+    ['reject', new Error('network unavailable')],
+  ] as const) {
+    it('retries after ' + name + ' without evicting other versions', async () => {
+      let calls = 0;
+      const read = withFacts(async (_id, version) => {
+        if (version === '2') return complete;
+        calls++;
+        if (calls === 1) {
+          if (outcome instanceof Error) throw outcome;
+          return outcome;
+        }
+        return complete;
+      });
+      const other = read('r-1', '2');
+      assert.deepEqual(await other, complete);
+      assert.deepEqual(await read('r-1', '1'), outcome instanceof Error ? null : outcome);
+      assert.deepEqual(await read('r-1', '1'), complete);
+      assert.equal(calls, 2);
+      assert.equal(read('r-1', '2'), other);
+      assert.deepEqual(await read('r-1', '1'), complete);
+      assert.equal(calls, 2);
+    });
+  }
 });

@@ -5,7 +5,7 @@
 // polish without copying a single line from the base modules.
 import { el, icon, svg } from './kit.mjs';
 
-function vignetteSvg() {
+export function vignetteSvg() {
   return svg('svg', { viewBox: '0 0 64 64', width: 64, height: 64, 'aria-hidden': 'true', class: 'g-vignette' },
     svg('circle', { cx: 32, cy: 32, r: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': '1', 'stroke-dasharray': '2 3', opacity: '0.45' }),
     svg('path', { d: 'M18 44 C 22 30, 42 34, 46 20', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' }),
