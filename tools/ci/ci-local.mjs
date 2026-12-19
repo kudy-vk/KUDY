@@ -19,12 +19,22 @@
 // Windows-only portable subset (runs-on: windows-latest) pinned by
 // tools/ci/check-required-checks.mjs (G20.17, G21.36, G20.37).
 //
+// Before `npm test` the runner mirrors the CI tests job's issue reference
+// ceiling (its step "resolve current issue reference ceiling", issue #635):
+// that job reads issues only, so its ceiling is the newest issue's number,
+// and a pull request number above it fails there even when a local run with
+// a developer token — which lists pull requests too — passed. The resolved
+// value reaches npm test as KUDY_MAX_ISSUE_NUMBER. A caller-set value is kept
+// and a mismatch with the newest issue is printed as a warning, never a stop;
+// without gh or network npm test runs as before, on the offline baseline
+// snapshot, and the log says so.
+//
 // Exit codes: 0 every step green; the first failing step's own exit status
 // otherwise. On Windows this runner refuses with exit 3 — the Windows host
 // setup is issue #124, and a half-running list would be a false pass.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 
@@ -76,7 +86,15 @@ export function buildSteps({ jscpd: version = jscpdVersion() } = {}) {
       id: 'tests/install lockfile-pinned Chromium', job: 'tests', workflow: 'required-checks.yml',
       cmd: 'npx playwright install --with-deps chromium', cwd: '.', distroDeps: true,
     },
-    { id: 'tests', job: 'tests', workflow: 'required-checks.yml', cmd: 'npm test', cwd: '.' },
+    // #635: the ceiling the CI tests job resolves before its own `npm test`.
+    // Resolved in-process (issueCeiling below) — `ci` is the workflow command
+    // it stands in for, and the guard test pins that command to the workflow.
+    {
+      id: 'tests/resolve current issue reference ceiling', job: 'tests', workflow: 'required-checks.yml',
+      ci: ['gh api "repos/$GITHUB_REPOSITORY/issues?state=all&sort=created&direction=desc&per_page=1" --jq \'.[0].number\''],
+      ceiling: true,
+    },
+    { id: 'tests', job: 'tests', workflow: 'required-checks.yml', cmd: 'npm test', cwd: '.', needsCeiling: true },
     // --- required-checks.yml: windows-portable (skipped on Linux) ---
     {
       id: 'windows-portable', job: 'windows-portable', workflow: 'required-checks.yml', skip: WINDOWS_ONLY_SKIP,
@@ -268,12 +286,77 @@ function defaultChromiumProbe() {
   return executable;
 }
 
+// The CI tests job resolves its issue reference ceiling from the issues API
+// with a token that reads issues only: the first listing item that is not a
+// pull request is the ceiling. Fail-closed on a listing without one.
+export function newestIssueNumber(items) {
+  const newest = items.find((item) => item?.pull_request === undefined);
+  if (!Number.isSafeInteger(newest?.number) || newest.number <= 0) throw new Error('the issue listing carries no issue');
+  return String(newest.number);
+}
+
+// { value, notes } for the tests step. `value` is the KUDY_MAX_ISSUE_NUMBER
+// npm test runs with — undefined leaves the decision to the offline baseline
+// snapshot, as before this mirror — and `notes` are the lines the ceiling
+// step prints. A caller-set value always wins: the citation guard itself
+// fails closed on a stale one, so a mismatch with the newest issue is a
+// printed warning, not a stop. `resolveLive` and `given` are injectable so
+// the guard tests pin every branch without gh or network.
+export function issueCeiling({ resolveLive = liveIssueCeiling, given = process.env.KUDY_MAX_ISSUE_NUMBER } = {}) {
+  let live;
+  let failure;
+  try {
+    live = resolveLive();
+  } catch (error) {
+    failure = (error.stderr?.toString().trim() || error.message).split('\n')[0];
+  }
+  if (failure !== undefined) {
+    return {
+      value: given,
+      notes: [given === undefined
+        ? `the newest issue was not resolved (${failure}) — npm test falls back to the offline baseline snapshot; sign in to gh or set KUDY_MAX_ISSUE_NUMBER to the newest issue number`
+        : `KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller; the newest issue was not resolved (${failure}), so it is not compared with the CI tests job ceiling`],
+    };
+  }
+  if (given === undefined) {
+    return { value: live, notes: [`KUDY_MAX_ISSUE_NUMBER=${live} — the newest issue, the ceiling the CI tests job sees (it reads issues only, so pull requests are filtered out)`] };
+  }
+  return {
+    value: given,
+    notes: [given === live
+      ? `KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller and matches the newest issue`
+      : `WARNING: KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller, but the CI tests job sees ${live} (the newest issue) — the two sides judge a citation between them differently; unset the variable to follow CI`],
+  };
+}
+
+// The developer's gh lists pull requests in the issue listing too, so the
+// page is read past them; the CI tests job's token cannot see them at all.
+// The guard test pins this very call to the workflow's own listing request;
+// `run` is the process spawn, injectable for that test.
+export function liveIssueCeiling({ run = execFileSync } = {}) {
+  const origin = run('git', ['remote', 'get-url', 'origin'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  const slug = origin.match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/);
+  if (!slug) throw new Error(`origin is not a GitHub remote: ${origin}`);
+  const page = run('gh', ['api', `repos/${slug[1]}/issues?state=all&sort=created&direction=desc&per_page=100`], {
+    cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return newestIssueNumber(JSON.parse(page));
+}
+
+// One resolution per run: the first caller pays, the rest reuse the value —
+// the note the ceiling step prints is the value the tests step runs with.
+function memoized(resolve) {
+  let resolved;
+  return () => (resolved ??= resolve());
+}
+
 // One step of the local run: prints its outcome and returns the exit code
 // the runner should propagate (0 = green/deduped/skipped). Exported for the
 // revert guard: the dedupe-before-install branch must fail through THIS
 // production path, not only through the pure helper (voka finding
-// dedupe-guard-not-wired).
-export function runStep(step, { installed, chromiumProbe }) {
+// dedupe-guard-not-wired), and so must the ceiling notes and the
+// KUDY_MAX_ISSUE_NUMBER the tests step passes.
+export function runStep(step, { installed, chromiumProbe, ceilingProbe, spawn = spawnSync }) {
   if (step.skip) {
     console.log(`SKIP [${step.workflow}/${step.job}] ${step.skip}`);
     return 0;
@@ -299,13 +382,21 @@ export function runStep(step, { installed, chromiumProbe }) {
       return 1;
     }
   }
+  if (step.ceiling === true) {
+    for (const note of ceilingProbe().notes) console.log(`NOTE [${step.id}] ${note}`);
+    return 0;
+  }
+  if (step.needsCeiling === true) {
+    const { value } = ceilingProbe();
+    if (value !== undefined) env = { ...env, KUDY_MAX_ISSUE_NUMBER: value };
+  }
   let command = step.cmd;
   if (step.distroDeps === true && !fs.existsSync('/etc/debian_version')) {
     command = step.cmd.replace(' --with-deps', '');
     console.log(`NOTE [${step.id}] not a Debian-family host — playwright --with-deps only knows Debian package managers; installing the browser without distro packages`);
   }
   console.log(`RUN [${step.id}] $ ${command}${step.cwd !== '.' ? ` (cwd: ${step.cwd})` : ''}`);
-  const result = spawnSync(command, {
+  const result = spawn(command, {
     shell: true,
     cwd: path.join(REPO_ROOT, step.cwd ?? '.'),
     stdio: 'inherit',
@@ -323,17 +414,12 @@ async function main() {
     console.error('ci:local: NOT-VERIFIED (win32) — the Windows host path is issue #124; refusing to run a half-list that would read as a pass');
     return 3;
   }
-  const chromiumProbe = (() => {
-    let resolved = null;
-    return () => {
-      if (resolved === null) resolved = chromiumEnv();
-      return resolved;
-    };
-  })();
+  const chromiumProbe = memoized(() => chromiumEnv());
+  const ceilingProbe = memoized(issueCeiling);
   const steps = buildSteps();
   const installed = new Set();
   for (const step of steps) {
-    const status = runStep(step, { installed, chromiumProbe });
+    const status = runStep(step, { installed, chromiumProbe, ceilingProbe });
     if (status !== 0) return status;
   }
   const skipped = steps.filter((step) => step.skip).map((step) => step.id);
