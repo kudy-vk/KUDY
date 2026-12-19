@@ -85,3 +85,37 @@ test('invalid ceiling and malformed baseline fail closed', () => {
   assert.throws(() => parseBaseline('{"maxIssueNumber":599,"entries":{"app/a.ts":{"800":0}}}'), /invalid/);
   assert.equal(resolveCeiling(599, '600'), 600);
 });
+
+test('a future citation says where the ceiling came from and why a local pass can be a CI failure (#635)', () => {
+  // The hint names the source the run's own KUDY_MAX_ISSUE_NUMBER implies,
+  // so the host's variable is pinned for the duration of the test.
+  const previous = process.env.KUDY_MAX_ISSUE_NUMBER;
+  try {
+    delete process.env.KUDY_MAX_ISSUE_NUMBER;
+    const hit = { file: 'docs/human-actions.md', line: 1, number: '634' };
+    // A live ceiling (CI, ci:local, the caller's variable): the PR-number class.
+    const live = baselineViolations([hit], {}, 633, '633')[0];
+    assert.match(live, /^docs\/human-actions\.md: issue #634 occurs 1 time\(s\); baseline allows 0/);
+    assert.match(live, /above the issue ceiling 633 \(KUDY_MAX_ISSUE_NUMBER\)/);
+    assert.match(live, /CI tests job counts issues only/);
+    assert.match(live, /link the PR as \[pull request N\]\(url\)/);
+    // The offline snapshot: the number may be an existing issue above a stale ceiling.
+    const snapshot = baselineViolations([hit], {}, 599)[0];
+    assert.match(snapshot, /above the issue ceiling 599, the offline baseline snapshot/);
+    assert.match(snapshot, /npm run ci:local resolves the newest issue, or set KUDY_MAX_ISSUE_NUMBER$/);
+    // The run's own variable decides when the caller passes none.
+    process.env.KUDY_MAX_ISSUE_NUMBER = '633';
+    assert.match(baselineViolations([hit], {}, 633)[0], /CI tests job counts issues only/);
+    delete process.env.KUDY_MAX_ISSUE_NUMBER;
+    // A stale baseline entry is not a future citation — no ceiling hint there.
+    assert.doesNotMatch(baselineViolations([], {'app/old.ts': {'800': 1}}, 599)[0], /issue ceiling/);
+  } finally {
+    if (previous === undefined) delete process.env.KUDY_MAX_ISSUE_NUMBER;
+    else process.env.KUDY_MAX_ISSUE_NUMBER = previous;
+  }
+});
+
+test('the citation-above-ci-ceiling finding is retained in must-flag review rules', () => {
+  const mustFlag = fs.readFileSync(path.join(ROOT, 'docs/review-must-flag.md'), 'utf8');
+  assert.match(mustFlag, /- key: citation-above-ci-ceiling\b/u);
+});

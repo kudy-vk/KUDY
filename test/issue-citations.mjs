@@ -99,13 +99,26 @@ export function resolveCeiling(snapshot, live) {
   return Number(live);
 }
 
-export function baselineViolations(hits, entries, ceiling) {
+// Where the ceiling comes from decides what a citation above it means (#635).
+// A live value (CI, ci:local, the caller) is the newest issue CI's tests job
+// counts — it counts issues only, so a pull request number above it passes a
+// wider local token but never CI. The offline snapshot lags behind the
+// repository, so an existing issue can land above it.
+function ceilingHint(ceiling, live) {
+  return live === undefined
+    ? ' — above the issue ceiling ' + ceiling + ', the offline baseline snapshot: it lags behind the repository, so an existing issue can land above it — npm run ci:local resolves the newest issue, or set KUDY_MAX_ISSUE_NUMBER'
+    : ' — above the issue ceiling ' + ceiling + ' (KUDY_MAX_ISSUE_NUMBER): the CI tests job counts issues only, so a pull request number above it fails there too — link the PR as [pull request N](url), not #N';
+}
+
+// `live` is the KUDY_MAX_ISSUE_NUMBER the run was given (undefined — the
+// snapshot decided); past the violations it only names the ceiling's source.
+export function baselineViolations(hits, entries, ceiling, live = process.env.KUDY_MAX_ISSUE_NUMBER) {
   const actual = countsOf(hits);
   const violations = [];
   for (const [file, numbers] of Object.entries(actual)) {
     for (const [number, count] of Object.entries(numbers)) {
       const limit = entries[file]?.[number] ?? 0;
-      if (count > limit) violations.push(file + ': issue ' + '#' + number + ' occurs ' + count + ' time(s); baseline allows ' + limit);
+      if (count > limit) violations.push(file + ': issue ' + '#' + number + ' occurs ' + count + ' time(s); baseline allows ' + limit + ceilingHint(ceiling, live));
     }
   }
   for (const [file, numbers] of Object.entries(entries)) {
