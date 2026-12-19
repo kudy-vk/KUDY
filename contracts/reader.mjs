@@ -249,6 +249,10 @@ export function checkIndexRules(index) {
     if (offer.city_id !== index.city_id) errors.push({ rule: 'foreign-city', path: offer.offer_id });
     const d = offer.estimated_duration;
     if (d && d.min_minutes > d.max_minutes) errors.push({ rule: 'estimated_duration_range', path: offer.offer_id });
+    if (offer.placement !== undefined &&
+        (offer.ref?.kind !== 'place' || !['discovery', 'nearby'].includes(offer.placement))) {
+      errors.push({ rule: 'invalid-placement', path: offer.offer_id });
+    }
     if (offer.preview_points !== undefined && offer.ref?.kind !== 'guide') {
       errors.push({ rule: 'preview-points-guide-only', path: offer.offer_id });
     }

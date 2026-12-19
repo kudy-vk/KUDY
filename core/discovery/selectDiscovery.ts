@@ -14,6 +14,17 @@
 // task owns that module; consumers import them from this file.
 
 export type DiscoverySeason = 'spring' | 'summer' | 'autumn' | 'winter';
+export type PlacePlacement = 'discovery' | 'nearby';
+
+// #618: only absence is legacy discovery; malformed values never widen a surface.
+export function placePlacement(value: unknown): PlacePlacement | null {
+  if (value === undefined) return 'discovery';
+  return value === 'discovery' || value === 'nearby' ? value : null;
+}
+
+export function validOfferPlacement(kind: unknown, value: unknown): boolean {
+  return kind === 'place' ? placePlacement(value) !== null : value === undefined;
+}
 
 // localized-text.schema.json: a map of allowlist locales (be/en/uk/de/es/fr/cs/sv) to text.
 export type LocalizedText = Record<string, string>;
@@ -36,6 +47,7 @@ export interface DiscoveryOffer {
   ref: DiscoveryRef;
   city_id: string;
   editorial_order: number;
+  placement?: PlacePlacement;
   themes: string[];
   localized: {
     title: LocalizedText;
@@ -178,6 +190,8 @@ export function selectDiscovery(index: DiscoveryIndexV1, criteria: DiscoveryCrit
     const localeOk = textLocales.includes(criteria.content_locale);
     const orderOk = typeof offer?.editorial_order === 'number' && Number.isInteger(offer.editorial_order) && offer.editorial_order >= 0;
     if (!refOk || !cityOk || !localeOk || !orderOk) continue;
+    if (!validOfferPlacement(offer.ref.kind, offer.placement)) continue;
+    if (offer.ref.kind === 'place' && placePlacement(offer.placement) !== 'discovery') continue;
 
     const offerThemes = Array.isArray(offer.themes) ? offer.themes : [];
     const themeMatched = themeIds.length === 0 || themeIds.some((t) => offerThemes.includes(t));

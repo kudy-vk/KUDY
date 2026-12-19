@@ -22,7 +22,7 @@ import { NOW, okPut, openIdentifiedStore, scriptedTransport, secretBox } from ".
 import MapScreen from "../map";
 import RoutePreview from "../route/[id]";
 import { createServices } from "../../controllers/createServices";
-import { fixtureText, flatStyle, layoutWith, serve, sha256 } from "../../test/render-helpers";
+import { NEARBY_CATALOG_FIXTURES, fixtureText, flatStyle, layoutWith, serve, sha256 } from "../../test/render-helpers";
 import { tokens } from "../../components/design-tokens";
 import { AudioService } from "../../services/audio/service";
 import { FakeAudioPlayerPort } from "../../services/audio/fake-port";
@@ -198,7 +198,7 @@ describe("Place detail surface (G07.02)", () => {
     // The test router unmounts covered screens. Keep its navigation check
     // below and exercise retained-screen behavior in a mounted hook separately.
     const { services } = placeServices(new FakeAudioPlayerPort());
-    serve({ "catalog.json": CATALOG_TEXT, [POINTER_PATH]: INDEX_TEXT });
+    serve(NEARBY_CATALOG_FIXTURES);
     await renderRouter(withPlaceRoutes(services), { initialUrl: "/map" });
     await fireEvent.press(await screen.findByTestId("nearby-card-offer-a1-place"));
     await screen.findByTestId("place-moment-m-a1");
@@ -285,7 +285,7 @@ describe("Place detail surface (G07.02)", () => {
       teaserAudioProbe: probeFromStore(momentStore),
       audio: new AudioService({ createPort: () => audioPort }),
     });
-    serve({ "catalog.json": CATALOG_TEXT, [POINTER_PATH]: INDEX_TEXT });
+    serve(NEARBY_CATALOG_FIXTURES);
     await renderRouter(withPlaceRoutes(services), { initialUrl: "/map" });
     await fireEvent.press(await screen.findByTestId("nearby-card-offer-a1-place"));
     await screen.findByTestId("screen-Place detail");

@@ -318,6 +318,10 @@ export function assembleIndex(authoring, ctx) {
     }
 
     const ref = offer.ref ?? {};
+    if (offer.placement !== undefined &&
+        (ref.kind !== 'place' || !['discovery', 'nearby'].includes(offer.placement))) {
+      fail('invalid-placement', where);
+    }
     const resolved = ctx.resolveRef(ref);
     if (!resolved.ok) fail('unknown-ref', { ...where, ref: JSON.stringify(ref) });
 
@@ -348,6 +352,7 @@ export function assembleIndex(authoring, ctx) {
       ref,
       city_id: offer.city_id,
       editorial_order: offer.editorial_order,
+      ...(offer.placement === undefined ? {} : { placement: offer.placement }),
       themes: offer.themes ?? [],
       localized: offer.localized ?? {},
       ...(offer.estimated_duration ? { estimated_duration: offer.estimated_duration } : {}),

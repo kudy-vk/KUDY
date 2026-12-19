@@ -73,7 +73,7 @@ async function openMapWithHints(foreground: { current: boolean }, events: GuideH
     },
   });
   await renderRouter(withHintRoutes(services), { initialUrl: "/map" });
-  await screen.findByTestId("nearby-card-offer-a1-place");
+  await screen.findByTestId("nearby-card-offer-b1-guide");
   // The open surface armed the one subscription (G07.01's guard); the hint
   // controller rides exactly that subscription.
   await waitFor(() => expect(env.locationPort.commands.filter((c) => c.startsWith("start"))).toHaveLength(1));
