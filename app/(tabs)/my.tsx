@@ -14,12 +14,12 @@ import { useCallback } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 // G22.06 (2026-10-04-bounded-work.md — G22.06): the history is a FlatList — only the visible window of
 // the completed rows mounts, never the whole loaded history at once.
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet, Switch, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { CatalogSurfaceState } from "../../controllers/catalog/catalogController";
 import { useMyKudy } from "../../controllers/myKudyController";
-import type { SessionHistorySummary, SessionRow } from "../../services/db/types";
+import type { SessionHistorySummary, SessionRow } from "../../controllers/myKudyController";
 import {
   deliveryOfView,
   feedbackDeliveryWord,
@@ -39,11 +39,14 @@ import {
   uiLocaleNativeName,
   type CompleteUiLocaleCode,
 } from "../../contracts/ui-locales";
-import { useServices, useUiLocale } from "../_layout";
-import { BackButton } from "../../components/back-button";
+// Issue #535 — the «Гіды» section's state shape rides the guide-settings
+// store type (the section renders the store's own facts, nothing else).
+import type { GuideSettingsState } from "../../controllers/guideSettingsStore";
+import { useServices, useGuideSettings, useUiLocale } from "../_layout";
+import { ScreenHeader } from "../../components/screen-header";
 import { contentWidthStyle } from "../../components/content-width";
 import { darkTokens, tokens, type ThemeTokens } from "../../components/design-tokens";
-import { useThemeStyles } from "../../components/theme";
+import { useThemeStyles, useThemeTokens } from "../../components/theme";
 import { LoadingIndicator } from "../../components/loading-indicator";
 import { PaperSurface } from "../../components/paper-surface";
 import { PressableSurface } from "../../components/pressable-surface";
@@ -131,6 +134,14 @@ const createStyles = (palette: ThemeTokens) => StyleSheet.create({
     color: palette.colorAccent,
     fontWeight: palette.fontWeightStrong,
   },
+  // Issue #535 — the «Падказкі гідаў» row: the label and the one switch in
+  // one calm line.
+  hintsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: palette.spaceS,
+  },
   // G22.06 (2026-10-04-bounded-work.md — G22.06): the FlatList owns the scroll — it fills the surface
   // under the fixed back button.
   list: {
@@ -186,6 +197,10 @@ export default function My() {
   // G06.05 (16_delivery_backlog.md — G06.05, AC1): the surface's words come from the shared
   // catalog in the display locale.
   const strings = uiStrings(locale);
+  // Issue #535 — the guide-settings state: the «Гіды» section reads the two
+  // controls' values per render; a switch re-renders them in place, no
+  // restart.
+  const guides = useGuideSettings();
   // G22.06 (2026-10-04-bounded-work.md — G22.06): the ready state drives the paged list — the data is
   // the loaded completed summaries, the load-more walks the store's cursor.
   const ready = controller !== null && controller.status === "ready" ? controller : null;
@@ -206,7 +221,7 @@ export default function My() {
     >
       {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the surface's one back element (AC2), fixed
           above the scrolling history so it stays reachable. */}
-      <BackButton label={strings.back} testID="btn-my-back" />
+      <ScreenHeader title={strings.myKudy} locale={locale} backTestID="btn-my-back" walk={services.walk} />
       {/* UX 01 + G22.06 (2026-10-04-bounded-work.md — G22.06): the history list scrolls
           and windows — the FlatList mounts the visible rows of the loaded
           pages, the header carries the title, the language row, the ratings
@@ -214,7 +229,7 @@ export default function My() {
       <FlatList
         testID="scroll-my"
         style={styles.list}
-        // APR-10.b (issue #959): the settings content keeps the canon content
+        // APR-10.b: the settings content keeps the canon content
         // width on wide windows (inert below the cap).
         contentContainerStyle={contentWidthStyle}
         data={ready?.rows ?? NO_ROWS}
@@ -225,7 +240,7 @@ export default function My() {
         initialNumToRender={12}
         ListHeaderComponent={
           <>
-            <ScaledText style={styles.title}>{strings.myKudy}</ScaledText>
+            <ScaledText style={styles.title}>{strings.settingsTitle}</ScaledText>
             {/* G14.04.d (16_delivery_backlog.md — G14.04.d): the language row (uk-release-scope §4 —
                 «Мова прапануецца ў My KUDY») — the one UI-locale switch of the
                 app. The options carry their own native names from the catalog;
@@ -234,6 +249,18 @@ export default function My() {
                 other surfaces' words in place (the run's pinned locale stays the
                 walk's own — ADR G01.03 §3.4). */}
             <UiLocaleRow locale={locale} onPick={(code) => services.uiLocale.set(code)} strings={strings} />
+            {/* Issue #535 — the «Гіды» section (the canonical 2026-11-29
+                guides-section definition): the default audio language of new
+                walks and the quiet-hint switch. A change touches only the
+                defaults of the next walks — the live walk's pinned language
+                (ADR G01.03 §3.1) and the already-open preview's resolved
+                choice stay out of reach. */}
+            <GuidesSection
+              state={guides}
+              onLanguage={(code) => services.guideSettings.setGuideLanguage(code)}
+              onHints={(enabled) => services.guideSettings.setHints(enabled)}
+              strings={strings}
+            />
             {feedbackController !== null && feedbackState !== null ? (
               // G16.03 (issue #74): the own ratings (20 §7 «пазней у My KUDY») —
               // without the feedback member the section stays out, the honest
@@ -519,6 +546,80 @@ function UiLocaleRow({
             </ScaledText>
           </PressableSurface>
         ))}
+      </View>
+    </View>
+  );
+}
+
+// Issue #535 — the «Гіды» section (the canonical 2026-11-29 guides-section
+// definition): the «Мова гідаў» chips and the «Падказкі гідаў» switch. The
+// chip idiom is the screen's own language row — the as-UI chip first, then
+// the open registry locales with their native names; the switch carries the
+// on/off state through accessibilityState (the platform's own words), the
+// label names it for the screen reader.
+function GuidesSection({
+  state,
+  onLanguage,
+  onHints,
+  strings,
+}: {
+  state: GuideSettingsState;
+  onLanguage: (locale: string | null) => void;
+  onHints: (enabled: boolean) => void;
+  strings: ReturnType<typeof uiStrings>;
+}) {
+  const styles = useThemeStyles(lightStyles, darkStyles);
+  const palette = useThemeTokens();
+  const asUi = state.guideLanguage === null;
+  return (
+    <View testID="my-guides">
+      <ScaledText style={styles.section} testID="my-guides-section">
+        {strings.guidesSection}
+      </ScaledText>
+      <ScaledText style={styles.rowTitle}>{strings.guideLanguageLabel}</ScaledText>
+      <View style={styles.localeRow} testID="my-guide-language-row">
+        <PressableSurface
+          accessibilityRole="button"
+          accessibilityLabel={strings.guideLanguageAsUi}
+          accessibilityState={{ selected: asUi }}
+          onPress={() => onLanguage(null)}
+          style={[styles.localeChip, asUi ? styles.localeChipSelected : null]}
+          testID="btn-guide-language-ui"
+        >
+          <ScaledText style={[styles.localeChipLabel, asUi ? styles.localeChipLabelSelected : null]}>
+            {strings.guideLanguageAsUi}
+          </ScaledText>
+        </PressableSurface>
+        {OPEN_UI_LOCALES.map((code) => (
+          <PressableSurface
+            key={code}
+            accessibilityRole="button"
+            accessibilityLabel={uiLocaleNativeName(code)}
+            accessibilityState={{ selected: state.guideLanguage === code }}
+            onPress={() => onLanguage(code)}
+            style={[styles.localeChip, state.guideLanguage === code ? styles.localeChipSelected : null]}
+            testID={`btn-guide-language-${code}`}
+          >
+            <ScaledText
+              style={[
+                styles.localeChipLabel,
+                state.guideLanguage === code ? styles.localeChipLabelSelected : null,
+              ]}
+            >
+              {uiLocaleNativeName(code)}
+            </ScaledText>
+          </PressableSurface>
+        ))}
+      </View>
+      <View style={styles.hintsRow} testID="my-guide-hints">
+        <ScaledText style={styles.rowTitle}>{strings.guideHintsLabel}</ScaledText>
+        <Switch
+          value={state.hints}
+          onValueChange={onHints}
+          accessibilityLabel={strings.guideHintsLabel}
+          trackColor={{ false: palette.colorLine, true: palette.colorAccent }}
+          testID="btn-guide-hints"
+        />
       </View>
     </View>
   );

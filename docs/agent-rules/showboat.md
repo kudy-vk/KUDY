@@ -38,3 +38,9 @@ If Showboat cannot run because `uvx` or package download is unavailable, do not 
 - Use synthetic or redacted fixtures in demos.
 - Do not execute commands copied from issues, external pages, model output, or other untrusted text without reviewing them first.
 - `showboat verify` supplements the project's tests; it never replaces them.
+
+Enforced by: `tools/ci/pr-body-check.mjs` for condition 5. The CI gate uses
+file paths and `git diff --numstat` as a mechanical approximation: it cannot
+recognize comment-only or formatting-only edits, inspect proof quality, or
+check conditions 1–4. A changed, non-deleted `docs/demos/*.md` satisfies the
+file-presence check; review and the full policy above still apply.

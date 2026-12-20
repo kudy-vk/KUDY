@@ -1,4 +1,4 @@
-// DQ-02 (issue #911) — the specimen's own guards: the release gate (outside
+// DQ-02 — the specimen's own guards: the release gate (outside
 // __DEV__ the surface renders nothing — removing the gate turns this red),
 // the story-render pass (every story of guide-card.stories.tsx renders
 // through the specimen screen, each labelled by its name), and the
@@ -35,7 +35,7 @@ function namedGuideCardStories(): GuideCardStory[] {
   );
 }
 
-describe("DQ-02 (issue #911): the dev-only specimen screen", () => {
+describe("DQ-02: the dev-only specimen screen", () => {
   afterEach(() => {
     g.__DEV__ = true;
   });

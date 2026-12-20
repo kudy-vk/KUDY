@@ -7,6 +7,8 @@
 // Acceptance experiment: a commit restoring the echo stub must turn
 // guard-required-checks red on the PR; reverting it turns the guard green.
 import fs from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
+import { parseDocument } from './yaml-parser.mjs';
 
 const file = '.github/workflows/required-checks.yml';
 // Comment lines are stripped before the command checks: a left-over
@@ -115,6 +117,21 @@ if (!/run:\s*npm run arch:check\s*$/m.test(text)) {
   failures.push('required-checks.yml does not run `npm run arch:check` — the real repository graph is not gated');
 }
 
+// ESLint gate revert guard — the typed pass over the product zones must stay
+// a required step (implementation-rules 1 and 7): losing the lint script or
+// its workflow step would drop the gate from CI silently, leaving only the
+// probe suite (tools/validate/lint.test.mjs). The match is limited to the
+// lint job, so the same command in another job does not count.
+if (!pkg.scripts?.lint) {
+  failures.push('package.json has no lint script');
+}
+const lintJobStart = text.indexOf('\n  lint:');
+const lintJobEnd = text.indexOf('\n  server-typecheck:');
+const lintJob = lintJobStart >= 0 && lintJobEnd > lintJobStart ? text.slice(lintJobStart, lintJobEnd) : '';
+if (!/run:\s*npm run lint\s*$/m.test(lintJob)) {
+  failures.push('missing_lint_workflow_step: required-checks.yml does not run `npm run lint` in the lint job — new lint violations are not gated');
+}
+
 // G20.17 revert guard — the portable path-boundary guards must run on Windows
 // (A26-08 — G20.00-review.md — G20.17): losing the windows-latest job would drop the main
 // development host from CI again. The portable subset is exactly the two
@@ -215,10 +232,17 @@ if (!/GITLEAKS_SHA256\s*=\s*['"][0-9a-f]{64}['"]/.test(gitleaksFetcher)) {
 // the tools/ci zone — or the guard's own file — turns this check red instead
 // of disabling the check together with what it verified
 // (implementation-rules 1; the #105 self-check residual closed for this zone).
-for (const glob of ['"test/*.test.mjs"', '"contracts/**/*.test.mjs"', '"spikes/**/*.test.mjs"', '"tools/ci/*.test.mjs"']) {
+for (const glob of ['"test/*.test.mjs"', '"contracts/**/*.test.mjs"', '"tools/ci/*.test.mjs"']) {
   if (!pkg.scripts?.test?.includes(glob)) {
     failures.push(`npm test glob is gone: ${glob}`);
   }
+}
+
+if (pkg.scripts?.test?.includes('spikes/')) {
+  failures.push('npm test must not include spikes; use npm run test:spikes');
+}
+if (!pkg.scripts?.['test:spikes']?.includes('"spikes/**/*.test.mjs"')) {
+  failures.push('npm run test:spikes must include the spike test glob');
 }
 
 // G20.28 revert guard — engine:regressions must run in the required workflow
@@ -295,9 +319,47 @@ if (/needs:\s*\[scope\]|if:\s*needs\.scope/.test(testsJob + gitleaksJob)) {
   failures.push('tests and gitleaks must run on every change set — npm test guards the docs, gitleaks scans the prose');
 }
 
+// The independent guard must detect removal of the PR-body workflow.
+const prBodyWorkflow = '.github/workflows/pr-body-check.yml';
+if (!fs.existsSync(prBodyWorkflow)) {
+  failures.push('pr-body-check workflow is missing');
+} else {
+  try {
+    if (fs.statSync(prBodyWorkflow).size > 65536) throw new Error('workflow exceeds 64 KiB');
+    const doc = parseDocument(fs.readFileSync(prBodyWorkflow, 'utf8'), { uniqueKeys: true, version: '1.2' });
+    if (doc.errors.length || doc.warnings.length) throw new Error('invalid YAML');
+    const actual = doc.toJS({ maxAliasCount: 0 });
+    const expected = {
+      name: 'pr-body-check',
+      on: { pull_request: { types: ['opened', 'edited', 'synchronize'] } },
+      permissions: { contents: 'read' },
+      jobs: {
+        'pr-body-check': {
+          'runs-on': 'ubuntu-latest',
+          steps: [
+            { uses: 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262', with: { 'fetch-depth': 0, 'persist-credentials': false } },
+            {
+              name: 'Check PR body and diff',
+              env: {
+                PR_BODY: '${{ github.event.pull_request.body }}',
+                PR_BASE: '${{ github.event.pull_request.base.sha }}',
+                PR_HEAD: '${{ github.event.pull_request.head.sha }}',
+              },
+              run: 'node tools/ci/pr-body-check.mjs "$PR_BASE" "$PR_HEAD"',
+            },
+          ],
+        },
+      },
+    };
+    if (!isDeepStrictEqual(actual, expected)) throw new Error('unexpected workflow structure');
+  } catch (error) {
+    failures.push(`pr-body-check workflow is invalid or changed: ${error.message}`);
+  }
+}
+
 if (failures.length > 0) {
   console.error('guard-required-checks: FAIL');
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.log('guard-required-checks: OK — required-checks runs npm ci + npm test + web build + server:typecheck + arch:check + windows portable subset + docs-only scope gates');
+console.log('guard-required-checks: OK — required-checks runs npm ci + npm test + web build + server:typecheck + arch:check + eslint + windows portable subset + docs-only scope gates');

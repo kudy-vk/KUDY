@@ -22,7 +22,7 @@ import {
 } from "../controllers/nearby/nearbySurfaceController";
 import { useServices, useUiLocale } from "./_layout";
 import { runMapStrings } from "../controllers/run/runMap";
-import { BackButton } from "../components/back-button";
+import { ScreenHeader } from "../components/screen-header";
 import { CanonIcon } from "../components/canon-icon";
 import { AccessBadge, offerShownInTextLocale, StateBanner } from "../components/guide-card";
 import { GuideHintMount } from "../components/GuideHintCard";
@@ -37,12 +37,6 @@ import { NearbyNativeMap } from "../components/nearby-native-map";
 
 const createStyles = (palette: ThemeTokens) => StyleSheet.create({
   screen: { backgroundColor: palette.colorPaper },
-  title: {
-    color: palette.colorInk,
-    fontSize: palette.fontTitleSize,
-    fontWeight: palette.fontWeightStrong,
-    marginBottom: palette.spaceS,
-  },
   modeHeader: {
     color: palette.colorInk,
     fontSize: palette.fontBaseSize,
@@ -202,7 +196,7 @@ export default function Map() {
   const uiLocale = useUiLocale();
   const strings = nearbyStrings(uiLocale);
   // G07.05 — the R07 hint card of the open city surface: the one app-wide
-  // hint controller's state, scrollable below the back button; the tap opens
+  // hint controller's state, scrollable below the screen header; the tap opens
   // the preview the usual way (no Start, no audio).
   const router = useRouter();
   const offers =
@@ -228,10 +222,8 @@ export default function Map() {
       }]}
       testID="screen-Map"
     >
-      {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the Nearby surface gains its one back element —
-          it never had one (AC2); the label is hosted by the shared
-          component's <Text> (the bare-string Pressable class guard). */}
-      <BackButton label={uiStrings(uiLocale).back} testID="btn-map-back" />
+      {/* #214: the fixed header stays available while browsing Nearby. */}
+      <ScreenHeader title={strings.title} locale={uiLocale} backTestID="btn-map-back" walk={services.walk} />
       {/* Hints, map and offers scroll together. Large text and small screens
           cannot leave the offer list below fixed map/hint content. */}
       <ScrollView style={{ flex: 1 }} testID="scroll-nearby">
@@ -240,7 +232,6 @@ export default function Map() {
           locale={uiLocale}
           onOpen={(routeId) => router.push("/route/" + routeId)}
         />
-        <ScaledText style={styles.title}>{strings.title}</ScaledText>
         <NearbyNativeMap
           offers={list}
           position={locationView.state === "proximity" && locationView.note === null ? position : null}

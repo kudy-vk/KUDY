@@ -1,0 +1,117 @@
+{
+ "note": "TalkBack on the emulator; each step touches one control (touch exploration gives it the focus ring) and saves a screenshot. The screenshot itself is not committed except for the two listed in shots.",
+ "shots": [
+  "pl-light-talkback-fold.png = talkback-pl run, step 1",
+  "pl-light-talkback-direction.png = talkback run, step 6"
+ ],
+ "device": {
+  "serial": "emulator-5554",
+  "model": "sdk_gphone64_x86_64",
+  "android": "15",
+  "api": "35",
+  "density": "Physical density: 440\r\nOverride density: 540",
+  "fontScale": "1.3",
+  "talkbackVersion": "15.0.0.639625893"
+ },
+ "runs": [
+  {
+   "source": "talkback-pl",
+   "locale": "pl",
+   "namedClickables": 12,
+   "steps": [
+    {
+     "step": 0,
+     "part": "untouched"
+    },
+    {
+     "step": 1,
+     "part": "untouched"
+    },
+    {
+     "step": 2,
+     "part": "untouched"
+    },
+    {
+     "step": 3,
+     "part": "untouched"
+    },
+    {
+     "step": 4,
+     "part": "untouched"
+    },
+    {
+     "step": 5,
+     "part": "untouched"
+    },
+    {
+     "step": 6,
+     "part": "untouched"
+    },
+    {
+     "step": 7,
+     "part": "untouched"
+    },
+    {
+     "step": 8,
+     "part": "untouched"
+    },
+    {
+     "step": 9,
+     "part": "untouched"
+    },
+    {
+     "step": 10,
+     "part": "untouched"
+    }
+   ],
+   "error": null
+  },
+  {
+   "source": "talkback-run.log",
+   "locale": "pl",
+   "namedClickables": null,
+   "steps": [
+    {
+     "step": 0,
+     "part": "untouched"
+    },
+    {
+     "step": 1,
+     "part": "back",
+     "control": "Wróć"
+    },
+    {
+     "step": 2,
+     "part": "gear",
+     "control": null
+    },
+    {
+     "step": 3,
+     "part": "wheel-left",
+     "control": "Jedzenie i płatność"
+    },
+    {
+     "step": 4,
+     "part": "wheel-center",
+     "control": "Jedzenie i płatność"
+    },
+    {
+     "step": 5,
+     "part": "wheel-right",
+     "control": "Lotnisko"
+    },
+    {
+     "step": 6,
+     "part": "direction-1",
+     "control": "Z lotniska"
+    },
+    {
+     "step": 7,
+     "part": "direction-2",
+     "control": "Na lotnisko"
+    }
+   ],
+   "error": "fold-airport-from-step-1 is not on the screen for step 8 (the direction cards had flipped the page); the run was stopped afterwards"
+  }
+ ]
+}

@@ -97,6 +97,34 @@ test('clean sandbox passes the checker', () => {
   assert.match(output, /arch:check: OK/);
 });
 
+test('product import from docs fails and names no-import-from-docs', () => {
+  expectZoneRuleFailure({
+    files: {
+      'services/bad.mjs': "import { draft } from '../docs/draft.mjs'; export const use = draft;\n",
+      'docs/draft.mjs': "export const draft = 1;\n",
+    },
+    rule: 'no-import-from-docs',
+    fromPath: 'services/bad\\.mjs',
+  });
+});
+
+test('isolated product module fails and names no-orphans', () => {
+  expectZoneRuleFailure({
+    files: { 'services/unused.mjs': 'export const unused = 1;\n' },
+    rule: 'no-orphans',
+    fromPath: 'services/unused\\.mjs',
+  });
+});
+
+test('type-only consumers prevent false orphan reports', () => {
+  const dir = makeSandbox({files: {
+    'services/types.ts': 'export interface Value { x: number }\n',
+    'services/consumer.ts': "import type { Value } from './types.ts'; export const x: Value = { x: 1 };\n",
+  }});
+  const { status, output } = runChecker({ cwd: dir, baselineFile: path.join(dir, 'baseline.json') });
+  assert.equal(status, 0, output);
+});
+
 test('planted two-file cycle fails and names the no-cycles rule', () => {
   const dir = makeSandbox({
     files: {

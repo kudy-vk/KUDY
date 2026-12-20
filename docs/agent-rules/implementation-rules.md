@@ -123,7 +123,9 @@ while the G00.03.b adversarial suites in `tests/` never ran; PR #92 HIGH — not
 prevented reverting to that state.
 
 **Rule:** the default test command must enumerate what it runs, and every suite is
-wired into it in the same PR that adds the suite. Optional/live suites self-skip with
+wired into it in the same PR that adds the suite, except experimental tests under
+`spikes/`, which are owned by `npm run test:spikes` and must not run in `npm test`.
+Optional/live suites in the default runner self-skip with
 a visible reason in the reporter output. Runner wiring is guarded (rule 1).
 
 **Check:** run the default command and match the printed test count against the

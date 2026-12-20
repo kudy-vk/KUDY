@@ -1,19 +1,28 @@
 import { afterEach, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, renderRouter, screen, within } from "expo-router/testing-library";
+import RootLayout from "./_layout";
 import Menu, { menuTopBlockHeight } from "./menu";
 import AboutCity from "./city/[id]/about";
 import { frameRoutes } from "../test/render-helpers";
 import { cityMenuConfig } from "../components/city-map-menu";
 import { uiStrings } from "../components/ui-strings";
-import { OPEN_UI_LOCALES } from "../contracts/ui-locales";
+import { OPEN_UI_LOCALES, releaseOpenUiLocales, type CompleteUiLocaleCode } from "../contracts/ui-locales";
 import { createServices } from "../controllers/createServices";
 import { layoutWith } from "../test/render-helpers";
-import manifest from "../docs/design/brand/outputs/menu-map-city-only/manifest.json";
+import manifest from "../components/menu-map-city-only/manifest.json";
 import { StyleSheet } from "react-native";
-import SettingsIcon from "lucide-react-native/icons/settings";
-import LightbulbIcon from "lucide-react-native/icons/lightbulb";
 
-afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
+let mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+jest.mock("react-native-safe-area-context", () => ({
+  ...(jest.requireActual("react-native-safe-area-context") as Record<string, unknown>),
+  useSafeAreaInsets: () => mockInsets,
+}));
+
+afterEach(() => {
+  mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
 
 async function openMenu() {
   jest.spyOn(Math, "random").mockReturnValue(0.5);
@@ -80,15 +89,10 @@ test("menu config names existing geometry and localizable labels for every open 
   for (const item of cityMenuConfig.items) expect(manifest.pieces.find(piece => piece.id === item.id)?.png).toBeTruthy();
 });
 
-test("the main menu settings shortcut opens KUDY and its language picker", async () => {
+test("the menu header carries no settings shortcut — settings live behind the map piece", async () => {
   await openMenu();
-  const settings = screen.getByTestId("btn-menu-settings");
-  expect(settings.props.accessibilityLabel).toBe(uiStrings("be").myKudy);
-  await fireEvent.press(settings);
-  expect(await screen.findByTestId("screen-KUDY")).toBeTruthy();
-  expect(screen.getByTestId("my-ui-locale")).toBeTruthy();
-  await fireEvent.press(screen.getByTestId("btn-my-back"));
-  expect(await screen.findByTestId("screen-Menu")).toBeTruthy();
+  expect(screen.queryByTestId("btn-menu-settings")).toBeNull();
+  expect(screen.getByTestId("city-menu-access-kudy").props.accessibilityLabel).toBe(uiStrings("be").settingsTitle);
 });
 
 test("the active-walk icon returns to the same Run without writing session state", async () => {
@@ -115,33 +119,27 @@ test("the header renders the contract city name and the display heading", async 
   }
 });
 
-// Issue #216 (AC4/AC6): pieces carry medallions with unique glyphs, no
-// visible captions; the map-point, route and lamp signs replace the compass.
-test("pieces carry medallions with unique glyphs and no visible captions", async () => {
+test("all five ribbons carry their localized captions without chapter icons", async () => {
   await openMenu();
-  const canvas = screen.getByTestId("city-menu-canvas");
   for (const item of cityMenuConfig.items) {
-    expect(screen.getByTestId(`city-menu-medal-${item.id}`, { includeHiddenElements: true })).toBeTruthy();
-    // The caption stays the screen-reader label only; the disabled entry's
-    // honest «· Хутка» note rides the same label (HomeMapMenu).
-    const word = uiStrings("be")[item.labelKey].replace(/\s*→$/, "");
-    const caption = item.destination === null ? `${word} · ${uiStrings("be").comingSoon}` : word;
-    expect(within(canvas).queryByText(caption, { includeHiddenElements: true })).toBeNull();
+    const ribbon = screen.getByTestId(`city-menu-ribbon-${item.id}`, { includeHiddenElements: true });
+    const caption = uiStrings("be")[item.labelKey].replace(/\s*→$/, "");
+    expect(within(ribbon).getByText(caption, { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId(`city-menu-medal-${item.id}`, { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId(`city-menu-access-${item.id}`).props.accessibilityLabel).toBe(caption);
   }
-  expect(new Set(cityMenuConfig.items.map(item => item.icon)).size).toBe(cityMenuConfig.items.length);
-  expect(cityMenuConfig.items.find(item => item.id === "discovery")?.icon).toBe(LightbulbIcon);
-  expect(cityMenuConfig.items.find(item => item.id === "kudy")?.icon).toBe(SettingsIcon);
 });
 
 // Drag-enabled fragments receive a real finger tap through the canvas
 // PanResponder, not the inner accessibility Pressable (pointerEvents="none").
-test("touching the KUDY medallion through the canvas opens settings", async () => {
+test("touching the KUDY ribbon through the canvas opens settings", async () => {
   await openMenu();
   const canvas = screen.getByTestId("city-menu-canvas");
-  const piece = StyleSheet.flatten(screen.getByTestId("city-menu-access-kudy").props.style);
-  const medal = StyleSheet.flatten(screen.getByTestId("city-menu-medal-kudy", { includeHiddenElements: true }).props.style);
-  const x = Number(piece.left) + Number(medal.left) + 19 - 9;
-  const y = Number(piece.top) + Number(medal.top) + 19 + 15;
+  const ribbon = screen.getByTestId("city-menu-ribbon-kudy", { includeHiddenElements: true });
+  await fireEvent(ribbon, "layout", { nativeEvent: { layout: { width: 108, height: 30 } } });
+  const bounds = StyleSheet.flatten(screen.getByTestId("city-menu-ribbon-kudy", { includeHiddenElements: true }).props.style);
+  const x = bounds.transform[0].translateX + 8;
+  const y = bounds.transform[1].translateY + 15;
   expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
   let stamp = 0;
   const touch = {
@@ -180,3 +178,114 @@ test("the map block height is 5/8 of the screen height minus the status inset", 
   expect(menuTopBlockHeight(932, 47)).toBeCloseTo(535.5);
 });
 
+test("first-run language carousel sheet shows when cache is empty and caches the chosen locale on confirm", async () => {
+  jest.spyOn(Math, "random").mockReturnValue(0.5);
+  mockInsets = { top: 24, bottom: 48, left: 0, right: 0 };
+  let cached: "be" | "en" | null = null;
+  const uiLocalePersistence = {
+    read: () => cached,
+    write: (locale: string) => {
+      cached = locale as "be" | "en";
+    },
+  };
+  const services = createServices({ uiLocalePersistence });
+  await renderRouter({ ...frameRoutes(), _layout: layoutWith(services), menu: Menu }, { initialUrl: "/menu" });
+
+  // First launch with empty cache shows the language carousel sheet above the 48dp system nav inset
+  // and hides the background menu subtree from accessibility while the modal sheet is open.
+  const sheet = screen.getByTestId("language-onboarding-sheet");
+  const card = screen.getByTestId("language-onboarding-card");
+  const background = screen.getByTestId("menu-background", { includeHiddenElements: true });
+  expect(sheet).toBeTruthy();
+  expect(StyleSheet.flatten(sheet.props.style).paddingBottom).toBe(48);
+  expect(StyleSheet.flatten(card.props.style).paddingBottom).toBe(64);
+  expect(card.props.accessibilityViewIsModal).toBe(true);
+  expect(background.props.accessibilityElementsHidden).toBe(true);
+  expect(background.props.importantForAccessibility).toBe("no-hide-descendants");
+  expect(background.props.pointerEvents).toBe("none");
+  expect(screen.getByTestId("language-onboarding-picked").props.children).toBe("Беларуская");
+
+  // Step to the next language on the carousel ('en' -> English) and confirm.
+  await fireEvent.press(screen.getByTestId("btn-language-next"));
+  expect(screen.getByTestId("language-onboarding-picked").props.children).toBe("English");
+  await fireEvent.press(screen.getByTestId("btn-language-onboarding-confirm"));
+
+  // Sheet dismisses, cache holds 'en', background accessibility is restored, and the menu heading updates to English.
+  expect(screen.queryByTestId("language-onboarding-sheet")).toBeNull();
+  expect(cached).toBe("en");
+  const restoredBg = screen.getByTestId("menu-background");
+  expect(restoredBg.props.accessibilityElementsHidden).toBe(false);
+  expect(restoredBg.props.importantForAccessibility).toBe("auto");
+  expect(restoredBg.props.pointerEvents).toBe("auto");
+  expect(screen.getByTestId("city-menu-access-kudy", { includeHiddenElements: false }).props.accessibilityLabel).toBe(uiStrings("en").settingsTitle);
+  expect(screen.getAllByText(uiStrings("en").whereToToday).length).toBeGreaterThan(0);
+});
+
+test("language carousel sheet is skipped on launch when a locale is already cached", async () => {
+  jest.spyOn(Math, "random").mockReturnValue(0.5);
+  const services = createServices({
+    uiLocalePersistence: { read: () => "en", write: () => {} },
+  });
+  await renderRouter({ ...frameRoutes(), _layout: layoutWith(services), menu: Menu }, { initialUrl: "/menu" });
+  expect(screen.queryByTestId("language-onboarding-sheet")).toBeNull();
+  expect(screen.getAllByText(uiStrings("en").whereToToday).length).toBeGreaterThan(0);
+});
+
+test("RootLayout initializes locale persistence and shows the onboarding sheet even when no catalog source is configured", async () => {
+  jest.spyOn(Math, "random").mockReturnValue(0.5);
+  const prevOrigin = process.env.EXPO_PUBLIC_CATALOG_ORIGIN;
+  const prevDemo = process.env.EXPO_PUBLIC_DEMO_MODE;
+  const prevSandbox = process.env.EXPO_PUBLIC_SANDBOX;
+  delete process.env.EXPO_PUBLIC_CATALOG_ORIGIN;
+  delete process.env.EXPO_PUBLIC_DEMO_MODE;
+  delete process.env.EXPO_PUBLIC_SANDBOX;
+  try {
+    await renderRouter({ _layout: RootLayout, menu: Menu }, { initialUrl: "/menu" });
+    expect(screen.getByTestId("language-onboarding-sheet")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("btn-language-next"));
+    expect(screen.getByTestId("language-onboarding-picked").props.children).toBe("English");
+    await fireEvent.press(screen.getByTestId("btn-language-onboarding-confirm"));
+    expect(screen.queryByTestId("language-onboarding-sheet")).toBeNull();
+    expect(screen.getAllByText(uiStrings("en").whereToToday).length).toBeGreaterThan(0);
+  } finally {
+    if (prevOrigin !== undefined) process.env.EXPO_PUBLIC_CATALOG_ORIGIN = prevOrigin;
+    if (prevDemo !== undefined) process.env.EXPO_PUBLIC_DEMO_MODE = prevDemo;
+    if (prevSandbox !== undefined) process.env.EXPO_PUBLIC_SANDBOX = prevSandbox;
+  }
+});
+
+test("flag-opened locale (fi) is offered on the carousel and omits the motto instead of falling back to English", async () => {
+  jest.spyOn(Math, "random").mockReturnValue(0.5);
+  const mutableOpen = OPEN_UI_LOCALES as CompleteUiLocaleCode[];
+  const originalOpen = [...mutableOpen];
+  const withFi = releaseOpenUiLocales("fi");
+  mutableOpen.length = 0;
+  mutableOpen.push(...withFi);
+  try {
+    let cached: CompleteUiLocaleCode | null = null;
+    const services = createServices({
+      uiLocalePersistence: {
+        read: () => cached,
+        write: (locale) => {
+          cached = locale;
+        },
+      },
+    });
+    await renderRouter({ ...frameRoutes(), _layout: layoutWith(services), menu: Menu }, { initialUrl: "/menu" });
+    expect(screen.getByTestId("language-onboarding-sheet")).toBeTruthy();
+    expect(screen.getByTestId("language-onboarding-motto")).toBeTruthy();
+
+    // Step backward from index 0 ('be') to the last item ('fi' -> Suomi).
+    await fireEvent.press(screen.getByTestId("btn-language-prev"));
+    expect(screen.getByTestId("language-onboarding-picked").props.children).toBe("Suomi");
+    expect(screen.queryByTestId("language-onboarding-motto")).toBeNull();
+    expect(screen.queryByText(/Let’s go and see/)).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("btn-language-onboarding-confirm"));
+    expect(cached).toBe("fi");
+    expect(screen.getAllByText(uiStrings("fi").whereToToday).length).toBeGreaterThan(0);
+  } finally {
+    mutableOpen.length = 0;
+    mutableOpen.push(...originalOpen);
+  }
+});

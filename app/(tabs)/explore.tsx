@@ -94,7 +94,7 @@ export default function Explore() {
         onRetry={controller ? () => void controller.refresh() : undefined}
         variant="city"
         locale={locale}
-        leading={<ScaledText style={styles.brand}>{strings.kudyLink.replace(/\s*→$/, "")}</ScaledText>}
+        leading={<ScaledText style={styles.brand}>{strings.myKudy}</ScaledText>}
         middle={
           <>
             {embeddedCatalog ? (

@@ -43,6 +43,28 @@
     border: 0; background: none; color: var(--accent); font-size: calc(14px * var(--fs)); font-weight: 600; text-align: left; cursor: pointer;
   }
   .rate { margin-top: 4px; }
+
+  /* H2 review mode lives in this screen mockup; the normal screen is unchanged. */
+  .h2-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .h2-sample { min-width: 0; }
+  .h2-sample h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+  .h2-sample > p { min-height: 42px; margin: 0 0 10px; color: #6b7280; font-size: 13px; }
+  .h2-sample[data-focus="true"] .h2-card { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .h2-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .h2-copy { padding: 12px 12px 0; }
+  .h2-label { margin: 0 0 8px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .h2-text { margin: 0; color: var(--muted); font-size: 16px; }
+  .h2-live { margin: 8px 0 0; color: var(--ink); font-size: 16px; }
+  .h2-actions { display: grid; justify-items: start; gap: 8px; padding: 8px 12px 12px; }
+  .h2-play { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer; }
+  .h2-guide { padding: 0; border: 0; background: none; color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer; }
+  .h2-full { border-color: var(--moment-border); background: var(--moment-bg); }
+  .h2-inset .h2-copy { margin: 12px 12px 0; padding: 12px; border: 1px solid var(--moment-border); border-radius: 8px; background: var(--moment-bg); }
+  .h2-band { border-color: var(--moment-border); }
+  .h2-band .h2-copy { padding-bottom: 12px; border-bottom: 1px solid var(--moment-border); background: var(--moment-bg); }
+  @media (max-width: 1050px) { .h2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .h2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .h2-sample > p { min-height: 0; } }
+  @media (max-width: 420px) { .h2-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>

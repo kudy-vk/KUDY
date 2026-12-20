@@ -75,7 +75,7 @@ while True:
         break
 assert reached == ids, 'Disconnected snap graph'
 assert all(layer.get('interaction') == 'feedback-only' for layer in manifest['layers'])
-layout_text = (root / 'native-layout.ts').read_text(encoding='utf-8')
+layout_text = (root.parents[4] / 'components/menu-map-city-only/native-layout.ts').read_text(encoding='utf-8')
 layout = json.loads(layout_text[layout_text.index('= ')+2:layout_text.rindex(' as const;')])
 for native in layout['pieces'] + layout['layers']:
     asset = next(p for p in manifest['pieces'] + manifest['layers'] if p['id'] == native['id'])

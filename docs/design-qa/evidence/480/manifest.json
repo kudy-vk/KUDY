@@ -1,0 +1,59 @@
+{
+  "sourceCommit": "bc809b783a772099999877e96b0edec9921f8b50",
+  "capturedAt": "2026-12-06T17:47:08.517Z",
+  "browser": "Chromium 153.0.8010.12",
+  "viewport": {
+    "width": 1600,
+    "height": 1200
+  },
+  "device": "HTML mockup",
+  "deviceScaleFactor": 1,
+  "reducedMotion": "reduce",
+  "captures": [
+    {
+      "file": "guides-filters.png",
+      "state": "long list, filters open",
+      "locale": "nb",
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "file": "preview-paid.png",
+      "state": "paid, collapsed",
+      "locale": "nb",
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "file": "preview-map.png",
+      "state": "paid, full map",
+      "locale": "nb",
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "file": "preview-expanded.png",
+      "state": "paid, stops and tags expanded",
+      "locale": "nb",
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "file": "preview-verify.png",
+      "state": "verify",
+      "locale": "nb",
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  ]
+}

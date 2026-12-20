@@ -1,0 +1,23 @@
+{
+  "device": "Realme RMX3840, Android 16, Expo development build",
+  "frames": 8,
+  "span_seconds": 21.0,
+  "frame_offsets_seconds": [
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0
+  ],
+  "illustrated_interval_seconds": 3.0,
+  "pixels_with_red_variation_above_35": 23710,
+  "median_absolute_red_difference_successive_frames": 26.59,
+  "absolute_red_difference_after_18_seconds": [
+    0.86,
+    0.45
+  ],
+  "comparison": "Mean absolute red-channel difference for pixels with range greater than 35, compared between selected screenshot phases"
+}

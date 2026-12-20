@@ -19,6 +19,7 @@ import { feedbackStrings } from '../controllers/useFeedbackController.ts';
 import { be as webBe } from '../web/lib/i18n/be.ts';
 import { GUIDE_HINT_STRINGS } from '../components/guide-hint-strings.generated.ts';
 import { ABOUT_CITY_STRINGS } from '../components/about-city-strings.generated.ts';
+import { DRAGON_STRINGS } from '../components/dragon-strings.generated.ts';
 
 import { loadUiMessagesSource } from '../contracts/ui-messages/ui-messages.mjs';
 
@@ -35,6 +36,10 @@ const CATALOGS = {
   // be+en projection (importable pure TS); the be catalogue mirrors the
   // canonical be records.
   'native.aboutCity': { value: ABOUT_CITY_STRINGS.be, file: 'components/about-city-strings.generated.ts' },
+  // The dragon overlay's reaction replicas (2026-11-29, option A): the
+  // generated full-locale projection (importable pure TS); anchored to the
+  // owning component.
+  'native.dragon': { value: DRAGON_STRINGS.be, file: 'components/dragon-overlay.tsx' },
 };
 
 // GuideHintCard.tsx cannot be imported under node strip-types (JSX); since

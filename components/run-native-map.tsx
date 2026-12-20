@@ -83,6 +83,7 @@ export function RunNativeMap({
   nativeDisabled = false,
   recenterLabel,
   pointsLabel,
+  pointsControl,
   retryLabel,
   markerHint,
   statusWords,
@@ -98,6 +99,7 @@ export function RunNativeMap({
   nativeDisabled?: boolean;
   recenterLabel: string;
   pointsLabel: string;
+  pointsControl?: { open: boolean; setOpen: (open: boolean) => void };
   retryLabel: string;
   markerHint: string;
   statusWords: Record<string, string>;
@@ -111,7 +113,9 @@ export function RunNativeMap({
   const [failed, setFailed] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const [showRecenter, setShowRecenter] = useState(false);
-  const [showPoints, setShowPoints] = useState(false);
+  const [localPoints, setLocalPoints] = useState(false);
+  const showPoints = pointsControl?.open ?? localPoints;
+  const setShowPoints = pointsControl?.setOpen ?? setLocalPoints;
   const [position, setPosition] = useState<[number, number] | null>(null);
   const stopCoordinates = useMemo(() => new globalThis.Map(stops.map((stop) => [stop.stopId, [stop.lng, stop.lat] as [number, number]])), [stops]);
   const placeCoordinates = useMemo(() => new globalThis.Map(places.map((place) => [place.placeId, [place.lng, place.lat] as [number, number]])), [places]);
@@ -241,10 +245,10 @@ export function RunNativeMap({
           <LocateFixedIcon size={24} color={tokens.colorInk} />
         </Pressable>
       ) : null}
-      {loaded ? (
+      {loaded && !pointsControl ? (
         <Pressable
           style={styles.pointsButton}
-          onPress={() => setShowPoints((open) => !open)}
+          onPress={() => setShowPoints(!showPoints)}
           accessibilityRole="button"
           accessibilityLabel={pointsLabel}
           accessibilityState={{ expanded: showPoints }}

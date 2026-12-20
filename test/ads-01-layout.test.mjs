@@ -21,7 +21,7 @@ import {
   pieceRects,
   touchOverlap,
 } from '../docs/design/brand/outputs/ADS-01/layout-math.mjs';
-import { nativeLayout } from '../docs/design/brand/outputs/menu-map-city-only/native-layout.ts';
+import { nativeLayout } from '../components/menu-map-city-only/native-layout.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');

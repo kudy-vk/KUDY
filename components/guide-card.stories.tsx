@@ -1,4 +1,4 @@
-// DQ-02 (issue #911) — the single source of the guide card's component states
+// DQ-02 — the single source of the guide card's component states
 // (spec §4.4, §8.1): CSF stories as plain objects with args, written once.
 // No Storybook packages — the story type is declared locally; the real
 // @storybook packages belong to DQ-13, which imports this same file. The

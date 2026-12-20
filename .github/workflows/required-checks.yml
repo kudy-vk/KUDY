@@ -31,8 +31,11 @@ jobs:
   tests:
     # Healthy runs finish in a few minutes (node --test about 116s on Node 24
     # in run 37713584531). 10 minutes fails a stuck file without waiting for
-    # the 360-minute default that cancelled PR #689.
+    # the 360-minute default that cancelled the historical stuck run.
     timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ matrix.node }}
@@ -52,7 +57,16 @@ jobs:
       # test/about-map-browser.test.mjs) need Chromium; without it they skip.
       - name: install lockfile-pinned Chromium
         run: npx playwright install --with-deps chromium
+      - name: resolve current issue reference ceiling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          max=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=all&sort=created&direction=desc&per_page=1" --jq '.[0].number')
+          [[ "$max" =~ ^[1-9][0-9]*$ ]]
+          printf 'KUDY_MAX_ISSUE_NUMBER=%s\n' "$max" >> "$GITHUB_ENV"
       - name: tests
+        env:
+          KUDY_ISSUE_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: npm test
   windows-portable:
     needs: [scope]
@@ -64,7 +78,7 @@ jobs:
     # G21.36 (#592, windows-regressions-skipped-in-ci): the android-build
     # suite needs no SDK or emulator. The real Gradle test skips unless
     # KUDY_TEST_GRADLE_DIST and KUDY_JDK17 are set.
-    # G20.37 (#817): run the six portable suites on Windows with both locked
+    # G20.37: run the six portable suites on Windows with both locked
     # dependency trees. Scoped operator authorization: #493 (portable tests).
     # The symlink-privilege security cases stay mandatory on the Linux tests
     # job above; on an incapable host they self-skip with the limitation
@@ -93,6 +107,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # the lint baseline is compared to the exact event base
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
@@ -112,6 +128,14 @@ jobs:
         # invocation is pinned by tools/ci/check-required-checks.mjs and the
         # failure semantics by the arch-check sandbox suite (tools/arch).
         run: npm run arch:check
+      - name: eslint (typed, product zones, against the baseline)
+        # New violations fail here, and so does a baseline entry that no
+        # longer occurs: eslint-suppressions.json only shrinks (`npm run
+        # lint:baseline`). Pinned by tools/ci/check-required-checks.mjs,
+        # mirrored in ci:local, rules guarded by tools/validate/lint.test.mjs.
+        env:
+          LINT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: npm run lint
   server-typecheck:
     needs: [scope]
     # Issue #134: skipped on docs-only change sets (see the scope job).

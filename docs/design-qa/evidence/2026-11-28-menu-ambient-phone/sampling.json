@@ -1,0 +1,32 @@
+{
+  "frames": 15,
+  "span_seconds": 42.0,
+  "frame_offsets_seconds": [
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0,
+    33.12,
+    36.0,
+    39.0,
+    42.0
+  ],
+  "moving_sample_pixels": 2028,
+  "same_phase_comparisons": 9,
+  "half_phase_comparisons": 12,
+  "median_rgb_difference_after_18s": 0.0,
+  "median_rgb_difference_after_9s": 7.263,
+  "comparison": "Mean absolute RGB difference in 270x270 downsampled map pixels with variation > 5",
+  "illustrated_offsets_seconds": [
+    0.0,
+    9.0,
+    18.0
+  ]
+}

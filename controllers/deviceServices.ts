@@ -43,6 +43,7 @@ import type { CommercePort } from './commerce/commerceController.ts';
 import { createUnavailableCommercePort } from '../services/entitlement/unavailable-port.ts';
 import {
   createEvaluateLayer,
+  createGuideSettingsPersistence,
   createRunPackageStopsPort,
   createRunReadinessFor,
   createRunRecoveryPort,
@@ -366,6 +367,9 @@ export function createDeviceServicePorts(facilities: DeviceFacilities): DeviceSe
     commerce,
     sessionHistory: createSessionHistoryPort(driver),
     uiLocalePersistence: createUiLocalePersistence(driver),
+    // Issue #535 — the guide settings ride the same durable settings rows
+    // (the «Гіды» section's choices survive the restart with the ui-locale's).
+    guideSettingsPersistence: createGuideSettingsPersistence(driver),
     readinessFor: createRunReadinessFor({ driver, bundlesStore, preferredLocales }),
     liveRunSession: () => {
       const row = getLiveSession(driver);

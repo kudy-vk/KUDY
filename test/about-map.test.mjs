@@ -6,6 +6,11 @@
 // trains, or a press stops picking what is under the finger.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+test('runtime map image matches the approved artwork', () => {
+  assert.ok(readFileSync(new URL('../assets/about-map.webp', import.meta.url)).equals(readFileSync(new URL('../docs/design/production/about-map.webp', import.meta.url))));
+});
 
 import { ANCHORS, LINES, MAP_IMAGE, STATIONS, ZONES } from '../docs/design/production/about-map-data.mjs';
 import { SHAPES, anchorMisses, inside, nearestStop, pickAt } from '../docs/design/production/about-map-geo.mjs';

@@ -47,7 +47,7 @@ assert(screen.includes("from './about-screen.mjs'") && !screen.includes('mountBo
 
 // Every sign the screen asks for exists: in the shared kit or registered by
 // the screen itself (a missing one stops the whole section from rendering).
-const kitIcons = read('../kit-icons.mjs');
+const kitIcons = read('../../../../components/design-shared/kit-icons.mjs');
 const shared = read('../about-screen.mjs') + read('../about-content.mjs');
 const registeredIn = (source) => source.slice(source.indexOf('registerIcons({'), source.indexOf('});', source.indexOf('registerIcons({')));
 const registered = registeredIn(screen) + registeredIn(read('../about-screen.mjs'));

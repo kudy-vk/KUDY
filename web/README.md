@@ -77,6 +77,10 @@ cd web && npm install
 npm run build        # прэбілд кантэнту → статычны export у web/out/ → leak-scan рэндэру
 ```
 
+ESLint запускай з кораня (`npm run lint`): абавязковы job `lint` правярае
+і `web/` з агульнай базавай лініяй. Next.js запускаецца з `--no-lint`, бо яго
+ўнутраны ESLint не ўжывае bulk suppressions; праверка тыпаў і leak-scan застаюцца.
+
 Тэсты — з кораня рэпазіторыя (`npm test`); suite `web/lib/content/*.test.ts` ідзе праз
 `node --experimental-strip-types`. Згенераванае дрэва кантэнту кладзецца ў `web/content/`
 (gitignored); тэсты збіраюць свой бандл у часоваю тэчку праз злітую зборшчыку `tools/build-bundle`.

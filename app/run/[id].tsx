@@ -19,13 +19,14 @@ import { useEffect, useState } from "react";
 import { FlatList, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import ListIcon from "lucide-react-native/icons/list";
 import PauseIcon from "lucide-react-native/icons/pause";
 import PlayIcon from "lucide-react-native/icons/play";
 
 import { runMapView, runMapReason, runMapStrings } from "../../controllers/run/runMap";
 import { useRunState, useRunSurface } from "../../controllers/run/runSurfaceController";
 import { feedbackStrings, useFeedbackState } from "../../controllers/useFeedbackController";
-import { BackButton } from "../../components/back-button";
+import { ScreenHeader, ScreenHeaderAction } from "../../components/screen-header";
 import { CanonIcon } from "../../components/canon-icon";
 import { uiStrings } from "../../components/ui-strings";
 import { GuideHintMount } from "../../components/GuideHintCard";
@@ -442,7 +443,9 @@ export default function Run() {
   // run session's own display locale — the run map dictionary holds no copy
   // of it (one back image, one dictionary). The no-session fallback rides
   // the same UI-locale choice.
-  const back = uiStrings(ready?.locale ?? locale).back;
+  const runLocale = ready?.locale ?? locale;
+  const liveWalk = services.walk?.liveSession();
+  const walkTitle = liveWalk?.routeId === routeId ? liveWalk.title : uiStrings(runLocale).walk;
 
   // UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the frame's top inset — the content starts below the
   // status bar and the notch with the native header off (AC4). A hook —
@@ -453,6 +456,7 @@ export default function Run() {
   // end() stays the only session write and runs only on the confirmation.
   const [endConfirm, setEndConfirm] = useState(false);
   const [nativeMapReadyRouteId, setNativeMapReadyRouteId] = useState<string | null>(null);
+  const [pointsOpen, setPointsOpen] = useState(false);
   // G06.05 (AC3): the card's story-layer switch bookkeeping — the switch
   // belongs to one card, another opened card starts back on the base story.
   const [layerByStop, setLayerByStop] = useState<{ stopId: string | null; layer: "base" | "extended" }>({
@@ -481,7 +485,7 @@ export default function Run() {
   if (surface === null || surface.status === "unavailable") {
     return (
       <ScreenSurface style={[styles.screen, { paddingTop: insets.top + tokens.spaceL }]} testID="screen-Run">
-        <BackButton label={back} testID="btn-run-back" />
+        <ScreenHeader title={walkTitle} locale={runLocale} backTestID="btn-run-back" />
         <ScaledText style={styles.centered} testID="run-unavailable">
           {strings.unavailableTitle}
         </ScaledText>
@@ -498,7 +502,7 @@ export default function Run() {
       <ScreenSurface style={[styles.screen, { paddingTop: insets.top + tokens.spaceL }]} testID="screen-Run">
         {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the loading state keeps the frame — with the
             native header off there is no other way back (AC2). */}
-        <BackButton label={back} testID="btn-run-back" />
+        <ScreenHeader title={walkTitle} locale={runLocale} backTestID="btn-run-back" />
         <LoadingIndicator style={styles.centered} text={strings.loading} />
       </ScreenSurface>
     );
@@ -595,7 +599,7 @@ export default function Run() {
       {/* UX 02 (screens-and-transitions.md — Агульныя правілы пераходаў): the one back element; from Peek it is the
           navigation out of Run, from an open card it dismisses the card —
           the controller's backOrDismiss (AC2). */}
-      <BackButton label={back} onPress={backOrDismiss} testID="btn-run-back" />
+      <ScreenHeader title={run.run.phase === "Ended" ? strings.endedTitle : walkTitle} locale={runLocale} onBack={backOrDismiss} backTestID="btn-run-back" titleTestID={run.run.phase === "Ended" ? "run-ended" : undefined} liveRegion={run.run.phase === "Ended" ? "polite" : undefined} right={nativeMapReadyRouteId === routeId && view.markers.length > 0 ? <ScreenHeaderAction glyph={ListIcon} label={strings.points} onPress={() => setPointsOpen(!pointsOpen)} expanded={pointsOpen} testID="run-map-points" /> : undefined} />
       {/* G06.05 (AC4/AC5): the honest degradation banners of 11 §7 — every
           state names itself, carries its manual exit and is announced (a
           live region), never a modal, never a mascot. */}
@@ -659,9 +663,6 @@ export default function Run() {
       ) : null}
       {run.run.phase === "Ended" ? (
         <>
-          <ScaledText style={styles.centered} testID="run-ended" accessibilityLiveRegion="polite">
-            {strings.endedTitle}
-          </ScaledText>
           {missed.length > 0 ? (
             <View testID="run-missed-stories">
               <ScaledText style={styles.missedTitle}>{strings.missedStoriesTitle}</ScaledText>
@@ -775,7 +776,11 @@ export default function Run() {
           places={surface.places}
           onMapPosition={surface.onMapPosition}
           onOpenStop={(stopId) => run.openCard(stopId)}
-          onReadyChange={(ready) => setNativeMapReadyRouteId(ready ? routeId : null)}
+          onReadyChange={(ready) => {
+            setNativeMapReadyRouteId(ready ? routeId : null);
+            if (!ready) setPointsOpen(false);
+          }}
+          pointsControl={{ open: pointsOpen, setOpen: setPointsOpen }}
           recenterLabel={strings.recenter}
           pointsLabel={strings.points}
           retryLabel={uiStrings(locale).retry}

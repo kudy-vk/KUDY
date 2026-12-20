@@ -90,18 +90,41 @@ export const DOMAINS = [
     ],
   },
   {
-    // Issue #200/#252 — the «Пра горад» practical guide behind the section
+    // The dragon-overlay integration: the four reaction replicas of the
+    // option-A overlay (local-design/dragon-overlay-2026-11-29/option-a-components/README.md)
+    // shown in its speech bubble. The full locale set — the bubble is UI
+    // chrome of the main screen, and the secret replica exists ahead of its
+    // still-pending trigger event (decision B10, docs/design/brand/decisions.md).
+    domain: 'native.dragon',
+    note: 'the dragon overlay\'s reaction replicas (option A — the accepted local-design set; the draft mockup words replaced); the words live in the generated catalogue per the G21.25 single-source idiom, the SVG carries none',
+    outputs: [
+      {
+        file: 'components/dragon-strings.generated.ts',
+        exportName: 'DRAGON_STRINGS',
+        locales: ['be', 'en', 'uk', 'de', 'es', 'fr', 'cs', 'sv', 'zh', 'nb', 'pl', 'da', 'nl', 'pt', 'it', 'fi', 'lt', 'et', 'lv', 'sk', 'hu', 'sl', 'hr', 'ro', 'bg', 'el', 'sr', 'bs', 'mk', 'sq', 'is', 'ga', 'mt', 'ca', 'tr', 'ru', 'lb', 'cnr', 'nn', 'rm', 'ka', 'hy', 'az'],
+        annotation: 'Record<CompleteUiLocaleCode, DragonStrings>',
+        imports: [
+          'import type { CompleteUiLocaleCode } from "../contracts/ui-locales.ts";',
+          'import type { DragonStrings } from "../contracts/ui-message-types.ts";',
+        ],
+      },
+    ],
+  },
+  {
+    // Issue #200/#252/#272 — the «Пра горад» practical guide behind the section
     // wheel. Decision L1 (2026-11-12): the dictionary's base language is
     // English — a display locale without its own words shows the English
     // text, not the be base (the be fallback the #200 screen used is gone).
+    // Issue #272 extends full translations to uk, zh, sv, cs, es, fr, de;
+    // issue #560 adds pl, nb, da, pt, it.
     domain: 'native.aboutCity',
-    note: 'the «Пра горад» guide (issue #200; the #252 wheel screen); base language English per decision L1 (docs/design/brand/decisions.md) — a locale without its own words shows the English text (the be-only fallback of #200 is retired)',
+    note: 'the «Пра горад» guide (issue #200; the #252 wheel screen; full translations in #272); base language English per decision L1 (docs/design/brand/decisions.md) — a locale without its own words shows the English text',
     outputs: [
       {
         file: 'components/about-city-strings.generated.ts',
         exportName: 'ABOUT_CITY_STRINGS',
-        locales: ['be', 'en'],
-        annotation: 'Record<"be" | "en", AboutCityStrings>',
+        locales: ['be', 'en', 'uk', 'zh', 'sv', 'cs', 'es', 'fr', 'de', 'pl', 'nb', 'da', 'pt', 'it'],
+        annotation: 'Record<"be" | "en" | "uk" | "zh" | "sv" | "cs" | "es" | "fr" | "de" | "pl" | "nb" | "da" | "pt" | "it", AboutCityStrings>',
         imports: ['import type { AboutCityStrings } from "../contracts/ui-message-types.ts";'],
       },
     ],

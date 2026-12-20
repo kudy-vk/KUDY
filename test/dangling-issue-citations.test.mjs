@@ -69,15 +69,19 @@
 // docs/agent-tasks/results/338.md). The finder fixture below asserts the
 // token stays untouched — re-adding the number to the list turns that
 // fixture red.
+// #524 (2026-11-29) — revalidation: 524 is a live card in kudy-vk/KUDY again
+// (the «Гіды» settings-section definition, owner decisions in a live session),
+// so it leaves the list per the revalidation rule of the #264 note; the bare
+// citation returns in that task's carrier
+// (docs/specifications/settings/2026-11-29-guides-section-definition.md).
+// The finder fixture below asserts the token stays untouched — re-adding the
+// number to the list turns that fixture red.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.resolve(HERE, '..');
+import { ROOT as REPO, SCANNED, trackedPaths } from './issue-citations.mjs';
 
 // Issue numbers confirmed dangling (404 in kudy-vk/KUDY, re-verified 2026-11-12
 // for the full list; the original cards live in the superseded vokhandcrafts/KUDY
@@ -90,7 +94,7 @@ const REPO = path.resolve(HERE, '..');
 // lines this pass de-hashed) stay unscanned on purpose — their carriers
 // pre-date the scan and adding a number here means a re-anchoring pass of its
 // own with the header list and canonical record updated (#276 round-2 finding).
-const DEAD_NUMBERS = [280, 284, 292, 313, 344, 348, 349, 350, 351, 352, 402, 403, 404, 428, 430, 432, 436, 523, 524, 543, 544, 545, 546, 547, 548, 550, 558, 559, 566, 598, 611, 623, 669, 670, 711, 810];
+const DEAD_NUMBERS = [280, 284, 292, 313, 344, 348, 349, 350, 351, 352, 402, 403, 404, 428, 430, 432, 436, 523, 543, 544, 545, 546, 547, 548, 550, 558, 559, 566, 598, 611, 623, 669, 670, 711, 810];
 const TOKEN = (n) => `#${n}`;
 const DEAD = new RegExp('#(' + DEAD_NUMBERS.join('|') + ')(?![0-9A-Za-z])', 'g');
 
@@ -103,7 +107,6 @@ const DEAD = new RegExp('#(' + DEAD_NUMBERS.join('|') + ')(?![0-9A-Za-z])', 'g')
 // duplicate_review fields) held hash citations of the same dead numbers the
 // formats above cannot see. The docs ledger is excluded — its dropped entries
 // deliberately record the dropped hash tokens themselves.
-const SCANNED = ['*.ts', '*.tsx', '*.js', '*.jsx', '*.mjs', '*.cjs', '*.md', '*.html', '*.css', '*.json', ':(exclude)tools/docs-ledger/**'];
 
 function findDead(text) {
   const hits = [];
@@ -116,10 +119,7 @@ function findDead(text) {
 }
 
 test('tracked sources carry no citations of the confirmed-dangling issue numbers', () => {
-  const files = execFileSync('git', ['ls-files', '-z', '--', ...SCANNED], { cwd: REPO })
-    .toString()
-    .split('\0')
-    .filter(Boolean);
+  const files = trackedPaths(REPO, SCANNED);
   const violations = [];
   for (const rel of files) {
     const text = fs.readFileSync(path.join(REPO, rel), 'utf8');
@@ -164,6 +164,9 @@ test('a real issue number, a hex color and a longer number stay untouched', () =
   // #338 (2026-11-21) — revalidated as a live card: this literal must stay
   // untouched, so re-adding the number to the list fails here first.
   assert.deepEqual(findDead('issue #338 restored: the deferred Android acceptance of the M14 port.'), []);
+  // #524 (2026-11-29) — revalidated as a live card: this literal must stay
+  // untouched, so re-adding the number to the list fails here first.
+  assert.deepEqual(findDead('issue #524 restored: the «Гіды» settings-section definition.'), []);
 });
 
 // #275 (2026-11-13) — the header restates the scan classes; a number added to
@@ -174,15 +177,12 @@ test('a real issue number, a hex color and a longer number stay untouched', () =
 // the dead tokens stay out of every line below; the same discipline applies to
 // this comment — it names no dead number literally.
 test('the scanned formats keep *.json with the docs-ledger exclusion', () => {
-  const source = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8');
-  assert.match(
-    source,
-    /'\*\.json'/,
+  assert.ok(
+    SCANNED.includes('*.json'),
     'JSON carriers must stay scanned — the #276 pass de-hashed the contract and report carriers; dropping the format silently re-hides the class',
   );
-  assert.match(
-    source,
-    /':\(exclude\)tools\/docs-ledger\/\*\*'/,
+  assert.ok(
+    SCANNED.includes(':(exclude)tools/docs-ledger/**'),
     'the docs-ledger exclusion must stay — dropped.json deliberately records the dropped hash tokens',
   );
 });

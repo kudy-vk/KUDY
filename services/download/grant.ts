@@ -162,8 +162,7 @@ export interface GrantRetryPolicy {
 
 export const DEFAULT_GRANT_RETRY: GrantRetryPolicy = {
   maxRetries: 2,
-  // The contract reference answers 30s (spikes/G00.03-sandbox-grant/server/
-  // grant-server.mjs retryAfterSeconds); the default applies only when the
+  // The default applies only when the
   // header is missing or unparsable.
   defaultRetryAfterMs: 30_000,
 };
@@ -401,10 +400,7 @@ async function grantOnce(key: LayerKey, paths: string[], deps: ResolvedDeps): Pr
   }
 }
 
-// 09 §5: «Ліміты памеру спіса і запыту задаюцца кантрактам». The read-only
-// contract reference pins 20 paths per /v1/grant request
-// (spikes/G00.03-sandbox-grant/server/grant-server.mjs, MAX_PATHS) — the
-// client stays inside it by minting in portions (09 §5.1).
+// 09 §5: «Ліміты памеру спіса і запыту задаюцца кантрактам». Each /v1/grant request is limited to 20 paths; the client mints in portions (09 §5.1).
 const MAX_PATHS_PER_GRANT = 20;
 
 /**

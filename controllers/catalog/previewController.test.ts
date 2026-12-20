@@ -729,6 +729,56 @@ describe('G21.21: preview controller — the audio choice', () => {
     assert.equal(noAudio.getState().audioChoice, null, 'no audio published — text-only default');
   });
 
+  // Issue #535 — the «Мова гідаў» choice rides the default resolution: an
+  // explicit language names the audio directly (the chosen audio, else
+  // English, else the text walk — issue #524, decision 2); the «як у
+  // інтэрфейсе» default (null) resolves by the unchanged ADR rule above. A
+  // fresh open re-resolves; an already-open preview never re-picks.
+  it('issue #535: an explicit guides language names the audio directly — the chosen audio, else English, else text-only', async () => {
+    const guides = { value: 'pl' as string | null };
+    const withPl = createPreviewController(
+      makePorts(audioLoader(['be', 'en', 'pl']), { guidesLanguage: () => guides.value }),
+      'r-1',
+    );
+    await waitUntil(() => withPl.getState().surface.kind === 'ready');
+    assert.equal(withPl.getState().audioChoice, 'pl', 'the guide ships pl audio — the choice is the default');
+    const noPlAudio = createPreviewController(
+      makePorts(audioLoader(['be', 'en']), { guidesLanguage: () => guides.value }),
+      'r-1',
+    );
+    await waitUntil(() => noPlAudio.getState().surface.kind === 'ready');
+    assert.equal(noPlAudio.getState().audioChoice, 'en', 'no pl audio — English substitutes (decision 2)');
+    const noAudioAtAll = createPreviewController(
+      makePorts(FULL_LOADER, { guidesLanguage: () => guides.value }),
+      'r-1',
+    );
+    await waitUntil(() => noAudioAtAll.getState().surface.kind === 'ready');
+    assert.equal(noAudioAtAll.getState().audioChoice, null, 'no audio published — the text walk');
+  });
+
+  it('issue #535: «як у інтэрфейсе» resolves by the ADR rule; an open preview never re-picks, a fresh open re-resolves', async () => {
+    const guides = { value: null as string | null };
+    const controller = createPreviewController(
+      makePorts(audioLoader(['be', 'en', 'pl']), { guidesLanguage: () => guides.value }),
+      'r-1',
+    );
+    await waitUntil(() => controller.getState().surface.kind === 'ready');
+    assert.equal(controller.getState().audioChoice, 'be', 'null — the unchanged ADR rule stands');
+    // The setting changes while the preview is open: the resolved default
+    // stays (a silent re-pick would rewrite a seen default under the user's
+    // eyes — the spec's already-open rule).
+    guides.value = 'pl';
+    await controller.getState().refresh();
+    assert.equal(controller.getState().audioChoice, 'be', 'an open preview never re-picks');
+    // A fresh open resolves by the new setting at once.
+    const fresh = createPreviewController(
+      makePorts(audioLoader(['be', 'en', 'pl']), { guidesLanguage: () => guides.value }),
+      'r-1',
+    );
+    await waitUntil(() => fresh.getState().surface.kind === 'ready');
+    assert.equal(fresh.getState().audioChoice, 'pl', 'a fresh open re-resolves by the current setting');
+  });
+
   it('passes the localized theme through and keeps a route-only preview theme-free', async () => {
     const themed = createPreviewController(makePorts(audioLoader(['be']), {}), 'r-1');
     await waitUntil(() => themed.getState().surface.kind === 'ready');

@@ -3,6 +3,8 @@
 // A screen module calls mountBoard() and fills the phone body it is given.
 import { ICONS } from './kit-icons.mjs';
 import { PANORAMA_VIEWBOX, panoramaPaths } from './panorama-paths.mjs';
+import { BOARD_MESSAGE, DEFAULT_BOARD_STATE, DEVICES, LOCALES, validBoardState } from './board-state.mjs';
+export { DEVICES, LOCALES } from './board-state.mjs';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -19,31 +21,33 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
-// Insets follow the ADS-01 layout study: status 24/47 dp, system navigation
-// 48 dp (three buttons) or 34 dp (gesture bar).
-export const DEVICES = {
-  '320x640': { w: 320, h: 640, status: 24, nav: 48, navKind: 'buttons' },
-  '360x800': { w: 360, h: 800, status: 24, nav: 48, navKind: 'buttons' },
-  '390x844': { w: 390, h: 844, status: 47, nav: 34, navKind: 'gesture' },
-  '430x932': { w: 430, h: 932, status: 47, nav: 34, navKind: 'gesture' },
-};
+// Resolve only the mockup's local draft strings. App-contract strings continue
+// to come from appStrings() in the locale selected on the review board.
+export function resolveDraftString(values, locale, order = []) {
+  const valueFor = (language) => (Array.isArray(values)
+    ? values[order.indexOf(language)]
+    : values[language]);
+  for (const language of [locale, 'en', 'be']) {
+    const value = valueFor(language);
+    if (typeof value === 'string' && value.length > 0) return { value, language };
+  }
+  throw new Error(`No local draft string for ${locale}, en or be`);
+}
 
-// The eight interface languages of R11 (docs/15_guide_decisions.md).
-export const LOCALES = {
-  be: 'Беларуская',
-  en: 'English',
-  uk: 'Українська',
-  de: 'Deutsch',
-  es: 'Español',
-  fr: 'Français',
-  cs: 'Čeština',
-  sv: 'Svenska',
-  nb: 'Norsk bokmål',
-  pl: 'Polski',
-  da: 'Dansk',
-  nl: 'Nederlands',
-  pt: 'Português',
-};
+export function markDraftLanguages(root, languagesByText) {
+  for (const node of root.querySelectorAll('*')) {
+    const text = node.children.length === 0 ? node.textContent.trim() : '';
+    const directText = [...node.childNodes]
+      .filter((child) => child.nodeType === Node.TEXT_NODE)
+      .map((child) => child.textContent.trim())
+      .filter(Boolean)
+      .join(' ');
+    const language = languagesByText.get(text)
+      ?? languagesByText.get(directText)
+      ?? (node.textContent.trim() ? undefined : languagesByText.get(node.getAttribute('aria-label')));
+    if (language) node.lang = language;
+  }
+}
 
 // ---------- icons ----------
 
@@ -112,6 +116,32 @@ function phone(deviceKey, theme) {
   return { frame, body, device };
 }
 
+// Only the canonical same-origin catalog embeds a board with restorable state.
+function catalogBridge(locales) {
+  if (typeof window === 'undefined' || window.parent === window || !document.referrer) return null;
+  const origin = window.location.origin;
+  const catalog = new URL('../catalog.html', import.meta.url);
+  const referrer = new URL(document.referrer);
+  if (!['http:', 'https:'].includes(window.location.protocol)
+      || referrer.origin !== origin || referrer.pathname !== catalog.pathname) return null;
+
+  const restore = new Promise((resolve) => {
+    const receive = (event) => {
+      if (event.origin !== origin || event.source !== window.parent || event.data?.type !== BOARD_MESSAGE.restore) return;
+      window.removeEventListener('message', receive);
+      resolve(validBoardState(event.data.state, locales));
+    };
+    window.addEventListener('message', receive);
+    window.parent.postMessage({ type: BOARD_MESSAGE.ready, locales: Object.keys(locales) }, origin);
+  });
+  return {
+    restore,
+    publish(state) {
+      window.parent.postMessage({ type: BOARD_MESSAGE.state, state: validBoardState(state, locales) }, origin);
+    },
+  };
+}
+
 // Builds the board inside <main class="board">: the standard switches (screen
 // size, language, text size) plus the screen's own, an event line, and the
 // same screen in the light and the dark theme side by side.
@@ -121,38 +151,72 @@ function phone(deviceKey, theme) {
 //   build({ theme, frame, body, device, state, strings, say }) — fills `body`;
 //     runs after the phone is in the page, so sizes can be measured;
 //     may return a cleanup function, called before the next redraw.
-export async function mountBoard({ controls = [], stringIds = [], build }) {
+export async function mountBoard({ controls = [], stringIds = [], locales = LOCALES, build }) {
   const root = document.querySelector('.board');
-  const state = { device: '390x844', locale: 'be', scale: 1 };
+  const headerReview = window.location.hash === '#header-214';
+  if (headerReview) {
+    document.documentElement.dataset.headerReview = '214';
+    root.append(el('p', { className: 'lead', textContent: 'Узгоднены макет #214: злева толькі стрэлка назад без подпісу месца прызначэння. Назва бягучага экрана асобна пасярэдзіне. Правыя дзеянні без змен.' }));
+    controls = controls.map((control) => {
+      if (control.id === 'walk' && control.options.some(([value]) => value === 'yes')) {
+        return { ...control, options: [['yes', 'Актыўная'], ['paused', 'Прыпыненая'], ...control.options.filter(([value]) => value !== 'yes')] };
+      }
+      if (control.id === 'view' && control.options.some(([value]) => value === 'walk')) {
+        return { ...control, options: [['walk', 'Ідзе прагулка'], ['walk-paused', 'Прыпыненая прагулка'], ...control.options.filter(([value]) => value !== 'walk')] };
+      }
+      if (control.id === 'view' && control.options.some(([value]) => value === 'active') && control.options.some(([value]) => value === 'paused')) {
+        return { ...control, options: [...control.options.filter(([value]) => ['active', 'paused'].includes(value)), ...control.options.filter(([value]) => !['active', 'paused'].includes(value))] };
+      }
+      return control;
+    });
+  }
+  const bridge = catalogBridge(locales);
+  const state = { ...DEFAULT_BOARD_STATE, ...(bridge ? await bridge.restore : {}) };
   const standard = [
     { id: 'device', label: 'Экран', options: Object.keys(DEVICES).map((key) => [key, key.replace('x', ' × ')]) },
-    { id: 'locale', label: 'Мова', options: Object.entries(LOCALES) },
+    { id: 'locale', label: 'Мова', options: Object.entries(locales) },
     { id: 'scale', label: 'Тэкст', options: [['1', 'Звычайны'], ['1.5', 'Буйны ×1,5']] },
   ];
   const bar = el('div', { className: 'controls' });
   const event = el('p', { className: 'event' });
   event.setAttribute('role', 'status');
+  const fallback = el('p', { className: 'fallback-status', hidden: true });
+  fallback.setAttribute('role', 'status');
+  fallback.setAttribute('lang', 'en');
   const phones = el('div', { className: 'phones' });
   const say = (text) => { event.textContent = text; };
+  const fallbackLanguages = new Set();
   let cleanups = [];
   let latest = 0;
 
   // A newer redraw supersedes one still in progress, so the board never shows stale phones.
   async function draw() {
     const run = (latest += 1);
+    const markForRun = (language) => {
+      if (run !== latest) return;
+      fallbackLanguages.add(language);
+      fallback.hidden = false;
+      fallback.textContent = `Draft text: ${[...fallbackLanguages].map((code) => LOCALES[code] ?? code).join(', ')}`;
+    };
     try {
       const strings = await appStrings(state.locale, stringIds);
       if (run !== latest) return;
       for (const cleanup of cleanups) cleanup();
       cleanups = [];
       phones.replaceChildren();
+      fallbackLanguages.clear();
+      fallback.hidden = true;
+      fallback.textContent = '';
       say('');
       for (const theme of ['light', 'dark']) {
         const made = phone(state.device, theme);
         made.frame.lang = state.locale;
         made.frame.style.setProperty('--fs', state.scale);
         phones.append(el('figure', {}, el('figcaption', { textContent: theme === 'dark' ? 'Цёмная тэма' : 'Светлая тэма' }), made.frame));
-        const cleanup = await build({ ...made, theme, state, strings, say });
+        const screenState = headerReview
+          ? { ...state, walk: state.walk === 'paused' ? 'yes' : state.walk, view: state.view === 'walk-paused' ? 'walk' : state.view }
+          : state;
+        const cleanup = await build({ ...made, theme, state: screenState, strings, say, markFallback: markForRun });
         if (run !== latest) {
           if (typeof cleanup === 'function') cleanup();
           return;
@@ -171,6 +235,7 @@ export async function mountBoard({ controls = [], stringIds = [], build }) {
     select.value = String(state[control.id]);
     select.addEventListener('change', () => {
       state[control.id] = control.id === 'scale' ? Number(select.value) : select.value;
+      if (Object.hasOwn(DEFAULT_BOARD_STATE, control.id)) bridge?.publish(state);
       draw();
     });
     bar.append(el('label', {}, control.label, select));
@@ -178,7 +243,8 @@ export async function mountBoard({ controls = [], stringIds = [], build }) {
   const again = el('button', { type: 'button', textContent: 'Адкрыць экран нанова' });
   again.addEventListener('click', draw);
   bar.append(again);
-  root.append(bar, event, phones);
+  root.append(bar, event, fallback, phones);
+  bridge?.publish(state);
   await document.fonts.load('16px "Golos Text"');
   await document.fonts.load('32px Alegreya');
   await draw();

@@ -23,6 +23,12 @@
       "value": "Blocked-by: #623",
       "reason": "issue #264 de-hashed the archived-repo issue number in the dated ADR — the dangling-citation guard fails on the hash form; the fact stays as the bare number in the same record",
       "replacement": "docs/architecture/decisions/G21.42-chinese-language.md §11 (Blocked-by: 623 — картка архіўнага рэпе)"
+    },
+    {
+      "kind": "link",
+      "value": "docs/design/brand/outputs/menu-map-city-only/native/CityMapMenu.tsx",
+      "reason": "The production renderer moved out of the design prototype directory; the integration guide links to its new owner.",
+      "replacement": "components/menu-map-city-only/native/CityMapMenu.tsx"
     }
   ]
 }

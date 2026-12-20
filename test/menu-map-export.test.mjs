@@ -88,3 +88,10 @@ test('MAP-04 PNG fragments and scene partition the master without a shifted or m
     assert.ok(actual.data.equals(expected), `${piece.id}: misregistered, missing or duplicated pixels`);
   }
 });
+
+test('the native map package uses exactly the approved design export bytes', () => {
+  const runtime = new URL('../components/menu-map-city-only/', import.meta.url);
+  const design = new URL('menu-map-city-only/', outputs);
+  const names = ['manifest.json', ...[...canonical.pieces, ...canonical.layers].flatMap(item => [item.png, item.ui, item.light].filter(Boolean))];
+  for (const name of names) assert.ok(readFileSync(new URL(name, runtime)).equals(readFileSync(new URL(name, design))), name);
+});

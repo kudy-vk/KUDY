@@ -1,0 +1,8 @@
+{
+  "status": "accepted",
+  "decision": "https://github.com/kudy-vk/KUDY/issues/523#issuecomment-7249331471",
+  "files": {
+    "gear.png": "74342fd4aff32ea04a9401b8d538a36f1bef387b2d8a319d51300f5419ea42c5"
+  },
+  "rights": "The owner selected existing candidate A. The attached owner image had the same SHA-256 as gear.png; the selected image bytes were not modified."
+}

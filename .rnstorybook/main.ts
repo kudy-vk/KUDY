@@ -1,4 +1,4 @@
-// DQ-13 (issue #914) — the on-device Storybook build config (spec §4.4,
+// DQ-13 — the on-device Storybook build config (spec §4.4,
 // .rnstorybook is the @storybook/react-native 10 config dir): the stories
 // glob reads the same components/*.stories.tsx files the dev-specimen screen
 // renders — the single source of component states, no second list. Telemetry

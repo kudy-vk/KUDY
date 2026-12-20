@@ -48,9 +48,13 @@ export interface UiStrings {
   // opens the static Gdańsk practical guide — it takes the slot that
   // previously rendered the comingSoon word.
   readonly aboutCity: string;
-  // The KUDY surface's Explore entry (issue #426): the owner's 2026-10-01
-  // decision — the history surface is named «KUDY», not «My KUDY».
+  // The 2026-11-28 owner decision (#519): «Налады» — the web Explore link's
+  // label to the settings screen (the arrow rides the web label; the map
+  // piece uses the arrowless settingsTitle). Was «KUDY →» (issue #426).
   readonly kudyLink: string;
+  // The 2026-11-28 owner decision (#519): the menu's kudy piece is named
+  // «Налады» and opens the KUDY screen; the screen's title says «Налады».
+  readonly settingsTitle: string;
   // The main screen header words (issue #216, decisions M2/M11): the city
   // name on the right and the heading above the map pieces.
   readonly cityName: string;
@@ -129,6 +133,18 @@ export interface UiStrings {
   // The keys are the complete UI locales (contracts/ui-locales.ts): the codes
   // with full catalogues — the picker advertises no others.
   readonly languageSelfNames: Record<CompleteUiLocaleCode, string>;
+  // Issue #535 — the «Гіды» section of the My KUDY settings screen: the
+  // section heading and the two controls' words (the canonical 2026-11-29
+  // guides-section definition). The as-UI chip names the default option; the
+  // hints label owns the R07 quiet-hint switch.
+  readonly guidesSection: string;
+  readonly guidesFilters: string;
+  readonly guidesAll: string;
+  readonly guidesWithAudio: string;
+  readonly guideNoAudio: string;
+  readonly guideLanguageLabel: string;
+  readonly guideLanguageAsUi: string;
+  readonly guideHintsLabel: string;
 }
 
 // G06.05 (16_delivery_backlog.md — G06.05, AC4/AC5) — the place detail words. The named moment
@@ -216,6 +232,33 @@ export interface GuideHintStrings {
   readonly paid: string;
   readonly openHint: string;
   readonly dismiss: string;
+}
+
+// The dragon-overlay integration (2026-11-29, option A per the owner's
+// decision of 2026-11-29 — docs/design/brand/decisions.md#dragon-option-a —
+// and the accepted set local-design/dragon-overlay-2026-11-29/option-a-components/README.md).
+// The four named reactions (owner's decision of 2026-11-30, same record): one
+// declaration for the component zone and the controller zone.
+export type DragonReactionKind = "invite" | "curious" | "cheer" | "secret";
+
+// The four reaction replicas the overlay shows in its speech bubble. The words
+// are the generated projection of the canonical records plus the reviewed
+// translations (the G21.25 single-source idiom); the SVG carries no text.
+// The secret replica's real trigger event is still pending (decision B10 in
+// docs/design/brand/decisions.md) — the words exist ahead of that event.
+export interface DragonStrings {
+  readonly invite: string;
+  readonly curious: string;
+  readonly cheer: string;
+  readonly secret: string;
+  // The demo-trigger labels (EXPO_PUBLIC_DEMO_MODE builds only): the four
+  // scene names from the accepted mockup's choice buttons plus the
+  // anatomy-check button (head without paws, the solid chin).
+  readonly demoInvite: string;
+  readonly demoCurious: string;
+  readonly demoCheer: string;
+  readonly demoSecret: string;
+  readonly demoHeadOnly: string;
 }
 
 // Issue #200/#252 — the words of the «Пра горад» guide (opened from the map

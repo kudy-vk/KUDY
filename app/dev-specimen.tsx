@@ -1,4 +1,4 @@
-// DQ-02 (issue #911) — the dev-only specimen screen (spec §4.4, §8.1): it
+// DQ-02 — the dev-only specimen screen (spec §4.4, §8.1): it
 // renders a component's stories from components/*.stories.tsx without any
 // Storybook UI — the stable screenshot target the design-QA chain captures
 // (DQ-03 owns visual:check, the baselines stay out of scope here). Deep

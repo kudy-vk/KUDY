@@ -10,13 +10,32 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const jestConfig = fs.readFileSync(path.join(root, 'jest.config.js'), 'utf8');
 
 // G20.28 criterion 1 (spec §V7, implementation-rules 7): every committed test
-// file is owned by the node runner or jest in the default command. A new
+// file is owned by the default Node/Jest runners or the opt-in spike runner. A new
 // accepted test path outside the declared globs turns this check red naming
 // the file — the answer to the manual-enumeration bypass.
-test('guard: every committed test file is owned by a runner in npm test (G20.28)', () => {
+test('guard: every committed test file is owned by its required or opt-in runner (G20.28)', () => {
   const { unowned, diagnostics } = discoverRepoTests();
   assert.deepEqual(diagnostics, [], 'discovery must run clean on the real repository');
   assert.deepEqual(unowned, [], `unowned committed test files: ${unowned.join(', ')}`);
+});
+
+test('guard: spike tests are rejected if the default runner claims them', () => {
+  const script = pkg.scripts.test.replace(' && jest', ' "spikes/**/*.test.mjs" && jest');
+  const { diagnostics } = discoverTests({ testScript: script });
+  assert.ok(diagnostics.some((line) => line.includes('spike tests must not run in npm test')), diagnostics.join('; '));
+});
+
+test('guard: missing opt-in spike runner leaves the spike suites unowned', () => {
+  const { diagnostics, unowned } = discoverTests({ spikeTestScript: null });
+  assert.ok(diagnostics.some((line) => line.includes('npm run test:spikes:')), diagnostics.join('; '));
+  assert.ok(unowned.some((file) => file.startsWith('spikes' + path.sep)), unowned.join(', '));
+});
+
+test('guard: opt-in runner cannot claim a product test', () => {
+  const { diagnostics } = discoverTests({
+    spikeTestScript: pkg.scripts['test:spikes'] + ' "tools/ci/test-discovery.test.mjs"',
+  });
+  assert.ok(diagnostics.some((line) => line.includes('must only run spike tests')), diagnostics.join('; '));
 });
 
 // The exclusions seam must not rot: a documented exclusion for a file that no

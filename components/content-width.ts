@@ -1,4 +1,4 @@
-// APR-10.b (issue #959) — the one content-width cap of the screen bodies
+// APR-10.b — the one content-width cap of the screen bodies
 // (canon token content.max-width): on windows ≥600dp the body keeps the
 // canonical max width and centers; below the cap the style is inert
 // (width 100% never exceeds the window), so one unconditional style serves

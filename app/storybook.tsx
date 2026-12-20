@@ -1,4 +1,4 @@
-// DQ-13 (issue #914) — the deep link kudy:///storybook opens the on-device
+// DQ-13 — the deep link kudy:///storybook opens the on-device
 // Storybook (spec §4.4 B): the guide-card stories from DQ-02, browsable and
 // tweakable on the phone. The bundle-level gate sits in metro.config.js:
 // withStorybook resolves every @storybook/* request to an empty module and,

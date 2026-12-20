@@ -10,6 +10,24 @@
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
+    {
+      name: 'no-import-from-docs',
+      comment: 'Product modules must not import documentation, design prototypes or examples',
+      severity: 'error',
+      from: { path: '^(app|components|controllers|core|services|contracts|web)/' },
+      to: { path: '^docs/' },
+    },
+    {
+      name: 'no-orphans',
+      comment: 'Isolated product source modules must have a dependency or a dependent',
+      severity: 'error',
+      from: {
+        orphan: true,
+        path: '^(app|components|controllers|core|services|contracts|web)/.*\\.[cm]?[jt]sx?$',
+        pathNot: ['\\.d\\.[cm]?ts$', '\\.test\\.[cm]?[jt]sx?$', '(^|/)\\.[^/]+$', '\\.config\\.[cm]?[jt]s$'],
+      },
+      to: {},
+    },
     // core/ (production files): may import relative files inside core/ only —
     // nothing outside core/, plus no node:*, no react-native/expo, no npm
     // packages. node:* imports resolve to a dependency path outside core/, so
@@ -178,6 +196,7 @@ module.exports = {
     },
   ],
   options: {
+    tsPreCompilationDeps: true,
     // The scan scope is the zone list passed on the command line (core services
     // contracts tools web — see the arch:check script). Excludes: installed
     // dependencies are reported but not followed; build outputs inside the

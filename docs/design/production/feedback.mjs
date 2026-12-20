@@ -3,7 +3,7 @@
 // of reasons per target kind (at most three), the disclosure next to Send, and
 // an honest delivery state. Rules: docs/design/screens-and-transitions.md
 // «Feedback form (temporary surface)», docs/design/visual-language.md §8.
-import { button, el, fab, icon, iconButton, mountBoard, registerIcons } from './kit.mjs';
+import { button, el, fab, icon, iconButton, mountBoard, registerIcons, topbar, walkButton } from './kit.mjs';
 
 // Lucide «send» (lucide-react-native 1.49.0, ISC): the one action of this form.
 registerIcons({
@@ -45,12 +45,15 @@ const TARGET = { guide: 'Шпацыр па старым горадзе', place: 
 const FACTS = { locale: 'be', version: '1.2.0' };
 const keyed = (node, key) => { node.dataset.k = key; return node; };
 
+const headerReview = window.location.hash === '#header-214';
+
 await mountBoard({
   controls: [
+    ...(headerReview ? [{ id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] }] : []),
     { id: 'target', label: 'Што ацэньваюць', options: [['guide', 'Гід'], ['place', 'Месца']] },
     { id: 'status', label: 'Стан формы', options: [['none', 'Нічога не выбрана'], ['stars', 'Зоркі выбраныя'], ['sending', 'Адпраўляецца'], ['conflict', 'Канфлікт з серверам']] },
   ],
-  stringIds: STRING_IDS,
+  stringIds: headerReview ? [...STRING_IDS, 'native.chrome.walk', FB('inviteRate'), FB('ratePlace')] : STRING_IDS,
   build({ body, state, strings, say }) {
     const t = (key) => strings[FB(key)];
     const kind = state.target;
@@ -70,7 +73,12 @@ await mountBoard({
     });
     info.setAttribute('aria-expanded', 'false');
     // Back leaves the form without saving, so it is also the way to skip it.
-    const top = el('div', { className: 'topbar' }, iconButton('arrow-left', strings['native.chrome.back'], () => say(leave)), el('div', { className: 'title' }), info);
+    const top = headerReview ? topbar({
+      title: t(kind === 'guide' ? 'inviteRate' : 'ratePlace'),
+      backLabel: strings['native.chrome.back'],
+      onBack: () => say(leave),
+      right: [info, ...(state.walk === 'yes' ? [walkButton(strings['native.chrome.walk'], () => say('Вяртанне да прагулкі ў ранейшым становішчы панэлі. Гук не запускаецца.'))] : [])],
+    }) : el('div', { className: 'topbar' }, iconButton('arrow-left', strings['native.chrome.back'], () => say(leave)), el('div', { className: 'title' }), info);
     let review = '';
     const scroll = el('div', { className: 'fb-scroll scroll' });
     const foot = el('div', { className: 'fb-foot' });

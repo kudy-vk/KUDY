@@ -1,4 +1,4 @@
-// DQ-13 (issue #914) — the jest stand-in for the real .rnstorybook UI root:
+// DQ-13 — the jest stand-in for the real .rnstorybook UI root:
 // the device UI pulls the storybook runtime whose dist build jest cannot
 // parse, plus native peers (gesture-handler, bottom-sheet) jest cannot host,
 // and the generated storybook.requires module is machine-local (gitignored).

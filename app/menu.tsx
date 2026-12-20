@@ -1,21 +1,24 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
-import SettingsIcon from "lucide-react-native/icons/settings";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useServices, useUiLocale } from "./_layout";
 import { AdContainer } from "../components/ad-container";
 import { CityPanorama } from "../components/city-panorama";
-import { PressableSurface } from "../components/pressable-surface";
+import { LanguageOnboardingSheet } from "../components/language-onboarding-sheet";
 import { HomeMapMenu, cityMenuConfig } from "../components/city-map-menu";
-import { tokens } from "../components/design-tokens";
+import { DragonOverlayMount, dragonStrings } from "../components/dragon-overlay";
+import { dragonTones, tokens } from "../components/design-tokens";
+import { PressableSurface } from "../components/pressable-surface";
 import { ScaledText } from "../components/scaled-text";
 import { useScreenStyles } from "../components/screen-styles";
 import { useThemeTokens } from "../components/theme";
 import { WalkButton } from "../components/walk-button";
 import { uiStrings } from "../components/ui-strings";
 import { ScreenSurface } from "../components/screen-surface";
+import { dragonOverlayStore, showDragonCheer, showDragonCurious, showDragonInvite, showDragonReaction, showDragonSecret } from "../controllers/dragon/dragonOverlayController";
+import type { DragonReactionKind } from "../contracts/ui-message-types.ts";
 
 // Issue #216 (M11) — the main screen per the approved mocket menu.html:
 // the header (brand, city name on the right, the walk button), the «Куды
@@ -25,7 +28,11 @@ import { ScreenSurface } from "../components/screen-surface";
 // free space, and the ad zone always last (M6). No scrolling: the map fits
 // its block — the square 1600×1600 drawing area is sized to the smaller of
 // the canvas sides, the letterbox stays transparent like the mockup's dark
-// phone. The screen never makes network requests and renders no dragon.
+// phone. The screen never makes network requests and renders no dragon of
+// its own; the option-A dragon overlay (components/dragon-overlay.tsx) may
+// play over the assembled screen when a reaction is triggered — while idle
+// it renders nothing and takes no taps (pointerEvents none). The demo
+// trigger row below appears only in EXPO_PUBLIC_DEMO_MODE builds.
 // M1/README verdict, pinned by a test: the block height is 5/8 of the FULL
 // screen height minus the status-bar inset.
 export function menuTopBlockHeight(height: number, statusInset: number): number {
@@ -39,9 +46,19 @@ export default function Menu() {
   const themedStyles = useScreenStyles();
   const locale = useUiLocale();
   const services = useServices();
+  const needsOnboarding = useSyncExternalStore(
+    services.uiLocale.subscribe,
+    () => services.uiLocale.needsOnboarding?.() ?? false,
+  );
   const router = useRouter();
   const [visit, setVisit] = useState(0);
-  useFocusEffect(useCallback(() => { setVisit(value => value + 1); }, []));
+  const [revealedVisit, setRevealedVisit] = useState<number | null>(null);
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(useCallback(() => {
+    setVisit(value => value + 1);
+    setFocused(true);
+    return () => setFocused(false);
+  }, []));
   // The mockup measures 5/8 from the top edge: block height = 5/8·h − status.
   const topBlockHeight = menuTopBlockHeight(height, insets.top);
   const canvasWidth = Math.max(1, Math.min(430, width - insets.left - insets.right));
@@ -53,43 +70,98 @@ export default function Menu() {
   const mapWidth = Math.max(1, Math.floor(Math.min(canvasWidth, canvasHeight)));
   return (
     <ScreenSurface testID="screen-Menu" style={[styles.screen, { backgroundColor: palette.colorPaper, paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
-      <View style={[styles.top, { height: topBlockHeight }]}>
-        <View style={styles.header}>
-          <ScaledText accessibilityRole="header" style={[styles.brand, { color: palette.colorAccent }]}>{uiStrings(locale).myKudy}</ScaledText>
-          <View style={styles.headRight}>
-            <ScaledText style={[styles.city, { color: palette.colorMuted }]}>{uiStrings(locale).cityName}</ScaledText>
-            <PressableSurface
-              accessibilityRole="button"
-              accessibilityLabel={uiStrings(locale).myKudy}
-              onPress={() => router.push("/my")}
-              style={styles.settingsButton}
-              testID="btn-menu-settings"
-            >
-              <SettingsIcon size={22} color={palette.colorAccent} />
-            </PressableSurface>
-            <WalkButton walk={services.walk} locale={locale} iconOnly />
+      <View
+        accessibilityElementsHidden={needsOnboarding}
+        importantForAccessibility={needsOnboarding ? "no-hide-descendants" : "auto"}
+        pointerEvents={needsOnboarding ? "none" : "auto"}
+        style={styles.screen}
+        testID="menu-background"
+      >
+        <View style={[styles.top, { height: topBlockHeight }]}>
+          <View style={styles.header}>
+            <ScaledText accessibilityRole="header" style={[styles.brand, { color: palette.colorAccent }]}>{uiStrings(locale).myKudy}</ScaledText>
+            <View style={styles.headRight}>
+              <ScaledText style={[styles.city, { color: palette.colorMuted }]}>{uiStrings(locale).cityName}</ScaledText>
+              <WalkButton walk={services.walk} locale={locale} iconOnly />
+            </View>
+          </View>
+          <ScaledText accessibilityRole="header" style={themedStyles.menuDisplayTitle}>{uiStrings(locale).whereToToday}</ScaledText>
+          <View
+            testID="menu-map-block"
+            style={styles.canvas}
+            onLayout={event => {
+              const next = Math.floor(event.nativeEvent.layout.height);
+              if (Math.abs(next - canvasHeight) > 1) setCanvasHeight(next);
+            }}
+          >
+            <HomeMapMenu key={`${cityMenuConfig.mapVersion}:${visit}`} width={mapWidth} locale={locale} ambientVisible={focused && !needsOnboarding} onRevealed={() => setRevealedVisit(visit)} onSelect={id => {
+              const entry = cityMenuConfig.items.find(item => item.id === id);
+              if (entry?.destination) router.push(entry.destination);
+            }} />
           </View>
         </View>
-        <ScaledText accessibilityRole="header" style={themedStyles.menuDisplayTitle}>{uiStrings(locale).whereToToday}</ScaledText>
-        <View
-          testID="menu-map-block"
-          style={styles.canvas}
-          onLayout={event => {
-            const next = Math.floor(event.nativeEvent.layout.height);
-            if (Math.abs(next - canvasHeight) > 1) setCanvasHeight(next);
-          }}
-        >
-          <HomeMapMenu key={`${cityMenuConfig.mapVersion}:${visit}`} width={mapWidth} locale={locale} onSelect={id => {
-            const entry = cityMenuConfig.items.find(item => item.id === id);
-            if (entry?.destination) router.push(entry.destination);
-          }} />
+        <View style={styles.rest} testID="menu-rest">
+          <CityPanorama testID="menu-panorama" lit={revealedVisit === visit} />
         </View>
+        <AdContainer loaded={false} testID="menu-ad" />
       </View>
-      <View style={styles.rest} testID="menu-rest">
-        <CityPanorama testID="menu-panorama" />
-      </View>
-      <AdContainer loaded={false} testID="menu-ad" />
+      {/* The dragon overlay plays over the assembled screen only when a
+          reaction is triggered; idle it renders nothing. The mount owns its
+          sampling clock, so the screen itself never re-renders per frame. */}
+      <DragonOverlayMount store={dragonOverlayStore} locale={locale} />
+      {needsOnboarding ? <LanguageOnboardingSheet uiLocale={services.uiLocale} /> : null}
+      {process.env.EXPO_PUBLIC_DEMO_MODE === "1" && !needsOnboarding ? <DragonDemoTriggers locale={locale} topInset={insets.top} /> : null}
     </ScreenSurface>
+  );
+}
+
+// The demo trigger row (EXPO_PUBLIC_DEMO_MODE builds only): the explicit way
+// to call each NAMED animation while nothing in production calls them yet —
+// the future events are named in the controller (the secret chain waits for
+// the B10 secret-points decision). The four scene names are the accepted
+// mockup's choice-button words; the fifth is the anatomy check — the invite
+// scene without its paws, the chin staying solid. Every pill is a button
+// named with that word, so the reader announces the scene it plays. The row
+// floats over the heading and lets taps pass between its buttons
+// (pointerEvents box-none). The row's and the pills' own look — the border,
+// radius, padding, the wrap, the gaps, the side margins, zIndex, the label's
+// ink and size and its system font — is the demo tool's own: none of it is a
+// design rule.
+const DEMO_TRIGGERS: readonly { readonly kind: DragonReactionKind | "head-only"; readonly labelKey: "demoInvite" | "demoCurious" | "demoCheer" | "demoSecret" | "demoHeadOnly" }[] = [
+  { kind: "invite", labelKey: "demoInvite" },
+  { kind: "curious", labelKey: "demoCurious" },
+  { kind: "cheer", labelKey: "demoCheer" },
+  { kind: "secret", labelKey: "demoSecret" },
+  { kind: "head-only", labelKey: "demoHeadOnly" },
+];
+
+function DragonDemoTriggers({ locale, topInset }: { locale: string; topInset: number }) {
+  const words = dragonStrings(locale);
+  return (
+    <View pointerEvents="box-none" style={[styles.demoTriggers, { top: topInset + 52 }]} testID="dragon-demo-triggers">
+      {DEMO_TRIGGERS.map((trigger) => (
+        <PressableSurface
+          key={trigger.kind}
+          accessibilityRole="button"
+          accessibilityLabel={words[trigger.labelKey]}
+          onPress={() =>
+            trigger.kind === "head-only"
+              ? showDragonReaction("invite", { paws: false })
+              : trigger.kind === "invite"
+                ? showDragonInvite()
+                : trigger.kind === "curious"
+                  ? showDragonCurious()
+                  : trigger.kind === "cheer"
+                    ? showDragonCheer()
+                    : showDragonSecret()
+          }
+          style={styles.demoTrigger}
+          testID={`btn-dragon-demo-${trigger.kind}`}
+        >
+          <ScaledText style={styles.demoTriggerText}>{words[trigger.labelKey]}</ScaledText>
+        </PressableSurface>
+      ))}
+    </View>
   );
 }
 
@@ -102,7 +174,11 @@ const styles = StyleSheet.create({
   headRight: { marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: tokens.spaceS },
   brand: { fontFamily: tokens.fontFamilyUiStrong, fontSize: 22, letterSpacing: -0.4 },
   city: { fontSize: 13 },
-  settingsButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   canvas: { flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center" },
   rest: { flex: 1, minHeight: 0, justifyContent: "flex-end", overflow: "hidden" },
+  // The demo trigger pills (EXPO_PUBLIC_DEMO_MODE only): they float over the
+  // heading strip, taps pass between them to the screen below.
+  demoTriggers: { position: "absolute", left: 12, right: 12, flexDirection: "row", flexWrap: "wrap", gap: 6, zIndex: 20 },
+  demoTrigger: { borderRadius: 999, borderWidth: 1, borderColor: tokens.colorLine, backgroundColor: dragonTones.demoPillBg, paddingHorizontal: 10, paddingVertical: 5 },
+  demoTriggerText: { color: tokens.colorInk, fontSize: 12 },
 });

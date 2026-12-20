@@ -7,7 +7,7 @@
 // Emission happens only in activate() after the commit (19 §3.5: successful
 // activation is the single emission site); recovery on open emits nothing.
 import type { RunEvent } from '../../core/engine/events.ts';
-import type { LayerKey } from './types.ts';
+import type { LayerKey } from '../contentRepo/types.ts';
 
 // The full launch identity, copied from the 19 §3.2 handler type: the
 // camelCase machine shape of core/engine/events.ts (ADR G01.03 §3.5 defines

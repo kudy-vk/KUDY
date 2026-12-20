@@ -26,7 +26,9 @@ npm ci
 
 | Каманда | Чаканы вынік |
 |---|---|
+| `npm run check:fast` | **хуткі цыкл «змяніў — праверыў»**: толькі тое, чаго кранаецца змена адносна `origin/main` (`CHECK_FAST_BASE` — іншая база) — інкрэментальны `tsc`, jest-сюіты, што імпартуюць зменены файл непасрэдна (`CHECK_FAST_JEST=related` — увесь граф праз `--findRelatedTests`), сюіты `node --test`, што імпартуюць або называюць зменены файл, `arch:check`; кожны пропушчаны крок друкуе сваю прычыну. Сюіта, што падае на гэтым хосце незалежна ад змены, прапускаецца па імені, калі яна пералічана ў `.scratch/check-fast-baseline.txt`. Гэта цыкл зваротнай сувязі, не брама — перад PR ідуць поўныя праверкі |
 | `npm run typecheck` | `tsc --noEmit` без вываду, exit 0 |
+| `npm run lint` | **ESLint без памылак**: тыпізаваны праход над прадуктовымі зонамі (`app`, `components`, `controllers`, `contracts`, `core`, `services`, `web`) плюс `tools/*.mjs`. Парушэнні, якія існавалі да правіл, трымае базавая лінія `eslint-suppressions.json`: новае парушэнне руйнуе праход, і запіс, які больш не трапляецца, — таксама (лінія толькі змяншаецца). Пасля выпраўлення запусці `npm run lint:baseline` і зніж лікі ў `tools/validate/lint.test.mjs` у тым жа змяненні |
 | `npm test` | **зялёны прагон**: суіты `node --test` + кампанентныя тэсты маршрутаў `app/` праз jest-expo; поўны лік тестаў дае сама каманда — ён рухавы, звярай са свежым проганам, а не з гэтай табліцы |
 | `node docs/run-model/check-regressions.mjs` | **усе зарэгістрыраваныя мутацыі адхілены. Repository model unchanged.** (лік расце разам з мутацыямі — гл. вывод каманды) |
 | `npx expo install --check` | **Dependencies are up to date** (піны адпавядаюць чаканым дыяпазонам SDK 58 — #339) |
@@ -34,6 +36,8 @@ npm ci
 | `npx --yes jscpd@5.1.2 --config .jscpd.json --no-tips .` | **Found 0 clones** (0.00%) |
 
 `npm test` — два тэставыя рантаймы: `node --test` для кантрактнай мадэлі, інструментарыя і сэрвісаў і jest-expo (`app/**/*.test.tsx`) для кампанентных тэстаў маршрутаў. Ніводзін з іх не правярае натыўны runtime — тое робіць толькі development build на прыладзе.
+
+`npm run lint` — тыпізаваны ESLint (канфіг `eslint.config.mjs`): явны `any`, абяцанне без `await`, пусты `catch`, парушэнне правіл хукаў, `fetch()` па-за `services/` і літарал колеру па-за `components/design-tokens.ts` — памылкі. Крок ідзе ў job `lint` у `required-checks.yml` і ў `npm run ci:local`; правілы і праводку ахоўвае `tools/validate/lint.test.mjs` (яго пробнікі — у `tools/validate/fixtures/product/`). Базавая лінія трымае даўг, які існаваў да правіл: літаралы колеру ў экранах і анімацыі запуску, залежнасці эфектаў і забытыя `await` у дэма-сервісах `services/`; дакладны пералік дае сам файл `eslint-suppressions.json`. Лічыльнік кожнага правіла ў кожным файле не можа расці адносна базы PR: гэта правярае `tools/validate/lint-baseline-check.mjs`. Выключэнні праз `eslint-disable` у прадуктовым кодзе забароненыя.
 
 ## Лакальны запуск без натыўнай зборкі
 
@@ -137,26 +141,28 @@ unavailable-станы гіда, прагулкі, месца, калекцыі 
 не рапартуе праход. На супольным хосце ранер не спаўняе і не забівае
 эмулятараў — пазначайце свой serial.
 
-## Лакальныя праверкі перад push на Linux: `ci:local` і `e2e:android:local` (#132)
+## Лакальныя праверкі CI і Android (#132)
 
-Дзве каманды — увесь pre-push правераны прагон на Linux-хосце распрацоўкі
-(CachyOS). Правіла іх прымянення — `docs/agent-rules/android-e2e-local.md`.
-
-```sh
-npm run ci:local           # хуткія праверкі CI ў парадку workflow-файлаў
-npm run e2e:android:local  # Android-сюіты на лакальным эмулятары, калі scope кажа run=true
-```
+Перад пушам на Linux-хосце распрацоўкі (CachyOS) запускай `npm run ci:local`.
+Праверку APK на фізічным тэлефоне і запуск асобнага smoke апісвае
+[правіла праверкі Android PR](agent-rules/android-e2e-local.md).
 
 `ci:local` ідзе ў парадку `.github/workflows/`: tests → lint → server-typecheck →
 engine-regressions → web-build → gitleaks → web-e2e → jscpd → guard-required-checks,
 з першым ненулявым кодам выхаду як спыненнем. Windows-адзіны job
 `windows-portable` пазначаны як SKIP; `npm ci` для root і web выконваецца
-аднойчы, астатнія ўваходы ідуць як DEDUPED-нататкі. Гвард
+аднойчы, астатнія ўваходы ідуць як DEDUPED-нататкі. Перад `npm test` ранер
+вырашае мяжу цытат issue, як яе бачыць джоба `tests`: нумар найноўшага issue праз
+`gh api` (pull request'ы адсейваюцца, бо джоба чытае толькі issues). Мяжа
+выводзіцца ў лог і перадаецца `npm test` як `KUDY_MAX_ISSUE_NUMBER`; значэнне,
+зададзенае ўручную, захоўваецца, а яго разыходжанне з мяжой джобы — папярэджанне
+ў логу, не спыненне. Без `gh` ці сеткі `npm test` ідзе па snapshot базлайна,
+і лог гэта пазначае (#635). Гвард
 `tools/ci/ci-local.test.mjs` парсіць workflow-файлы і падае, калі каманды
 кроку няма ў `ci:local`, — спіс не можа адстайваць ад CI. На Windows ранер
 адмаўляецца працаваць з патлумачэннем (#124).
 
-`e2e:android:local` сам выконвае scope-праверку
+Пры асобным запыце на поўны прагон `npm run e2e:android:local` сам выконвае scope-праверку
 (`tools/ci/android-e2e-scope.mjs` супраць `merge-base origin/main HEAD`):
 `run=false` — «not needed» і выхад 0; `run=true` — зборка debug-APK дакладна
 гэтага HEAD (`tools/android-build/android-build.mjs`, task-owned build-root),

@@ -44,6 +44,7 @@ import type {
 } from './useRunController.ts';
 import type { SessionHistoryPort } from './myKudyController.ts';
 import type { UiLocalePersistence } from './uiLocaleStore.ts';
+import type { GuideSettingsPersistence } from './guideSettingsStore.ts';
 
 // G06.04 (issue #63) — the db-backed RunSessionStore port both run suites
 // and the device composition share: the wiring over services/db's public
@@ -417,5 +418,27 @@ export function createUiLocalePersistence(driver: SqlDriver): UiLocalePersistenc
         : null;
     },
     write: (locale) => setSetting(driver, UI_LOCALE_KEY, locale),
+  };
+}
+
+// Issue #535 — the durable guide-settings seam over the zone-B settings
+// rows: the language row carries 'ui' for the explicit «як у інтэрфейсе»
+// choice (an absent row is the same as-UI behavior — no choice yet), the
+// hints row 'on'/'off' (an absent row is the factory-on default). The raw
+// values pass through unvalidated — the store owns the vocabulary and the
+// named-error read path (the ui-locale seam precedent, G21.15: the exported
+// keys pin the corruption tests at compile time).
+export const GUIDE_LANGUAGE_KEY = 'guide_language';
+export const GUIDE_HINTS_KEY = 'guide_hints';
+
+export function createGuideSettingsPersistence(driver: SqlDriver): GuideSettingsPersistence {
+  return {
+    readGuideLanguage: () => {
+      const stored = getSetting(driver, GUIDE_LANGUAGE_KEY);
+      return stored === 'ui' ? null : stored;
+    },
+    writeGuideLanguage: (value) => setSetting(driver, GUIDE_LANGUAGE_KEY, value === null ? 'ui' : value),
+    readHints: () => getSetting(driver, GUIDE_HINTS_KEY),
+    writeHints: (value) => setSetting(driver, GUIDE_HINTS_KEY, value),
   };
 }
