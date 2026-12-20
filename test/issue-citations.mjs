@@ -100,14 +100,15 @@ export function resolveCeiling(snapshot, live) {
 }
 
 // Where the ceiling comes from decides what a citation above it means (#635).
-// A live value (CI, ci:local, the caller) is the newest issue CI's tests job
-// counts — it counts issues only, so a pull request number above it passes a
-// wider local token but never CI. The offline snapshot lags behind the
-// repository, so an existing issue can land above it.
+// A live value (CI, ci:local, the caller) is the newest number the CI tests
+// job counts — issues and pull requests alike, its token reads both — so with
+// the ceiling the job resolves, the number does not exist yet and fails
+// there too. The offline snapshot lags behind the repository, so an existing
+// issue or pull request can land above it.
 function ceilingHint(ceiling, live) {
   return live === undefined
-    ? ' — above the issue ceiling ' + ceiling + ', the offline baseline snapshot: it lags behind the repository, so an existing issue can land above it — npm run ci:local resolves the newest issue, or set KUDY_MAX_ISSUE_NUMBER'
-    : ' — above the issue ceiling ' + ceiling + ' (KUDY_MAX_ISSUE_NUMBER): the CI tests job counts issues only, so a pull request number above it fails there too — link the PR as [pull request N](url), not #N';
+    ? ' — above the issue ceiling ' + ceiling + ', the offline baseline snapshot: it lags behind the repository, so an existing issue or pull request can land above it — npm run ci:local resolves the newest number, or set KUDY_MAX_ISSUE_NUMBER'
+    : ' — above the issue ceiling ' + ceiling + ' (KUDY_MAX_ISSUE_NUMBER): the CI tests job counts issues and pull requests, so with the ceiling it resolves this number does not exist yet and fails there too';
 }
 
 // `live` is the KUDY_MAX_ISSUE_NUMBER the run was given (undefined — the

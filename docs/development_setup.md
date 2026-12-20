@@ -152,8 +152,8 @@ engine-regressions → web-build → gitleaks → web-e2e → jscpd → guard-re
 з першым ненулявым кодам выхаду як спыненнем. Windows-адзіны job
 `windows-portable` пазначаны як SKIP; `npm ci` для root і web выконваецца
 аднойчы, астатнія ўваходы ідуць як DEDUPED-нататкі. Перад `npm test` ранер
-вырашае мяжу цытат issue, як яе бачыць джоба `tests`: нумар найноўшага issue праз
-`gh api` (pull request'ы адсейваюцца, бо джоба чытае толькі issues). Мяжа
+вырашае мяжу цытат issue, як яе бачыць джоба `tests`: нумар найноўшага issue ці
+pull request праз `gh api` — той самы запыт, што і крок workflow. Мяжа
 выводзіцца ў лог і перадаецца `npm test` як `KUDY_MAX_ISSUE_NUMBER`; значэнне,
 зададзенае ўручную, захоўваецца, а яго разыходжанне з мяжой джобы — папярэджанне
 ў логу, не спыненне. Без `gh` ці сеткі `npm test` ідзе па snapshot базлайна,

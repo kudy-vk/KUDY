@@ -20,14 +20,13 @@
 // tools/ci/check-required-checks.mjs (G20.17, G21.36, G20.37).
 //
 // Before `npm test` the runner mirrors the CI tests job's issue reference
-// ceiling (its step "resolve current issue reference ceiling", issue #635):
-// that job reads issues only, so its ceiling is the newest issue's number,
-// and a pull request number above it fails there even when a local run with
-// a developer token — which lists pull requests too — passed. The resolved
-// value reaches npm test as KUDY_MAX_ISSUE_NUMBER. A caller-set value is kept
-// and a mismatch with the newest issue is printed as a warning, never a stop;
-// without gh or network npm test runs as before, on the offline baseline
-// snapshot, and the log says so.
+// ceiling (its step "resolve current issue reference ceiling", issue #635).
+// That job's token reads issues and pull requests, so its ceiling is the
+// repository's newest number — of either kind — and the mirror asks the same
+// listing. The resolved value reaches npm test as KUDY_MAX_ISSUE_NUMBER. A
+// caller-set value is kept and a mismatch with the newest number is printed
+// as a warning, never a stop; without gh or network npm test runs as before,
+// on the offline baseline snapshot, and the log says so.
 //
 // Exit codes: 0 every step green; the first failing step's own exit status
 // otherwise. On Windows this runner refuses with exit 3 — the Windows host
@@ -286,12 +285,12 @@ function defaultChromiumProbe() {
   return executable;
 }
 
-// The CI tests job resolves its issue reference ceiling from the issues API
-// with a token that reads issues only: the first listing item that is not a
-// pull request is the ceiling. Fail-closed on a listing without one.
-export function newestIssueNumber(items) {
-  const newest = items.find((item) => item?.pull_request === undefined);
-  if (!Number.isSafeInteger(newest?.number) || newest.number <= 0) throw new Error('the issue listing carries no issue');
+// The CI tests job resolves its issue reference ceiling from the issues API:
+// the first item of the listing — an issue or a pull request, the job's token
+// reads both — is the ceiling. Fail-closed on a listing without a number.
+export function newestReferenceNumber(items) {
+  const newest = items[0];
+  if (!Number.isSafeInteger(newest?.number) || newest.number <= 0) throw new Error('the issue listing carries no issue or pull request');
   return String(newest.number);
 }
 
@@ -299,7 +298,7 @@ export function newestIssueNumber(items) {
 // npm test runs with — undefined leaves the decision to the offline baseline
 // snapshot, as before this mirror — and `notes` are the lines the ceiling
 // step prints. A caller-set value always wins: the citation guard itself
-// fails closed on a stale one, so a mismatch with the newest issue is a
+// fails closed on a stale one, so a mismatch with the newest number is a
 // printed warning, not a stop. `resolveLive` and `given` are injectable so
 // the guard tests pin every branch without gh or network.
 export function issueCeiling({ resolveLive = liveIssueCeiling, given = process.env.KUDY_MAX_ISSUE_NUMBER } = {}) {
@@ -314,33 +313,50 @@ export function issueCeiling({ resolveLive = liveIssueCeiling, given = process.e
     return {
       value: given,
       notes: [given === undefined
-        ? `the newest issue was not resolved (${failure}) — npm test falls back to the offline baseline snapshot; sign in to gh or set KUDY_MAX_ISSUE_NUMBER to the newest issue number`
-        : `KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller; the newest issue was not resolved (${failure}), so it is not compared with the CI tests job ceiling`],
+        ? `the newest issue or pull request was not resolved (${failure}) — npm test falls back to the offline baseline snapshot; sign in to gh or set KUDY_MAX_ISSUE_NUMBER to the newest issue or pull request number`
+        : `KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller; the newest issue or pull request was not resolved (${failure}), so it is not compared with the CI tests job ceiling`],
     };
   }
   if (given === undefined) {
-    return { value: live, notes: [`KUDY_MAX_ISSUE_NUMBER=${live} — the newest issue, the ceiling the CI tests job sees (it reads issues only, so pull requests are filtered out)`] };
+    return { value: live, notes: [`KUDY_MAX_ISSUE_NUMBER=${live} — the newest issue or pull request, the ceiling the CI tests job sees (its token reads both)`] };
   }
   return {
     value: given,
     notes: [given === live
-      ? `KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller and matches the newest issue`
-      : `WARNING: KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller, but the CI tests job sees ${live} (the newest issue) — the two sides judge a citation between them differently; unset the variable to follow CI`],
+      ? `KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller and matches the newest number`
+      : `WARNING: KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller, but the CI tests job sees ${live} (the newest issue or pull request) — the two sides judge a citation between them differently; unset the variable to follow CI`],
   };
 }
 
-// The developer's gh lists pull requests in the issue listing too, so the
-// page is read past them; the CI tests job's token cannot see them at all.
-// The guard test pins this very call to the workflow's own listing request;
-// `run` is the process spawn, injectable for that test.
+// The listing arrives as the workflow's own request returns it. Anything but
+// a JSON list is named, so the offline note says what was wrong with the
+// answer instead of a parser's message (#643).
+function parseListing(page) {
+  let items;
+  try {
+    items = JSON.parse(page);
+  } catch {
+    throw new Error('the issue listing is not JSON');
+  }
+  if (!Array.isArray(items)) throw new Error('the issue listing is not a list');
+  return items;
+}
+
+const GH_REQUEST_TIMEOUT_MS = 15000;
+
+// The same listing request as the workflow's own step: the tests job's token
+// reads issues and pull requests (issue #635), so the newest item of either
+// kind is the ceiling. The guard test pins this very call to the workflow's
+// request; `run` is the process spawn, injectable for that test. The request
+// is bounded in time: a hung gh must not hang the run.
 export function liveIssueCeiling({ run = execFileSync } = {}) {
   const origin = run('git', ['remote', 'get-url', 'origin'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
   const slug = origin.match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/);
   if (!slug) throw new Error(`origin is not a GitHub remote: ${origin}`);
-  const page = run('gh', ['api', `repos/${slug[1]}/issues?state=all&sort=created&direction=desc&per_page=100`], {
-    cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  const page = run('gh', ['api', `repos/${slug[1]}/issues?state=all&sort=created&direction=desc&per_page=1`], {
+    cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: GH_REQUEST_TIMEOUT_MS,
   });
-  return newestIssueNumber(JSON.parse(page));
+  return newestReferenceNumber(parseListing(page));
 }
 
 // One resolution per run: the first caller pays, the rest reuse the value —
