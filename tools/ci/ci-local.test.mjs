@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FAST_WORKFLOWS, WINDOWS_ONLY_SKIP, buildSteps, chromiumEnv, coverageFailures, dedupeStepResult, issueCeiling, jscpdVersion, liveIssueCeiling, newestIssueNumber, parseWorkflowJobs, runStep, significantCommands } from './ci-local.mjs';
+import { FAST_WORKFLOWS, WINDOWS_ONLY_SKIP, buildSteps, chromiumEnv, coverageFailures, dedupeStepResult, issueCeiling, jscpdVersion, liveIssueCeiling, newestReferenceNumber, parseWorkflowJobs, runStep, significantCommands } from './ci-local.mjs';
 import YAML from 'yaml';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -177,65 +177,92 @@ test('the npm scripts point at the runners (runner wiring is guarded)', () => {
   assert.equal(pkg.scripts['e2e:android:local'], 'node tools/ci/android-e2e-local.mjs');
 });
 
-// #635 — the CI tests job reads issues only, so its citation ceiling is the
-// newest issue's number; a local run that sees a higher ceiling passes a pull
-// request citation that CI then rejects. The mirror below closes that gap.
+// #635 — the CI tests job reads issues and pull requests in one listing, so
+// its citation ceiling is the repository's newest number; the mirror below
+// asks the same listing, and the permission that makes pull requests visible
+// to that job is pinned to the workflow.
 
-test('newestIssueNumber is the first listing item that is not a pull request (#635)', () => {
+test('newestReferenceNumber is the first listing item, an issue or a pull request (#635)', () => {
   const pull = { number: 641, pull_request: { html_url: 'https://example.test/pull/641' } };
-  assert.equal(newestIssueNumber([pull, { number: 640 }]), '640', 'a developer token lists pull requests; the CI tests job never sees them');
-  assert.equal(newestIssueNumber([{ number: 640 }]), '640');
-  assert.throws(() => newestIssueNumber([pull]), /no issue/, 'a listing of pull requests only is not a ceiling');
-  assert.throws(() => newestIssueNumber([]), /no issue/);
-  assert.throws(() => newestIssueNumber([{ number: '640' }]), /no issue/, 'a number that is not an integer is not a ceiling');
+  assert.equal(newestReferenceNumber([pull, { number: 640 }]), '641', 'a pull request at the top of the listing is the ceiling, as in the CI tests job');
+  assert.equal(newestReferenceNumber([{ number: 640 }, pull]), '640', 'the listing is newest first — the second item never counts');
+  assert.throws(() => newestReferenceNumber([]), /no issue or pull request/, 'an empty listing is not a ceiling');
+  assert.throws(() => newestReferenceNumber([{ number: '640' }]), /no issue or pull request/, 'a number that is not an integer is not a ceiling');
+  assert.throws(() => newestReferenceNumber([{ number: 0 }]), /no issue or pull request/, 'zero is not an issue number');
 });
 
-test('liveIssueCeiling asks the origin repository for the listing, past pull requests (#635)', () => {
+test('liveIssueCeiling asks the origin repository for the workflow listing, a pull request included (#635)', () => {
   const listing = [{ number: 641, pull_request: {} }, { number: 640 }, { number: 639 }];
   const calls = [];
   // The listing honours per_page like the API does.
-  const run = (command, args) => {
-    calls.push([command, ...args]);
+  const run = (command, args, options) => {
+    calls.push({ command, args, options });
     if (command === 'git') return 'git@github.com:kudy-vk/KUDY.git\n';
     return JSON.stringify(listing.slice(0, Number(args[1].match(/per_page=(\d+)/)[1])));
   };
-  assert.equal(liveIssueCeiling({ run }), '640');
-  assert.deepEqual(calls, [
+  assert.equal(liveIssueCeiling({ run }), '641');
+  assert.deepEqual(calls.map((call) => [call.command, ...call.args]), [
     ['git', 'remote', 'get-url', 'origin'],
-    ['gh', 'api', 'repos/kudy-vk/KUDY/issues?state=all&sort=created&direction=desc&per_page=100'],
+    ['gh', 'api', 'repos/kudy-vk/KUDY/issues?state=all&sort=created&direction=desc&per_page=1'],
   ]);
+  assert.ok(Number.isSafeInteger(calls[1].options.timeout) && calls[1].options.timeout > 0, 'the gh request is bounded in time — a hung gh must not hang the run');
   assert.throws(() => liveIssueCeiling({ run: (command) => (command === 'git' ? '/home/me/KUDYapp\n' : '[]') }), /origin is not a GitHub remote/);
 });
 
-test('issueCeiling follows the newest issue unless the caller sets the variable (#635)', () => {
+test('a corrupt listing is named in the offline note, through the production path (#643)', () => {
+  // The runner's own environment is pinned: the nothing-set branch of the
+  // note is the one under test.
+  const previous = process.env.KUDY_MAX_ISSUE_NUMBER;
+  delete process.env.KUDY_MAX_ISSUE_NUMBER;
+  try {
+    const through = (page) => issueCeiling({
+      resolveLive: () => liveIssueCeiling({ run: (command) => (command === 'git' ? 'git@github.com:kudy-vk/KUDY.git' : page) }),
+    });
+    const cases = [
+      ['<html>Sign in</html>', 'the issue listing is not JSON'],
+      ['{"message":"Not Found"}', 'the issue listing is not a list'],
+      ['null', 'the issue listing is not a list'],
+    ];
+    for (const [page, reason] of cases) {
+      const { value, notes } = through(page);
+      assert.equal(value, undefined, `${page}: nothing resolved — npm test keeps the offline baseline snapshot`);
+      assert.ok(notes[0].startsWith(`the newest issue or pull request was not resolved (${reason}) — npm test falls back to the offline baseline snapshot`), notes[0]);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.KUDY_MAX_ISSUE_NUMBER;
+    else process.env.KUDY_MAX_ISSUE_NUMBER = previous;
+  }
+});
+
+test('issueCeiling follows the newest number unless the caller sets the variable (#635)', () => {
   // The runner's own environment is pinned: with the variable set by the
   // host, the nothing-set branch must still be the one under test.
   const previous = process.env.KUDY_MAX_ISSUE_NUMBER;
   delete process.env.KUDY_MAX_ISSUE_NUMBER;
   try {
-    const live = () => '640';
+    const live = () => '641';
     const down = Object.assign(new Error('Command failed: gh api'), { stderr: Buffer.from('\nHTTP 401: Bad credentials (example.test)\n') });
     assert.deepEqual(issueCeiling({ resolveLive: live }), {
-      value: '640',
-      notes: ['KUDY_MAX_ISSUE_NUMBER=640 — the newest issue, the ceiling the CI tests job sees (it reads issues only, so pull requests are filtered out)'],
+      value: '641',
+      notes: ['KUDY_MAX_ISSUE_NUMBER=641 — the newest issue or pull request, the ceiling the CI tests job sees (its token reads both)'],
     });
-    assert.deepEqual(issueCeiling({ resolveLive: live, given: '640' }), {
-      value: '640',
-      notes: ['KUDY_MAX_ISSUE_NUMBER=640 is set by the caller and matches the newest issue'],
+    assert.deepEqual(issueCeiling({ resolveLive: live, given: '641' }), {
+      value: '641',
+      notes: ['KUDY_MAX_ISSUE_NUMBER=641 is set by the caller and matches the newest number'],
     });
-    const drifted = issueCeiling({ resolveLive: live, given: '641' });
-    assert.equal(drifted.value, '641', 'the caller value is kept — the citation guard itself fails closed on it');
-    assert.match(drifted.notes[0], /^WARNING: KUDY_MAX_ISSUE_NUMBER=641 is set by the caller, but the CI tests job sees 640 \(the newest issue\)/);
+    const drifted = issueCeiling({ resolveLive: live, given: '640' });
+    assert.equal(drifted.value, '640', 'the caller value is kept — the citation guard itself fails closed on it');
+    assert.match(drifted.notes[0], /^WARNING: KUDY_MAX_ISSUE_NUMBER=640 is set by the caller, but the CI tests job sees 641 \(the newest issue or pull request\)/);
     assert.match(drifted.notes[0], /unset the variable to follow CI$/);
     const offline = issueCeiling({ resolveLive: () => { throw down; } });
     assert.equal(offline.value, undefined, 'nothing resolved — npm test keeps the offline baseline snapshot');
-    assert.match(offline.notes[0], /^the newest issue was not resolved \(HTTP 401: Bad credentials \(example\.test\)\) — npm test falls back to the offline baseline snapshot; sign in to gh or set KUDY_MAX_ISSUE_NUMBER to the newest issue number$/);
-    const callerOffline = issueCeiling({ resolveLive: () => { throw new Error('gh: command not found\nsecond line'); }, given: '640' });
-    assert.equal(callerOffline.value, '640');
-    assert.deepEqual(callerOffline.notes, ['KUDY_MAX_ISSUE_NUMBER=640 is set by the caller; the newest issue was not resolved (gh: command not found), so it is not compared with the CI tests job ceiling']);
+    assert.match(offline.notes[0], /^the newest issue or pull request was not resolved \(HTTP 401: Bad credentials \(example\.test\)\) — npm test falls back to the offline baseline snapshot; sign in to gh or set KUDY_MAX_ISSUE_NUMBER to the newest issue or pull request number$/);
+    const callerOffline = issueCeiling({ resolveLive: () => { throw new Error('gh: command not found\nsecond line'); }, given: '641' });
+    assert.equal(callerOffline.value, '641');
+    assert.deepEqual(callerOffline.notes, ['KUDY_MAX_ISSUE_NUMBER=641 is set by the caller; the newest issue or pull request was not resolved (gh: command not found), so it is not compared with the CI tests job ceiling']);
     // The variable the runner itself got is the caller value.
-    process.env.KUDY_MAX_ISSUE_NUMBER = '641';
-    assert.equal(issueCeiling({ resolveLive: live }).value, '641');
+    process.env.KUDY_MAX_ISSUE_NUMBER = '640';
+    assert.equal(issueCeiling({ resolveLive: live }).value, '640');
   } finally {
     if (previous === undefined) delete process.env.KUDY_MAX_ISSUE_NUMBER;
     else process.env.KUDY_MAX_ISSUE_NUMBER = previous;
@@ -261,12 +288,12 @@ test('revert: runStep prints the ceiling notes and passes the value to npm test 
   const installed = new Set();
   const chromiumProbe = () => ({});
   try {
-    const ceilingProbe = () => ({ value: '987654', notes: ['KUDY_MAX_ISSUE_NUMBER=987654 — the newest issue'] });
+    const ceilingProbe = () => ({ value: '987654', notes: ['KUDY_MAX_ISSUE_NUMBER=987654 — the newest issue or pull request'] });
     const steps = buildSteps();
     const mirror = steps.find((step) => step.ceiling === true);
     assert.equal(runStep(mirror, { installed, chromiumProbe, ceilingProbe, spawn }), 0);
     assert.deepEqual(spawned, [], 'the mirror resolves in-process, not as a shell command');
-    assert.deepEqual(printed, ['NOTE [tests/resolve current issue reference ceiling] KUDY_MAX_ISSUE_NUMBER=987654 — the newest issue']);
+    assert.deepEqual(printed, ['NOTE [tests/resolve current issue reference ceiling] KUDY_MAX_ISSUE_NUMBER=987654 — the newest issue or pull request']);
     const tests = steps.find((step) => step.id === 'tests');
     assert.equal(runStep(tests, { installed, chromiumProbe, ceilingProbe, spawn }), 0);
     assert.equal(spawned[0].command, 'npm test');
@@ -280,15 +307,17 @@ test('revert: runStep prints the ceiling notes and passes the value to npm test 
   }
 });
 
-test('the mirror follows the workflow: the tests job still reads issues only and still asks the same listing (#635)', () => {
+test('the mirror follows the workflow: the tests job reads pull requests and the mirror asks the same listing (#635)', () => {
   const job = YAML.parse(readWorkflow('required-checks.yml')).jobs.tests;
-  assert.equal(job.permissions?.issues, 'read', 'the tests job resolves the ceiling from the issues API');
-  assert.equal(job.permissions?.['pull-requests'], undefined, 'the tests job cannot read pull requests — the reason defaultLiveCeiling filters them out; a gained permission makes the filter wrong');
+  // Pull requests sit in the issue listing only for a token with the
+  // pull-requests scope. Without it the job's ceiling is the newest issue,
+  // and the unfiltered mirror below passes a pull request citation that
+  // fails CI — so the scope and the mirror move together or not at all.
+  assert.deepEqual(job.permissions, { contents: 'read', issues: 'read', 'pull-requests': 'read' }, "the tests job's permissions drifted: the ceiling step needs issues and pull requests read, and nothing more");
   const [ciCommand] = buildSteps().find((step) => step.ceiling === true).ci;
   const ceilingStep = job.steps.find((step) => step.name === 'resolve current issue reference ceiling');
   assert.ok(ceilingStep?.run.includes(ciCommand), `the workflow's ceiling step no longer runs the command the mirror stands in for: ${ciCommand}`);
-  // The same listing request — all parameters but per_page, which is wider
-  // only because the developer's token sees pull requests.
+  // The same listing request, parameter for parameter.
   let asked;
   const record = (command, args) => {
     if (command === 'git') return 'git@github.com:kudy-vk/KUDY.git';
@@ -296,6 +325,18 @@ test('the mirror follows the workflow: the tests job still reads issues only and
     return '[{"number":640}]';
   };
   liveIssueCeiling({ run: record });
-  const listing = (url) => url.slice(url.indexOf('issues?')).split('"')[0].replace(/per_page=\d+/, '');
+  const listing = (url) => url.slice(url.indexOf('issues?')).split('"')[0];
   assert.equal(listing(asked), listing(ciCommand));
+  assert.equal(listing(ciCommand), 'issues?state=all&sort=created&direction=desc&per_page=1', 'the listing itself is pinned — a change on both sides is a deliberate edit here');
+});
+
+test('the setup guide describes the ceiling the way the mirror resolves it (#635)', () => {
+  const guide = fs.readFileSync(path.join(root, 'docs', 'development_setup.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.match(guide, /нумар найноўшага issue ці pull request праз `gh api` — той самы запыт, што і крок workflow/);
+  assert.doesNotMatch(guide, /pull request.ы адсейваюцца, бо джоба чытае толькі issues/, 'the guide still describes the issues-only mirror');
+});
+
+test('the finished #635 owner step stays out of the owner-action log (#645)', () => {
+  const actions = fs.readFileSync(path.join(root, 'docs', 'human-actions.md'), 'utf8');
+  assert.ok(!actions.includes('дадаць `pull-requests: read` у permissions джобы `tests`'), 'the owner gave the authorization on 2026-12-19 — a returned line asks for it again');
 });

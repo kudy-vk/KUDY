@@ -354,18 +354,23 @@
   Выпраўлена: вынік APR-10.b, раздзел «Як паўтарыць 604dp і 636dp з
   захаваных PNG» — issue #984.
 
-- key: citation-above-ci-ceiling — спасылка на pull request у выглядзе `#N` у
-  адсочваных файлах — будучая цытата для джобы `tests`: яе крок «resolve
-  current issue reference ceiling» чытае толькі issues, таму мяжа ў CI — нумар
-  найноўшага issue, і цытата pull request вышэй за яе роніць абодва матрычныя
-  проганы `tests`, хоць лакальны прагон прайшоў: токен распрацоўшчыка бачыць у
-  тым самым спісе і pull request'ы. Спасылка на pull request пішацца як
-  `[pull request N](url)`. Ахова: радок парушэння гарда называе, адкуль узятая
-  мяжа, і што цытата вышэй за яе значыць — для жывой мяжы клас нумара pull
-  request, для snapshot базлайна састарэлую мяжу (`ceilingHint` у
-  `test/issue-citations.mjs`, тэст у `test/product-zone-hygiene.test.mjs`);
-  `npm run ci:local` перад `npm test` выводзіць мяжу джобы `tests` і
-  папярэджвае, калі `KUDY_MAX_ISSUE_NUMBER` зададзеная ўручную з іншым
-  значэннем (`tools/ci/ci-local.mjs`).
-  Выпраўлена: `test/issue-citations.mjs` (падказка ў радку парушэння),
+- key: citation-above-ci-ceiling — цытата `#N` вышэйшая за мяжу, якую лічыць
+  джоба `tests`: яе крок «resolve current issue reference ceiling» чытае
+  спіс issues і pull request'аў, таму мяжа ў CI — найноўшы нумар у
+  рэпазітарыі, і такая цытата роніць абодва матрычныя проганы `tests`. Да
+  права `pull-requests: read` джоба бачыла толькі issues, і цытата ўласнага
+  нумара pull request роніла CI, хоць лакальны прагон прайшоў. Спасылка на
+  pull request пішацца спасылкай — напрыклад `[pull request #N](url)`: яе
+  нумар мяжа лічыць разам з нумарам issue. Ахова: радок парушэння
+  гарда называе, адкуль узятая мяжа, і што цытата вышэй за яе значыць — для
+  жывой мяжы нумар, якога яшчэ няма, для snapshot базлайна састарэлую мяжу
+  (`ceilingHint` у `test/issue-citations.mjs`, тэст у
+  `test/product-zone-hygiene.test.mjs`); `npm run ci:local` перад `npm test`
+  выводзіць мяжу джобы `tests` і папярэджвае, калі `KUDY_MAX_ISSUE_NUMBER`
+  зададзеная ўручную з іншым значэннем (`tools/ci/ci-local.mjs`); права і
+  люстэрка пінутыя разам (`the mirror follows the workflow` у
+  `tools/ci/ci-local.test.mjs`).
+  Выпраўлена: права `pull-requests: read` у
+  `.github/workflows/required-checks.yml` (аднаразовы дазвол уладальніка
+  2026-12-19), `test/issue-citations.mjs` (падказка ў радку парушэння),
   `tools/ci/ci-local.mjs` (люстэрка мяжы ў лакальным прагоне) — issue #635.

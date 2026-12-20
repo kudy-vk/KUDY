@@ -36,6 +36,11 @@ jobs:
     permissions:
       contents: read
       issues: read
+      # #635: the ceiling step below reads the issue listing, where pull
+      # requests sit beside issues; this scope lets the job's token see them,
+      # so the ceiling is the repository's newest number. Scoped operator
+      # authorization: the owner's decision of 2026-12-19 in issue #635.
+      pull-requests: read
     strategy:
       fail-fast: false
       matrix:

@@ -93,19 +93,19 @@ test('a future citation says where the ceiling came from and why a local pass ca
   try {
     delete process.env.KUDY_MAX_ISSUE_NUMBER;
     const hit = { file: 'docs/human-actions.md', line: 1, number: '634' };
-    // A live ceiling (CI, ci:local, the caller's variable): the PR-number class.
+    // A live ceiling (CI, ci:local, the caller's variable): the number does
+    // not exist for the CI tests job either — issues and pull requests alike.
     const live = baselineViolations([hit], {}, 633, '633')[0];
     assert.match(live, /^docs\/human-actions\.md: issue #634 occurs 1 time\(s\); baseline allows 0/);
     assert.match(live, /above the issue ceiling 633 \(KUDY_MAX_ISSUE_NUMBER\)/);
-    assert.match(live, /CI tests job counts issues only/);
-    assert.match(live, /link the PR as \[pull request N\]\(url\)/);
-    // The offline snapshot: the number may be an existing issue above a stale ceiling.
+    assert.match(live, /the CI tests job counts issues and pull requests, so with the ceiling it resolves this number does not exist yet and fails there too$/);
+    // The offline snapshot: the number may exist — the snapshot lags behind.
     const snapshot = baselineViolations([hit], {}, 599)[0];
     assert.match(snapshot, /above the issue ceiling 599, the offline baseline snapshot/);
-    assert.match(snapshot, /npm run ci:local resolves the newest issue, or set KUDY_MAX_ISSUE_NUMBER$/);
+    assert.match(snapshot, /an existing issue or pull request can land above it — npm run ci:local resolves the newest number, or set KUDY_MAX_ISSUE_NUMBER$/);
     // The run's own variable decides when the caller passes none.
     process.env.KUDY_MAX_ISSUE_NUMBER = '633';
-    assert.match(baselineViolations([hit], {}, 633)[0], /CI tests job counts issues only/);
+    assert.match(baselineViolations([hit], {}, 633)[0], /counts issues and pull requests/);
     delete process.env.KUDY_MAX_ISSUE_NUMBER;
     // A stale baseline entry is not a future citation — no ceiling hint there.
     assert.doesNotMatch(baselineViolations([], {'app/old.ts': {'800': 1}}, 599)[0], /issue ceiling/);
@@ -118,4 +118,10 @@ test('a future citation says where the ceiling came from and why a local pass ca
 test('the citation-above-ci-ceiling finding is retained in must-flag review rules', () => {
   const mustFlag = fs.readFileSync(path.join(ROOT, 'docs/review-must-flag.md'), 'utf8');
   assert.match(mustFlag, /- key: citation-above-ci-ceiling\b/u);
+  // The entry follows the workflow: the tests job reads pull requests too.
+  // One living zone, compared with its line breaks collapsed.
+  const entry = mustFlag.slice(mustFlag.indexOf('- key: citation-above-ci-ceiling')).split('\n- key: ')[0].replace(/\s+/g, ' ');
+  assert.match(entry, /права `pull-requests: read` у `\.github\/workflows\/required-checks\.yml`/u);
+  assert.match(entry, /чытае спіс issues і pull request'аў, таму мяжа ў CI — найноўшы нумар у рэпазітарыі/u);
+  assert.doesNotMatch(entry, /чытае толькі issues/u, 'the entry still describes the tests job as issues-only');
 });
