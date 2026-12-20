@@ -62,10 +62,15 @@ Tests: 7 passed, 7 total
 
 - Лакальны мэтавы прагон 2026-11-26 завяршыўся з кодам 0 (гл. вышэй). Каманда з актуальным шляхам `app/nearby-location-watch.test.tsx` на канчатковым аддаленым SHA яшчэ NOT-VERIFIED.
 - **Showboat: NOT-VERIFIED.** Лакальны MCP адхіліў
-  `uvx showboat==0.6.1` з паведамленнем
-  `uvx is limited to the KUDY #835 worktree.`
+  `uvx showboat==0.6.1`: `uvx` дазволены толькі ў worktree
+  пясочніцы задачы 835 (нумар worktree, а не issue).
   Каманда `uvx showboat==0.6.1 verify docs/demos/2026-11-26-nearby-gps-scroll.md`
   не выконвалася. Гэта ўзнаўляльны доказ, але не пацверджаны Showboat.
+- **2026-12-20: Showboat verify выканана.** На Linux-хосце з `uvx 0.12.17` каманда
+  `uvx showboat==0.6.1 verify docs/demos/2026-11-26-nearby-gps-scroll.md`
+  на дрэве пасля зліцця з `main` завяршылася з кодам 0 — вывад блокаў даслоўна
+  супадае. Праверка з падмененым чаканым вывадам завяршаецца з кодам 1 і паказвае
+  diff. Гэта пацвярджае толькі Jest-вывад, а не жэсты і выгляд на прыладзе.
 - Праверка жэстаў на Android/iOS, буйных шрыфтоў і здымкаў экрана
   застаецца NOT-VERIFIED. Лакальны `npm run typecheck` у старым worktree
   спыніўся праз адсутны файл `spikes/G00.03-sandbox-grant/server/device-auth.mjs`.

@@ -35,7 +35,7 @@ const COLOUR_RULE = 'no-restricted-syntax';
 // finding, never a fix.
 const BASELINE_BY_RULE = {
 
-  'no-restricted-syntax': 53,
+  'no-restricted-syntax': 46,
   'react-hooks/exhaustive-deps': 6,
 };
 

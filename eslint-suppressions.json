@@ -14,11 +14,6 @@
       "count": 1
     }
   },
-  "app/map.tsx": {
-    "no-restricted-syntax": {
-      "count": 7
-    }
-  },
   "app/run/[id].tsx": {
     "no-restricted-syntax": {
       "count": 2

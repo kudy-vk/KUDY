@@ -9,7 +9,7 @@ import RouteIcon from "lucide-react-native/icons/route";
 
 import { mapProvider } from "../contracts/map-provider";
 import type { NearbyOfferFacts } from "../services/catalog/types";
-import { tokens } from "./design-tokens";
+import { mapPositionTones, tokens } from "./design-tokens";
 import { ScaledText } from "./scaled-text";
 
 const MAP_ZOOM = 14;
@@ -41,8 +41,8 @@ const styles = StyleSheet.create({
     width: 48,
   },
   position: {
-    backgroundColor: "#1677d2",
-    borderColor: "#ffffff",
+    backgroundColor: mapPositionTones.fill,
+    borderColor: mapPositionTones.halo,
     borderRadius: 999,
     borderWidth: 3,
     height: 20,
