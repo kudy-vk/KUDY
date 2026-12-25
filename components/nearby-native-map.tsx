@@ -2,7 +2,7 @@
 // guide preview points become tappable markers; place offers without geometry
 // stay in the list, never on invented map coordinates.
 import { Camera, Map, Marker, type CameraRef } from "@maplibre/maplibre-react-native";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import LocateFixedIcon from "lucide-react-native/icons/locate-fixed";
 import RouteIcon from "lucide-react-native/icons/route";
@@ -100,14 +100,20 @@ export function NearbyNativeMap({
     const first = offer.preview_points[0];
     return [{ offer, routeId: offer.route_id, coordinate: [first.lng, first.lat] as [number, number] }];
   }), [offers]);
-  const initialViewState = useRef({ center: points[0]?.coordinate ?? TRICITY_CENTER, zoom: MAP_ZOOM });
+  // The native camera reads this once per mount, so it is where a retry starts.
+  const initialViewState = useRef<{ center: [number, number]; zoom: number; bearing?: number; pitch?: number }>(
+    { center: points[0]?.coordinate ?? TRICITY_CENTER, zoom: MAP_ZOOM },
+  );
+  const moveTo = useCallback((center: [number, number]) => {
+    // MapLibre can freeze camera props; store a fresh object, never mutate it.
+    initialViewState.current = { ...initialViewState.current, center, zoom: MAP_ZOOM };
+    camera.current?.easeTo({ center, zoom: MAP_ZOOM, duration: 650, easing: "ease" });
+  }, []);
 
   useEffect(() => {
     if (position) hadGpsPosition.current = true;
-    if (loaded && position && following.current) {
-      camera.current?.easeTo({ center: [...position] as [number, number], zoom: MAP_ZOOM, duration: 650, easing: "ease" });
-    }
-  }, [loaded, position]);
+    if (loaded && position && following.current) moveTo([...position] as [number, number]);
+  }, [loaded, moveTo, position]);
 
   useEffect(() => {
     // On catalog arrival, center once on the first published guide. A GPS
@@ -115,17 +121,15 @@ export function NearbyNativeMap({
     if (loaded && !position && points.length && following.current &&
         !hadGpsPosition.current && !guideCentered.current) {
       guideCentered.current = true;
-      // MapLibre can freeze camera props; a retry needs a fresh viewport object.
-      initialViewState.current = { center: points[0].coordinate, zoom: MAP_ZOOM };
-      camera.current?.easeTo({ center: points[0].coordinate, zoom: MAP_ZOOM, duration: 650, easing: "ease" });
+      moveTo(points[0].coordinate);
     }
-  }, [loaded, points, position]);
+  }, [loaded, moveTo, points, position]);
 
   const recenter = () => {
     if (!position) return;
     following.current = true;
     setShowRecenter(false);
-    camera.current?.easeTo({ center: [...position] as [number, number], zoom: MAP_ZOOM, duration: 650, easing: "ease" });
+    moveTo([...position] as [number, number]);
   };
 
   return (
@@ -143,6 +147,11 @@ export function NearbyNativeMap({
               following.current = false;
               setShowRecenter(true);
             }
+          }}
+          onRegionDidChange={(event) => {
+            const { center, zoom, bearing, pitch, userInteraction } = event.nativeEvent;
+            // An unloaded map reports its default world view; only a gesture counts then.
+            if (loaded || userInteraction) initialViewState.current = { center, zoom, bearing, pitch };
           }}
           testID="nearby-native-map"
         >
@@ -173,7 +182,7 @@ export function NearbyNativeMap({
             <Pressable
               style={styles.retry}
               accessibilityRole="button"
-              onPress={() => { following.current = true; setShowRecenter(false); setFailed(false); setRetryKey((key) => key + 1); }}
+              onPress={() => { setFailed(false); setRetryKey((key) => key + 1); }}
               testID="nearby-map-retry"
             >
               <ScaledText>{retryLabel}</ScaledText>
