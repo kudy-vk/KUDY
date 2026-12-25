@@ -15,7 +15,8 @@ import process from 'node:process';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
-import { BASELINE_FILE, WAVES, buildImportGraph, buildSteps, changedFiles, chunkByBudget, main, npmRun, parseArchScript, parseBaseline, partitionBaseline, planChecks, runCommand, selectJestTests, selectNodeTests } from './check-fast.mjs';
+import { BASELINE_FILE, CITATION_GUARD, WAVES, buildImportGraph, buildSteps, changedFiles, chunkByBudget, main, npmRun, parseArchScript, parseBaseline, partitionBaseline, planChecks, runCommand, selectJestTests, selectNodeTests } from './check-fast.mjs';
+import { issueCeiling } from './ci-local.mjs';
 import { nodeTestFlags } from './test-discovery.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -422,6 +423,53 @@ test('run: no change is a clean exit, an unreadable base exits 2 before anything
   assert.equal(await main({ cwd: root, env: {}, baseline: null, ...broken, run: run.run, git: gitStub({}) }), 2);
   assert.match(broken.lines.at(-1), /^check:fast: FAIL — cannot resolve the merge base with origin\/main/);
   assert.equal(run.calls.length, 0);
+});
+
+// issue #641: the citation guard judges against KUDY_MAX_ISSUE_NUMBER and
+// falls back to a stale snapshot without it, failing on a tree CI passes.
+const CITATIONS = 'test/issue-citations.mjs';
+const citationScenario = (options) => main({
+  cwd: root, exists: () => true, env: {}, baseline: null, ...options,
+  git: gitStub({ ...changeAnswers(`${CITATIONS}\0`), [LS_SOURCES]: `${CITATIONS}\0${CITATION_GUARD}\0` }),
+});
+const nodeCommandOf = (run) => run.calls.find((call) => stepName(call) === 'node');
+
+test('run: the citation guard gets the resolved ceiling, and the log says which (#641)', async () => {
+  const out = recorder();
+  const run = runner();
+  const ceiling = () => ({ value: '990', notes: ['ceiling note'] });
+  assert.equal(await citationScenario({ run: run.run, ceiling, ...out }), 0);
+  assert.deepEqual(nodeCommandOf(run).listed, [CITATION_GUARD]);
+  assert.equal(nodeCommandOf(run).options.env.KUDY_MAX_ISSUE_NUMBER, '990');
+  assert.ok(out.lines.includes('NOTE [node] ceiling note'));
+  assert.match(fs.readFileSync(path.join(root, CITATION_GUARD), 'utf8'), /KUDY_MAX_ISSUE_NUMBER/, 'the pinned path is still the suite that reads the ceiling');
+});
+
+test('run: a caller-set ceiling wins with a mismatch warning; offline leaves the guard its snapshot (#641)', async () => {
+  const resolving = (resolveLive) => (options) => issueCeiling({ ...options, resolveLive });
+  const drifted = recorder();
+  const run = runner();
+  assert.equal(await citationScenario({ run: run.run, env: { KUDY_MAX_ISSUE_NUMBER: '980' }, ceiling: resolving(() => '990'), ...drifted }), 0);
+  assert.equal(nodeCommandOf(run).options.env.KUDY_MAX_ISSUE_NUMBER, '980');
+  assert.ok(drifted.lines.some((line) => /^NOTE \[node\] WARNING: KUDY_MAX_ISSUE_NUMBER=980 .* the CI tests job sees 990/.test(line)));
+
+  const previous = process.env.KUDY_MAX_ISSUE_NUMBER;
+  delete process.env.KUDY_MAX_ISSUE_NUMBER;
+  try {
+    const offline = recorder();
+    const unresolved = runner();
+    const down = () => { throw new Error('gh is down'); };
+    assert.equal(await citationScenario({ run: unresolved.run, ceiling: resolving(down), ...offline }), 0);
+    assert.equal(nodeCommandOf(unresolved).options, undefined);
+    assert.ok(offline.lines.some((line) => /\(gh is down\) — the citation guard falls back to the offline baseline snapshot/.test(line)));
+  } finally {
+    if (previous !== undefined) process.env.KUDY_MAX_ISSUE_NUMBER = previous;
+  }
+});
+
+test('run: without the citation guard in the selection nothing asks GitHub (#641)', async () => {
+  const ceiling = () => assert.fail('the ceiling must not be resolved');
+  assert.equal(await componentScenario({ run: runner().run, ceiling }), 0);
 });
 
 test('host baseline: comments, blank lines and Windows separators', () => {

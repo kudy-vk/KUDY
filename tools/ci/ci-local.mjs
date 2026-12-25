@@ -301,7 +301,7 @@ export function newestReferenceNumber(items) {
 // fails closed on a stale one, so a mismatch with the newest number is a
 // printed warning, not a stop. `resolveLive` and `given` are injectable so
 // the guard tests pin every branch without gh or network.
-export function issueCeiling({ resolveLive = liveIssueCeiling, given = process.env.KUDY_MAX_ISSUE_NUMBER } = {}) {
+export function issueCeiling({ resolveLive = liveIssueCeiling, given = process.env.KUDY_MAX_ISSUE_NUMBER, consumer = 'npm test' } = {}) {
   let live;
   let failure;
   try {
@@ -313,7 +313,7 @@ export function issueCeiling({ resolveLive = liveIssueCeiling, given = process.e
     return {
       value: given,
       notes: [given === undefined
-        ? `the newest issue or pull request was not resolved (${failure}) — npm test falls back to the offline baseline snapshot; sign in to gh or set KUDY_MAX_ISSUE_NUMBER to the newest issue or pull request number`
+        ? `the newest issue or pull request was not resolved (${failure}) — ${consumer} falls back to the offline baseline snapshot; sign in to gh or set KUDY_MAX_ISSUE_NUMBER to the newest issue or pull request number`
         : `KUDY_MAX_ISSUE_NUMBER=${given} is set by the caller; the newest issue or pull request was not resolved (${failure}), so it is not compared with the CI tests job ceiling`],
     };
   }
