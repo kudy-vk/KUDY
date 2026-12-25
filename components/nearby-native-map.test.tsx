@@ -120,6 +120,87 @@ test("retry restores a late-arriving guide center after a tile failure with no G
   expect(screen.getByTestId("nearby-map-marker-guide-1")).toBeTruthy();
 });
 
+const viewState = (center: [number, number], userInteraction: boolean) => ({
+  nativeEvent: { center, zoom: 16, bearing: 30, pitch: 10, userInteraction },
+});
+const seenViewport = (center: [number, number]) => ({ center, zoom: 16, bearing: 30, pitch: 10 });
+
+async function loadMap() {
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onDidFinishLoadingStyle");
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onDidFinishLoadingMap");
+}
+
+async function failAndRetry() {
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onDidFailLoadingMap");
+  await fireEvent.press(screen.getByTestId("nearby-map-retry"));
+}
+
+test("retry after a stale GPS fix restores the viewport the visitor last saw", async () => {
+  cameraCalls.length = 0;
+  const rendered = await render(<NearbyNativeMap {...props} />);
+  await loadMap();
+  await rendered.rerender(<NearbyNativeMap {...props} position={[18.651, 54.351]} />);
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onRegionDidChange", viewState([18.651, 54.351], false));
+  await rendered.rerender(<NearbyNativeMap {...props} position={null} />); // watchdog: recovering
+
+  await failAndRetry();
+  expect(screen.getByTestId("mock-map-camera").props.initialViewState).toEqual(seenViewport([18.651, 54.351]));
+  const callsAtRetry = cameraCalls.length;
+
+  await loadMap();
+  expect(cameraCalls).toHaveLength(callsAtRetry);
+});
+
+
+test("retry keeps a manually panned viewport and leaves tracking off until recenter", async () => {
+  cameraCalls.length = 0;
+  const rendered = await render(<NearbyNativeMap {...props} position={[18.651, 54.351]} />);
+  await loadMap();
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onRegionWillChange", viewState([18.7, 54.4], true));
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onRegionDidChange", viewState([18.7, 54.4], true));
+
+  await failAndRetry();
+  expect(screen.getByTestId("mock-map-camera").props.initialViewState).toEqual(seenViewport([18.7, 54.4]));
+  const callsAtRetry = cameraCalls.length;
+  await loadMap();
+  await rendered.rerender(<NearbyNativeMap {...props} position={[18.652, 54.352]} />);
+  expect(cameraCalls).toHaveLength(callsAtRetry);
+
+  await fireEvent.press(screen.getByTestId("nearby-map-recenter"));
+  expect(cameraCalls.at(-1)).toEqual(expect.objectContaining({ center: [18.652, 54.352] }));
+});
+
+test("retry keeps a pan made once the style is in, before the tiles finish", async () => {
+  await render(<NearbyNativeMap {...props} />);
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onDidFinishLoadingStyle");
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onRegionDidChange", viewState([18.7, 54.4], true));
+
+  await failAndRetry();
+  expect(screen.getByTestId("mock-map-camera").props.initialViewState).toEqual(seenViewport([18.7, 54.4]));
+});
+
+test("retry ignores a gesture on a replacement map whose style has not loaded", async () => {
+  await render(<NearbyNativeMap {...props} />);
+  await loadMap();
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onRegionDidChange", viewState([18.7, 54.4], true));
+  await failAndRetry();
+
+  // Without a style MapLibre has no camera applied yet and reports the world view.
+  await fireEvent(screen.getByTestId("nearby-native-map"), "onRegionDidChange", viewState([0, 0], true));
+  await failAndRetry();
+  expect(screen.getByTestId("mock-map-camera").props.initialViewState).toEqual(seenViewport([18.7, 54.4]));
+});
+
+test("retry during a camera move starts at the target of that move", async () => {
+  const rendered = await render(<NearbyNativeMap {...props} />);
+  await loadMap();
+  await rendered.rerender(<NearbyNativeMap {...props} position={[18.651, 54.351]} />);
+  await rendered.rerender(<NearbyNativeMap {...props} position={null} />);
+
+  await failAndRetry();
+  expect(screen.getByTestId("mock-map-camera").props.initialViewState.center).toEqual([18.651, 54.351]);
+});
+
 test("manual pan without GPS keeps the map from jumping to a late guide", async () => {
   cameraCalls.length = 0;
   const rendered = await render(<NearbyNativeMap {...props} offers={[]} />);

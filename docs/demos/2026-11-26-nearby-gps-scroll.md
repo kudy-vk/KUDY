@@ -24,8 +24,11 @@ PASS app/nearby-location-watch.test.tsx
 PASS components/nearby-native-map.test.tsx
 PASS components/nearby-scroll-layout.test.tsx
 Test Suites: 3 passed, 3 total
-Tests: 7 passed, 7 total
+Tests: 12 passed, 12 total
 ```
+
+2026-12-25: вывад перазняты, бо #490 дадаў у суіту карты пяць тэстаў пра
+Retry (гл. [дэма](2026-12-25-nearby-retry-viewport.md)).
 
 ## Выпраўленне #473 — паўторная загрузка тайлаў
 
