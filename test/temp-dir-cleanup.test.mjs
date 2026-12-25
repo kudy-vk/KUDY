@@ -59,13 +59,18 @@ test('a process that dies on an error still removes its directories', () => {
 });
 
 test('the collector testkit closes a store left open before removing its directory', () => {
-  // The listener is added after the testkit's, so it sees the state at removal.
-  // isOpen is asserted because Linux would delete an open file without complaint.
+  // isOpen is read inside rmSync, at the moment of removal: Linux would delete an
+  // open file without complaint, so a close that runs later must fail here.
   const run = runIsolated(`
+    import fs from 'node:fs';
     import { makeTempDir } from ${moduleUrl('tools/collector/testkit.mjs')};
     import { openStore } from ${moduleUrl('tools/collector/store.mjs')};
     const db = openStore(makeTempDir() + '/db.sqlite');
-    process.on('exit', () => console.log('open=' + db.isOpen));
+    const { rmSync } = fs;
+    fs.rmSync = (...args) => {
+      console.log('open=' + db.isOpen);
+      return rmSync(...args);
+    };
   `);
   assert.equal(run.status, 0, run.stderr);
   assert.equal(run.stdout.trim(), 'open=false');
