@@ -6,18 +6,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fsp from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { LEAK_FIXTURE_LAYOUT, LEAK_SCANNER_CASES } from '../../contracts/fixtures/leak-scanner-cases.ts';
 import { BuildError, buildBundle, canonicalJson } from './build-bundle.mjs';
+import { tempDir } from '../testing/temp-dir.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LAYOUT = LEAK_FIXTURE_LAYOUT;
 
 async function authorWorkDir() {
-  const base = await fsp.mkdtemp(path.join(os.tmpdir(), 'kudy-leak-parity-'));
+  const base = tempDir('kudy-leak-parity-');
   const work = path.join(base, 'author');
   await fsp.cp(path.join(repoRoot, LAYOUT.authorTree), work, { recursive: true });
   return work;
@@ -63,7 +63,7 @@ for (const fixture of LEAK_SCANNER_CASES) {
   test(`TR-7 parity [${fixture.id}]: the packager rejects the fixture with ${fixture.code}`, async () => {
     const work = await authorWorkDir();
     await applyPayload(work, fixture.reject);
-    const out = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'kudy-leak-parity-out-')), 'build');
+    const out = path.join(tempDir('kudy-leak-parity-out-'), 'build');
     await assert.rejects(
       buildBundle({ inDir: work, outDir: out }),
       (error) => error instanceof BuildError && error.code === fixture.code,
@@ -73,7 +73,7 @@ for (const fixture of LEAK_SCANNER_CASES) {
   test(`TR-7 parity [${fixture.id}]: the packager accepts the clean twin`, async () => {
     const work = await authorWorkDir();
     await applyPayload(work, fixture.accept);
-    const out = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'kudy-leak-parity-out-')), 'build');
+    const out = path.join(tempDir('kudy-leak-parity-out-'), 'build');
     await buildBundle({ inDir: work, outDir: out });
   });
 }

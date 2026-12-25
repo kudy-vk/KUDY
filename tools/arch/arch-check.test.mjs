@@ -6,10 +6,10 @@
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { tempDir } from '../testing/temp-dir.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REPO_CONFIG = path.join(REPO_ROOT, '.dependency-cruiser.cjs');
@@ -37,7 +37,7 @@ function runChecker({ cwd, baselineFile }) {
 // baseline, and the planted zone files. The config projects zones by path
 // prefix, so the sandbox reproduces them by writing the same prefixes.
 function makeSandbox({ files, baselineContent }) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kudy-arch-'));
+  const dir = tempDir('kudy-arch-');
   fs.copyFileSync(REPO_CONFIG, path.join(dir, '.dependency-cruiser.cjs'));
   fs.writeFileSync(
     path.join(dir, 'baseline.json'),

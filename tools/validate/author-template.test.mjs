@@ -10,11 +10,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { validatePackage, validateDiscoveryIndex } from './validate-package.mjs';
+import { tempDir } from '../testing/temp-dir.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -35,7 +35,7 @@ const SEEDED = [
 const readJson = (dir, rel) => JSON.parse(fs.readFileSync(path.join(dir, ...rel.split('/')), 'utf8'));
 
 function tempCopy() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'g0205-'));
+  const dir = tempDir('g0205-');
   fs.cpSync(TEMPLATE, dir, { recursive: true });
   return dir;
 }

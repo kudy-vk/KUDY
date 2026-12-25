@@ -10,12 +10,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { verifyAudio } from './verify-audio.mjs';
+import { tempDir } from '../testing/temp-dir.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -38,7 +38,7 @@ const readFixtureStories = () =>
 // A temp package with `be/base` holding the given stories and audio files
 // copied from the committed fixture bytes (deterministic, no ffmpeg run).
 function tempPackage(stories, audioFiles) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'g0303-'));
+  const dir = tempDir('g0303-');
   fs.mkdirSync(path.join(dir, 'be', 'base', 'audio'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'be', 'base', 'stops.json'), JSON.stringify(stories, null, 2));
   for (const [name, source] of Object.entries(audioFiles)) {

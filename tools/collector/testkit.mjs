@@ -5,15 +5,29 @@ import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseCampaign } from './campaign.mjs';
 import { ensureCampaign, openStore, sha256Hex } from './store.mjs';
 import { defaultHandlers, runCampaign } from './runloop.mjs';
+import { tempDir } from '../testing/temp-dir.mjs';
+
+// The suites leave their stores open, and Windows cannot delete an open SQLite
+// file. Every store runs exec() when it opens, so that call tracks the handle;
+// prepend closes them before temp-dir.mjs removes the directories (issue #640).
+const openDbs = new Set();
+const { exec } = DatabaseSync.prototype;
+DatabaseSync.prototype.exec = function trackedExec(sql) {
+  openDbs.add(this);
+  return exec.call(this, sql);
+};
+process.prependListener('exit', () => {
+  for (const db of openDbs) if (db.isOpen) db.close();
+});
 
 export function makeTempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'collector-test-'));
+  return tempDir('collector-test-');
 }
 
 export function writeCampaignFile(dir, text, name = 'campaign.yaml') {
