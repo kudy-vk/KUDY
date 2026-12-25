@@ -7,11 +7,11 @@
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { KINDS, extractItems, itemKey, validateDropped } from './ledger.mjs';
+import { tempDir } from '../testing/temp-dir.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASELINE_SCRIPT = path.join(REPO_ROOT, 'tools', 'docs-ledger', 'ledger-baseline.mjs');
@@ -42,7 +42,7 @@ const FIXTURE_HUMAN_ACTIONS = [
 ].join('\n');
 
 function makeSandbox({ files }) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kudy-ledger-'));
+  const dir = tempDir('kudy-ledger-');
   fs.mkdirSync(path.join(dir, 'tools', 'docs-ledger'), { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'tools', 'docs-ledger', 'dropped.json'),

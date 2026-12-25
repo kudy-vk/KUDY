@@ -8,7 +8,6 @@
 // The story-matrix baseline check (criterion 4) lives in
 // visual-baselines.test.mjs, wired into the same npm-test glob.
 import assert from 'node:assert/strict';
-import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,14 +30,11 @@ import {
   storySurfacesFromNames,
   writeBaselines,
 } from './visual-check.mjs';
+import { tempDir as tmpDir } from '../testing/temp-dir.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = path.join(REPO_ROOT, 'tools', 'e2e-android', 'visual-check.mjs');
 const STORIES_FILE = path.join(REPO_ROOT, 'components', 'guide-card.stories.tsx');
-
-function tmpDir(prefix) {
-  return fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), prefix));
-}
 
 // A deterministic PNG: a uniform fill plus optional solid blocks — no
 // randomness anywhere, so two runs produce byte-identical images.

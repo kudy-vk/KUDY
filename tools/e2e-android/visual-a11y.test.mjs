@@ -6,7 +6,6 @@
 // The CLI half proves the report wiring: the a11y counts line, the §6.4
 // finding block, the manifest field and the blocking exit on RULE.
 import assert from 'node:assert/strict';
-import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,13 +25,10 @@ import {
   readHitSlops,
 } from './visual-a11y.mjs';
 import { dumpBasenameForSlot } from './visual-check.mjs';
+import { tempDir as tmpDir } from '../testing/temp-dir.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = path.join(REPO_ROOT, 'tools', 'e2e-android', 'visual-check.mjs');
-
-function tmpDir(prefix) {
-  return fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), prefix));
-}
 
 // ---------- dump fixtures (uiautomator XML) ----------
 

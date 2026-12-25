@@ -18,13 +18,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { validatePackage } from './validate-package.mjs';
 import { validateAuthoring, BASE_PURCHASE, BASE_DANGLE, CONNECTIVES } from './validate-authoring.mjs';
 import { renderReviewReport } from './authoring-review-report.mjs';
+import { tempDir } from '../testing/temp-dir.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -153,7 +153,7 @@ for (const [fixture, rule] of Object.entries(NEGATIVE)) {
 }
 
 test('criterion 3: the package validator refuses a story whose review.decision is not approved', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'g0301-'));
+  const dir = tempDir('g0301-');
   fs.cpSync(TEMPLATE, dir, { recursive: true });
   const stripApproval = (rel) => {
     const file = path.join(dir, ...rel.split('/'));
@@ -282,7 +282,7 @@ test('g03.02: the sell/dangle patterns cover the project vocabulary without fals
 });
 
 test('g03.02: the season reason accepts the draft string and the canon localized object', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'g0302-season-'));
+  const dir = tempDir('g0302-season-');
   fs.mkdirSync(path.join(dir, 'drafts'));
   fs.mkdirSync(path.join(dir, 'scenarios'));
   fs.writeFileSync(path.join(dir, 'sources.json'), JSON.stringify([{ source_id: 'src-x', title: 'T', creator: 'c', year: 1900, rights: 'public_domain', ref: 'https://example.com/x' }]));
@@ -418,7 +418,7 @@ test('g14.04.c: the connective guard covers uk connectives without false positiv
 });
 
 test('corrupt input answers with diagnostics, never a thrown error', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'g0301-corrupt-'));
+  const dir = tempDir('g0301-corrupt-');
   fs.mkdirSync(path.join(dir, 'drafts'));
   fs.writeFileSync(path.join(dir, 'sources.json'), '[null, {"year": "old"}]');
   fs.writeFileSync(path.join(dir, 'fragments.json'), '{"fragment_id": "fr-1"}');
