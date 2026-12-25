@@ -22,6 +22,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { issueCeiling } from './ci-local.mjs';
 import { TEST_FILE_PATTERN, nodeTestFlags } from './test-discovery.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -38,6 +39,9 @@ const ARGUMENT_BUDGET = 30000;
 // Lines of a passed step's output that stay visible (the runners print their
 // summaries last); a failed step prints everything.
 const PASS_TAIL_LINES = 10;
+// The suite that judges citations against KUDY_MAX_ISSUE_NUMBER. Without the
+// variable it falls back to a stale snapshot and fails a tree CI passes (#641).
+export const CITATION_GUARD = 'test/product-zone-hygiene.test.mjs';
 
 // The steps run in three waves: the two single-process checks side by side,
 // then each runner alone. Every step starts whatever the earlier ones report —
@@ -290,7 +294,7 @@ function readSourceFile(fullPath) {
 // The step list for a plan. Each step maps to the commands it runs — node
 // --test chunks its files, and a jest change set too long for one command
 // line falls back to every suite instead of a truncated selection.
-export function buildSteps(plan, { env = process.env, flags, jestCli }) {
+export function buildSteps(plan, { env = process.env, flags, jestCli, nodeEnv }) {
   const single = (id, label, command) => ({ id, skip: plan[id].skip, commands: () => [{ label, ...command }] });
   const jestArgs = [jestCli, '--config', 'jest.config.js'];
   return [
@@ -326,6 +330,7 @@ export function buildSteps(plan, { env = process.env, flags, jestCli }) {
       commands: () => chunkByBudget(plan.node.tests).map((chunk) => ({
         label: `node --test (${chunk.length} test file(s))`, file: process.execPath, args: ['--test', ...flags, ...chunk],
         listed: chunk,
+        ...(nodeEnv && { options: { env: nodeEnv } }),
       })),
     },
   ];
@@ -373,6 +378,7 @@ export async function main({
   git = execFileSync,
   exists = fs.existsSync,
   env = process.env,
+  ceiling = issueCeiling,
   // null disables the host baseline (the tests pass it so a developer's own
   // baseline file cannot change what they assert).
   baseline = path.join(cwd, ...BASELINE_FILE.split('/')),
@@ -438,7 +444,15 @@ export async function main({
     }
   }
 
-  const steps = new Map(buildSteps(plan, { env, flags, jestCli }).map((step) => [step.id, step]));
+  // Asks GitHub only when the guard is about to run.
+  let nodeEnv;
+  if (plan.node.tests?.includes(CITATION_GUARD)) {
+    const { value, notes } = ceiling({ given: env.KUDY_MAX_ISSUE_NUMBER, consumer: 'the citation guard' });
+    for (const note of notes) log(`NOTE [node] ${note}`);
+    if (value !== undefined) nodeEnv = { ...env, KUDY_MAX_ISSUE_NUMBER: value };
+  }
+
+  const steps = new Map(buildSteps(plan, { env, flags, jestCli, nodeEnv }).map((step) => [step.id, step]));
   const failed = [];
   let skipped = 0;
   for (const wave of WAVES) {
