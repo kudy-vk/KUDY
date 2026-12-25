@@ -89,6 +89,7 @@ export function NearbyNativeMap({
 }) {
   const camera = useRef<CameraRef>(null);
   const following = useRef(true);
+  const styleReady = useRef(false);
   const hadGpsPosition = useRef(false);
   const guideCentered = useRef(false);
   const [loaded, setLoaded] = useState(false);
@@ -140,8 +141,9 @@ export function NearbyNativeMap({
           mapStyle={mapProvider.styleUrl}
           style={styles.map}
           attribution
+          onDidFinishLoadingStyle={() => { styleReady.current = true; }}
           onDidFinishLoadingMap={() => setLoaded(true)}
-          onDidFailLoadingMap={() => { setFailed(true); setLoaded(false); }}
+          onDidFailLoadingMap={() => { styleReady.current = false; setFailed(true); setLoaded(false); }}
           onRegionWillChange={(event) => {
             if (event.nativeEvent.userInteraction) {
               following.current = false;
@@ -149,9 +151,10 @@ export function NearbyNativeMap({
             }
           }}
           onRegionDidChange={(event) => {
-            const { center, zoom, bearing, pitch, userInteraction } = event.nativeEvent;
-            // An unloaded map reports its default world view; only a gesture counts then.
-            if (loaded || userInteraction) initialViewState.current = { center, zoom, bearing, pitch };
+            const { center, zoom, bearing, pitch } = event.nativeEvent;
+            // Android adds the camera only after the style; before that even a gesture
+            // reports the default world view.
+            if (styleReady.current) initialViewState.current = { center, zoom, bearing, pitch };
           }}
           testID="nearby-native-map"
         >
