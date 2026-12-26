@@ -1,9 +1,26 @@
-// Settings screen (no route in the app yet): the six blocks of the hierarchy
+// Settings mockup: the six blocks of the hierarchy
 // accepted as decision S1 — language, appearance, «Гіды для мяне», «Мае
 // знаходкі», comfort, help and data — and the separate exclusions screen of
 // «Гіды для мяне» (S2). Choices made inside the phone are real: they redraw
 // both phones, because both show the same app with one stored preference.
-import { button, el, icon, LOCALES, markDraftLanguages, mountBoard, registerIcons, resolveDraftString, topbar, walkButton } from './kit.mjs';
+import { button, el, icon, LOCALES, markDraftLanguages, mountBoard, panorama, registerIcons, resolveDraftString, topbar, walkButton } from './kit.mjs';
+
+import { MENU_LOCALES } from './board-state.mjs';
+import { medallion } from './about-wheel.mjs';
+
+const medals = location.hash === '#medals';
+const atlas = medals || location.hash === '#atlas';
+const compact = atlas || location.hash === '#compact';
+if (compact) {
+  document.documentElement.classList.add('compact');
+  if (atlas) document.documentElement.classList.add('atlas');
+  if (medals) document.documentElement.classList.add('medals');
+  const title = medals ? 'Атлас з медальёнамі' : atlas ? 'Налады · Атлас' : 'Кампактныя налады';
+  document.querySelector('.board h1').textContent = `${title} · ${medals ? 'прынята' : 'прапанова'}`;
+  const action = medals ? 'Тэлефон бярэ тэму прылады, сонца ўключае светлую, месяц — цёмную. Макет уключае запланаваныя функцыі, у тым ліку «Гіды для мяне» і «Мае знаходкі».'
+    : atlas ? 'Змяніце тэму пад гравюрай Гданьска.' : 'Выберыце мову аўдыё, пераключыце падказкі або адкрыйце гісторыю.';
+  document.querySelector('.board .lead').textContent = `${action} Абодва тэлефоны паказваюць адны налады. Прагулкі ў прыкладзе выдуманыя.`;
+}
 
 // Lucide shapes this screen alone needs (lucide-react-native, ISC).
 registerIcons({
@@ -24,6 +41,16 @@ const SOON = 'native.chrome.comingSoon', PRIVACY = 'web.ui.privacyTitle';
 // Each list follows ORDER.
 const ORDER = ['be', 'en', 'uk', 'de', 'es', 'fr', 'cs', 'sv'];
 const T = {
+  app: ['Праграма', 'App'],
+  walks: ['Мае прагулкі', 'My walks'],
+  uiLanguage: ['Мова праграмы', 'App language'],
+  audioLanguage: ['Мова аўдыё', 'Audio language'],
+  future: ['Для новых прагулак', 'For new walks'],
+  pinned: ['Мова гэтай прагулкі не зменіцца.', 'This walk keeps its current language.'],
+  availability: ['Для новых прагулак, калі ёсць запіс на выбранай мове. Мову можна змяніць на старонцы гіда.', 'For new walks, when a recording is available. You can change the language on the guide page.'],
+  hintsNote: ['Паказваць іншыя гіды побач падчас прагулкі', 'Show other guides nearby during a walk'],
+  oneStory: ['Праслухана 1 гісторыя', '1 story heard'],
+  threeStories: ['Праслухана 3 гісторыі', '3 stories heard'],
   title: ['Налады', 'Settings', 'Налаштування', 'Einstellungen', 'Ajustes', 'Réglages', 'Nastavení', 'Inställningar'],
   storyLang: ['Мова гісторый можа адрознівацца', 'Story language may differ', 'Мова історій може відрізнятися', 'Die Sprache der Geschichten kann abweichen', 'El idioma de las historias puede ser otro', 'La langue des histoires peut être différente', 'Jazyk příběhů se může lišit', 'Berättelsernas språk kan vara ett annat'],
   look: ['Выгляд', 'Appearance', 'Вигляд', 'Darstellung', 'Apariencia', 'Apparence', 'Vzhled', 'Utseende'],
@@ -65,7 +92,7 @@ const THEME_SAID = {
 
 // What the person chose inside the phone. It lives outside the phones, so a
 // redraw (and the other theme's phone) shows the same stored choice.
-const prefs = { theme: 'system', hidden: new Set(), lessMotion: false, sounds: true };
+const prefs = { theme: 'system', hidden: new Set(), lessMotion: false, sounds: true, audio: 'auto', hints: true };
 const scrollAt = {};
 let after = null; // { text, theme, focus }: what to report and re-focus after the redraw
 
@@ -82,8 +109,9 @@ function row(iconName, name, { note, trailing, onPress, key, warn } = {}) {
     icon(iconName, 20),
     el('span', { className: 'grow' },
       el('span', { textContent: name }),
-      note && el('span', { className: 't-secondary', textContent: note })),
+      !medals && note && el('span', { className: 't-secondary', textContent: note })),
     trailing);
+  if (medals && note) node.setAttribute('aria-description', note);
   if (onPress) { node.type = 'button'; node.addEventListener('click', onPress); }
   if (key) node.dataset.key = key;
   return node;
@@ -97,14 +125,42 @@ function toggleRow(iconName, name, note, on, key, onPress) {
   return node;
 }
 
+// Each medallion is one radio. Keep a single tab stop and follow the choice on redraw.
+function themeMedal(id, glyph, label) {
+  const option = el('button', { type: 'button', tabIndex: prefs.theme === id ? 0 : -1 }, medallion(glyph));
+  option.setAttribute('aria-label', label);
+  option.dataset.tip = label;
+  option.addEventListener('keydown', event => {
+    const index = THEMES.findIndex(([key]) => key === id);
+    const last = THEMES.length - 1;
+    const next = {
+      ArrowLeft: index === 0 ? last : index - 1, ArrowUp: index === 0 ? last : index - 1,
+      ArrowRight: index === last ? 0 : index + 1, ArrowDown: index === last ? 0 : index + 1,
+      Home: 0, End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    option.parentElement.children[next].click();
+  });
+  return option;
+}
+
+const views = [['settings', 'Налады'], ['guides', 'Гіды для мяне']];
+const extraIds = ['native.chrome.settingsTitle', 'native.chrome.guidesSection', 'native.chrome.guideLanguageAsUi',
+  'native.chrome.guideHintsLabel', 'native.chrome.pastWalks', 'native.feedback.mySection', 'native.feedback.myEmpty'];
+if (compact) {
+  views.push(['ui', 'Мова праграмы'], ['audio', 'Мова аўдыё'], ['history', 'Гісторыя прагулак'], ['ratings', 'Мае ацэнкі']);
+}
+
 await mountBoard({
+  locales: compact ? MENU_LOCALES : LOCALES,
   controls: [
-    { id: 'view', label: 'Экран', options: [['settings', 'Налады'], ['guides', 'Гіды для мяне']] },
+    { id: 'view', label: compact ? 'Раздзел' : 'Экран', options: views },
     { id: 'walk', label: 'Прагулка', options: [['no', 'Не ідзе'], ['yes', 'Ідзе']] },
     { id: 'consent', label: 'Згода на аналітыку', options: [['none', 'Яшчэ не пыталі'], ['granted', 'Дадзена'], ['revoked', 'Адкліканая']] },
     { id: 'sounds', label: 'Гукі дракона', options: [['no', 'Не выпушчаныя'], ['yes', 'Выпушчаныя']] },
   ],
-  stringIds: [BACK, WALK, LANGUAGE, SOON, PRIVACY],
+  stringIds: [BACK, WALK, LANGUAGE, SOON, PRIVACY, ...(compact ? extraIds : [])],
   build({ frame, body, theme, state, strings, say, markFallback }) {
     const draftLanguages = new Map();
     const t = (key, values = {}) => {
@@ -121,10 +177,75 @@ await mountBoard({
     // A manual choice wins over the device theme (DT-3); «as on the device» follows the phone.
     frame.dataset.theme = prefs.theme === 'system' ? theme : prefs.theme;
     const content = el('div', { className: 'pad' });
+    let footer;
     const heading = (text) => el('h3', { className: 'sec', textContent: text });
     const group = (...rows) => el('div', { className: 'card group' }, ...rows);
 
-    if (state.view === 'guides') {
+    const titles = compact ? {
+      settings: strings['native.chrome.settingsTitle'], guides: t('guidesForMe'),
+      ui: t('uiLanguage'), audio: t('audioLanguage'),
+      history: strings['native.chrome.pastWalks'], ratings: strings['native.feedback.mySection'],
+    } : null;
+    const go = (view, focus = '.topbar .iconbtn') => act(titles[view], focus, 'view', view);
+    const back = () => go('settings', `[data-key="${state.view}"]`);
+    const jump = (view, glyph, note) => row(glyph, titles[view], {
+      note, key: view, trailing: icon('chevron-right'), onPress: () => go(view),
+    });
+    const autoLabel = strings['native.chrome.guideLanguageAsUi'];
+    const audioNote = () => t(walk ? 'pinned' : 'future');
+
+    if (compact && (state.view === 'ui' || state.view === 'audio')) {
+      const audio = state.view === 'audio';
+      const choices = Object.entries(MENU_LOCALES);
+      if (audio) choices.unshift(['auto', autoLabel]);
+      const list = group(...choices.map(([code, name]) => {
+        const selected = code === (audio ? prefs.audio : state.locale);
+        const label = el('span', { className: 'grow', textContent: name });
+        if (code !== 'auto') label.lang = code;
+        const option = el('button', { type: 'button', className: 'srow' }, label, selected && icon('check'));
+        option.dataset.key = `lang-${code}`;
+        option.setAttribute('aria-pressed', String(selected));
+        option.addEventListener('click', () => {
+          if (audio) {
+            prefs.audio = code;
+            back();
+          } else {
+            // Publish the new locale through the board bridge.
+            const locale = document.getElementById('locale');
+            locale.value = code;
+            locale.dispatchEvent(new Event('change'));
+            back();
+          }
+        });
+        return option;
+      }));
+      list.classList.add('choices');
+      list.setAttribute('role', 'group');
+      list.setAttribute('aria-label', titles[state.view]);
+      if (audio) content.append(el('p', { className: 't-secondary explain', textContent: t('availability') }));
+      content.append(list);
+    } else if (compact && state.view === 'history') {
+      // Some Chromium builds omit Belarusian date data. All sample walks are in December.
+      const format = new Intl.DateTimeFormat(state.locale, { dateStyle: 'long', timeStyle: 'short' });
+      const dayLabel = (stamp) => state.locale === 'be'
+        ? `${Number(stamp.slice(8, 10))} снежня 2026 · ${stamp.slice(11)}`
+        : format.format(new Date(stamp));
+      const entries = [
+        ['2026-12-15T16:30', 'Тры гісторыі старога горада', 'be', 'oneStory'],
+        ['2026-12-15T10:15', 'Тры гісторыі старога горада', 'be', 'threeStories'],
+        ['2026-12-08T12:05', 'Бурштынавы шлях', 'pl', 'threeStories'],
+      ];
+      const journal = group(...entries.map(([dateTime, title, lang, count]) =>
+        el('article', { className: 'journal' },
+          el('time', { className: 't-secondary', dateTime, textContent: dayLabel(dateTime) }),
+          el('h3', { className: 't-display', lang: 'be', textContent: title }),
+          el('div', { className: 't-secondary' }, el('span', { textContent: t(count) }), ' · ',
+            el('span', { lang, textContent: MENU_LOCALES[lang] })))));
+      journal.classList.add('gap');
+      content.append(journal);
+    } else if (compact && state.view === 'ratings') {
+      content.append(el('p', { className: 'explain', textContent: strings['native.feedback.myEmpty'] }));
+    } else if (state.view === 'guides') {
       // The exclusions screen: everything is shown by default, a pressed chip hides its group.
       const hideHeading = heading(t('hide'));
       hideHeading.id = `settings-guides-label-${theme}`;
@@ -148,19 +269,22 @@ await mountBoard({
       content.append(el('p', { className: 't-small keep', textContent: t('keep') }));
     } else {
       // 1. Language: self-names; the choice changes the interface at once.
-      const languages = el('div', { className: 'chips' }, ...Object.entries(LOCALES).map(([code, name]) => {
+      const languages = !compact && el('div', { className: 'chips' }, ...Object.entries(LOCALES).map(([code, name]) => {
         const chip = el('button', { className: 'chip', type: 'button', lang: code, textContent: name });
         chip.setAttribute('aria-pressed', String(code === state.locale));
         chip.dataset.key = `lang-${code}`;
         chip.addEventListener('click', () => act(`Мова інтэрфейсу: ${name}. Мова бягучай прагулкі і яе радок у гісторыі не мяняюцца.`, `[data-key="lang-${code}"]`, 'locale', code));
         return chip;
       }));
-      languages.setAttribute('role', 'group');
-      languages.setAttribute('aria-label', strings[LANGUAGE]);
+      if (languages) {
+        languages.setAttribute('role', 'group');
+        languages.setAttribute('aria-label', strings[LANGUAGE]);
+      }
 
       // 2. Appearance: system / light / dark, stored locally.
       const segments = el('div', { className: 'seg' }, ...THEMES.map(([id, glyph]) => {
-        const option = el('button', { type: 'button' }, icon(glyph, 18), el('span', { textContent: t(id) }));
+        const option = medals ? themeMedal(id, glyph, t(id))
+          : el('button', { type: 'button' }, icon(glyph, 18), el('span', { textContent: t(id) }));
         option.setAttribute('role', 'radio');
         option.setAttribute('aria-checked', String(prefs.theme === id));
         option.dataset.key = `theme-${id}`;
@@ -178,20 +302,55 @@ await mountBoard({
       finds.addEventListener('click', () => say(`«${t('finds')}»: раздзел яшчэ не адкрыты, націск нічога не робіць.`));
 
       const consentOn = state.consent === 'granted';
+      const guidesRow = row('sliders-horizontal', t('guidesForMe'), {
+        note: guidesStatus, trailing: icon('chevron-right', 20), key: 'guides',
+        onPress: () => act('Адкрыўся экран «Гіды для мяне».', '.topbar .iconbtn', 'view', 'guides'),
+      });
+      if (compact) {
+        appearanceHeading.textContent = t('app');
+        segments.setAttribute('aria-label', t('look'));
+        segments.removeAttribute('aria-labelledby');
+        const language = jump('ui', 'languages');
+        language.querySelector('.grow').append(el('span', { className: 'value', lang: state.locale, textContent: MENU_LOCALES[state.locale] }));
+        const auto = prefs.audio === 'auto';
+        const audio = jump('audio', 'headphones', atlas && auto ? `${autoLabel} · ${audioNote()}` : audioNote());
+        const current = auto ? state.locale : prefs.audio;
+        const value = el('span', { className: 'value' }, !atlas && auto && `${autoLabel} · `,
+          el('span', { lang: current, textContent: MENU_LOCALES[current] }));
+        audio.querySelector('.grow').firstElementChild.after(value);
+        const hints = toggleRow('lightbulb', strings['native.chrome.guideHintsLabel'], t('hintsNote'), prefs.hints, 'hints', () => {
+          prefs.hints = !prefs.hints;
+          act(prefs.hints ? 'Падказкі ўключаныя.' : 'Падказкі выключаныя. Аўдыё працягваецца без змен.', '[data-key="hints"]');
+        });
+        const themePicker = el('div', { className: 'theme' }, segments);
+        if (atlas) {
+          const sky = el('div', { className: 'skyline' },
+            el('span', { className: frame.dataset.theme === 'dark' ? 'moon' : 'sun' }), panorama());
+          sky.setAttribute('aria-hidden', 'true');
+          if (!prefs.lessMotion && after?.focus.startsWith('[data-key="theme-')) sky.classList.add('rise');
+          const app = el('div', { role: 'group' }, themePicker, group(language));
+          app.setAttribute('aria-label', t('app'));
+          if (medals) footer = sky;
+          else content.append(sky);
+          content.append(app);
+        } else {
+          content.append(appearanceHeading, group(language, themePicker));
+        }
+        content.append(
+          heading(strings['native.chrome.guidesSection']), group(audio, hints, guidesRow),
+          heading(t('walks')), group(jump('history', 'clock'), jump('ratings', 'star')));
+      } else {
+        content.append(
+          heading(strings[LANGUAGE]),
+          group(languages, row('info', t('storyLang'), {
+            trailing: icon('chevron-right', 20),
+            onPress: () => say('Адкрываецца тлумачэнне: мова гісторый выбіраецца для гіда асобна. Бягучую прагулку гэта не пераключае.'),
+          })),
+          appearanceHeading,
+          el('div', { className: 'card theme' }, segments),
+          el('div', { className: 'card group gap' }, guidesRow));
+      }
       content.append(
-        heading(strings[LANGUAGE]),
-        group(languages, row('info', t('storyLang'), {
-          trailing: icon('chevron-right', 20),
-          onPress: () => say('Адкрываецца тлумачэнне: мова гісторый выбіраецца для гіда асобна. Бягучую прагулку гэта не пераключае.'),
-        })),
-        appearanceHeading,
-        // The control alone: the screen itself shows which theme is on, and nothing shifts when the choice changes.
-        el('div', { className: 'card theme' }, segments),
-        // 3. «Гіды для мяне»: the summary; the exclusions live on their own screen.
-        el('div', { className: 'card group gap' }, row('sliders-horizontal', t('guidesForMe'), {
-          note: guidesStatus, trailing: icon('chevron-right', 20), key: 'guides',
-          onPress: () => act('Адкрыўся экран «Гіды для мяне».', '.topbar .iconbtn', 'view', 'guides'),
-        })),
         finds,
         // 5. Comfort: a switch appears only when its feature exists.
         heading(t('comfort')),
@@ -221,14 +380,15 @@ await mountBoard({
     const scroller = el('div', { className: 'scroll' }, content);
     body.append(
       topbar({
-        title: t(guides ? 'guidesForMe' : 'title'),
+        title: compact ? titles[state.view] : t(guides ? 'guidesForMe' : 'title'),
         backLabel: strings[BACK],
-        onBack: guides
+        onBack: compact && state.view !== 'settings' ? back : guides
           ? () => act('Назад: вяртанне ў «Налады». Выбар захаваны.', '[data-key="guides"]', 'view', 'settings')
           : () => say('Назад: вяртанне ў KUDY. Прагулку і гук гэта не мяняе.'),
         right: walk ? [walk] : [],
       }),
       scroller);
+    if (footer) body.append(footer);
     markDraftLanguages(body, draftLanguages);
 
     // After a choice: keep the place, the focus and the report of what happened.
