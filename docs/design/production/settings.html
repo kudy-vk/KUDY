@@ -85,6 +85,206 @@
   .hide-status { margin: 16px 0 0; font-weight: 600; }
   .pad > .btn { align-self: flex-start; margin-top: 12px; }
   .keep { margin: 16px 0 0; }
+  /* Only the compact proposal. All dimensions inside a phone follow kit.css. */
+  .compact .topbar .title { text-align: center; }
+  .compact .topbar .title:last-child { margin-right: 52px; }
+  .compact .sec { font-size: calc(17px * var(--fs)); margin: 20px 0 8px 4px; color: var(--ink); }
+  .compact .group > .srow + .srow { border-top: 1px solid var(--line); }
+  .compact .sec:first-child { margin-top: 8px; }
+  .compact .srow { padding-block: 12px; }
+  .compact .srow:focus-visible { outline-offset: -4px; }
+  .compact .srow .t-secondary { margin-top: 3px; line-height: 1.36; }
+  .compact .value { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+  .compact .value + .t-secondary { margin-top: 4px; }
+  .compact .srow[data-key="ui"] .grow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; justify-content: space-between; }
+  .compact .srow[data-key="ui"] .value { min-width: 0; }
+  .compact .theme { padding: 8px; }
+  .compact .theme .seg { padding: 0; border: 0; }
+  .compact .track { margin-left: auto; }
+  .compact .choices { margin-top: 8px; }
+  .compact .choices .srow { min-height: 50px; padding-inline: 16px; }
+  .compact .choices [aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+  .compact .explain { margin: 8px 4px; line-height: 1.45; }
+  .compact .journal { display: grid; gap: 5px; padding: 14px 16px; }
+  .compact .journal h3 { margin: 0; font-size: calc(20px * var(--fs)); overflow-wrap: anywhere; }
+  .compact .journal time { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+  /* Atlas: the city prospect doubles as a preview of the chosen appearance. */
+  @font-face {
+    font-family: "Golos Atlas";
+    font-weight: 600;
+    src: url("../brand/outputs/G25.01/fonts/GolosText_600SemiBold.ttf") format("truetype");
+  }
+  .atlas .phone {
+    --edge: clamp(20px, var(--w) * .0615, 28px);
+    --rule: color-mix(in srgb, var(--engrave) 26%, transparent);
+    --metal: var(--medal-rim);
+  }
+  .atlas .pad { padding: 0 var(--edge) 32px; }
+  .atlas .topbar { padding: 0 10px; }
+  .atlas .topbar .title {
+    font-family: "Golos Atlas", "Golos Text", sans-serif;
+    font-size: calc(21px * var(--fs));
+    letter-spacing: -.025em;
+  }
+  .atlas .skyline {
+    position: relative;
+    margin-inline: calc(-1 * var(--edge));
+    padding-top: 14px;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 70% 44%, color-mix(in srgb, var(--medal-glow) 18%, transparent), transparent 56%);
+    mask-image: linear-gradient(transparent, black 18% 83%, transparent);
+  }
+  .atlas .skyline::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../../../assets/paper-grain.png") repeat;
+    opacity: .04;
+  }
+  .atlas .skyline .panorama { position: relative; }
+  .atlas .skyline .fine { opacity: .48; }
+  .atlas .skyline .sun, .atlas .skyline .moon {
+    position: absolute;
+    width: 7%;
+    aspect-ratio: 1;
+    left: 69%;
+    top: 17%;
+    border-radius: 50%;
+  }
+  .atlas .skyline .sun {
+    background: var(--medal-glow);
+    border: 1px solid var(--metal);
+    outline: 1px solid color-mix(in srgb, var(--metal) 54%, transparent);
+    outline-offset: 3px;
+  }
+  .atlas .skyline .moon {
+    background: var(--medal-glow);
+    mask: radial-gradient(circle at 73% 26%, transparent 47%, black 50%);
+  }
+  .atlas .theme { container-type: inline-size; margin: 12px 0 7px; padding: 3px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
+  .atlas .theme .seg { gap: 2px; }
+  .atlas .seg button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 5px 3px;
+    overflow-wrap: anywhere;
+  }
+  .atlas .seg button:first-child { flex-grow: 1.35; }
+  .atlas .seg button .icon { width: 16px; height: 16px; stroke-width: 1.65; }
+  .atlas .seg button[aria-checked="true"] { font-family: "Golos Atlas", "Golos Text", sans-serif; }
+  /* Leave room for complete words when the labels compete with the icons. */
+  @container (max-width: 20em) {
+    .atlas .seg button .icon { display: none; }
+  }
+  .atlas .sec {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--engrave);
+    font: 600 calc(12px * var(--fs))/1.4 "Golos Atlas", "Golos Text", sans-serif;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin: 18px 0 4px;
+    overflow-wrap: anywhere;
+  }
+  .atlas .sec::after {
+    content: "";
+    flex: 1;
+    height: 5px;
+    background: linear-gradient(var(--rule),var(--rule)) left center / calc(100% - 9px) 1px no-repeat,
+      radial-gradient(circle 2px at calc(100% - 3px) center, var(--metal) 80%, transparent 100%);
+  }
+  .atlas .group { border: 0; border-radius: 0; background: none; }
+  .atlas .srow, .atlas .choices .srow { min-height: 56px; padding: 14px 0; gap: 8px; }
+  .atlas .group > .srow + .srow, .atlas .group > .journal + .journal { border-top-color: var(--rule); }
+  .atlas .srow > .icon:first-child { display: none; }
+  .atlas .srow > .icon:last-child { color: var(--engrave); stroke-width: 1.6; width: 17px; }
+  .atlas .choices .srow[aria-pressed="true"] > .icon { color: var(--accent); }
+  .atlas .srow .grow > span:first-child {
+    font: 600 calc(16px * var(--fs))/1.45 "Golos Atlas", "Golos Text", sans-serif;
+    letter-spacing: -.015em;
+  }
+  .atlas .srow .t-secondary { font-size: calc(14px * var(--fs)); margin-top: 4px; line-height: 1.4; }
+  .atlas .value { font-size: calc(15px * var(--fs)); font-weight: 400; }
+  .atlas .srow[data-key="audio"] .grow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 8px; }
+  .atlas .srow[data-key="audio"] .t-secondary { width: 100%; }
+  .atlas .srow .t-secondary { text-wrap: pretty; }
+  .atlas .srow[data-key="hints"] .grow { flex-basis: calc(110px * var(--fs)); }
+  .atlas .srow[data-key="hints"] .t-secondary { max-width: 28ch; }
+  .atlas .track { width: 44px; height: 26px; border-width: 1px; }
+  .atlas .track::after { top: 3px; left: 3px; width: 18px; height: 18px; }
+  .atlas [aria-checked="true"] > .track::after { left: 21px; }
+  .atlas .srow.off { padding-inline: 12px; }
+  .atlas .journal { padding: 20px 0; gap: 8px; }
+  .atlas .journal h3 { font-weight: 400; font-size: calc(26px * var(--fs)); }
+  .atlas .journal time { color: var(--engrave); font-size: calc(14px * var(--fs)); }
+  .atlas .journal .t-secondary { font-size: calc(14px * var(--fs)); }
+  .atlas .explain { margin-inline: 0; font-size: calc(15px * var(--fs)); }
+  .atlas .scroll { overscroll-behavior: contain; }
+  @media (prefers-reduced-motion: no-preference) {
+    .atlas .skyline.rise > span { animation: rise 420ms ease-out both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+  }
+  /* Atlas with the About wheel's medallions. The city stays clear of the scrolling rows. */
+  .medals .body > .skyline { flex: none; margin: 0; padding-top: 8px; }
+  .medals .scroll:has(+ .skyline) .srow { padding-block: 12px; }
+  .medals .scroll:has(+ .skyline) {
+    scroll-padding-bottom: 16px;
+    mask-image: linear-gradient(black calc(100% - 14px), transparent);
+  }
+  .medals .theme {
+    margin-block: 8px calc(8px * var(--fs));
+    padding: 5px 8px;
+    background: color-mix(in srgb, var(--card) 45%, transparent);
+  }
+  .medals .seg { position: relative; justify-content: space-evenly; }
+  .medals .seg::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline: 4%;
+    border-top: 2px dotted var(--line);
+  }
+  .medals .theme .seg button {
+    position: relative;
+    flex: 0 0 28%;
+    padding: 0;
+    background: transparent;
+    border-radius: 50%;
+  }
+  .medals .medal { display: block; width: 64px; height: 64px; }
+  .medals .medal circle { fill: none; }
+  .medals .medal .disc { fill: var(--medal-paper); stroke: var(--medal-rim); stroke-width: 2; }
+  .medals .medal .inner { stroke: var(--medal-rim); stroke-width: .7; opacity: .5; }
+  .medals .medal .glyph { fill: none; stroke: var(--medal-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .medals [aria-checked="true"] .glow { stroke: var(--medal-glow); stroke-width: 6; }
+  .medals [aria-checked="true"] .pick { stroke: var(--accent); stroke-width: 3; }
+  .medals [aria-checked="true"] .glyph { stroke: var(--accent); }
+  .medals .seg button::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    width: max-content;
+    max-width: 310%;
+    padding: 2px 8px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 8px;
+    font: 400 calc(13px * var(--fs))/1.3 "Golos Text", sans-serif;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .medals .seg button:first-child::after { left: 0; }
+  .medals .seg button:last-child::after { right: 0; }
+  .medals .seg:not(:has(button:hover)) button:focus-visible::after,
+  .medals .seg button:active::after { visibility: visible; }
+  @media (hover: hover) {
+    .medals .seg button:hover::after { visibility: visible; }
+  }
 </style>
 </head>
 <body>

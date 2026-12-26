@@ -41,7 +41,7 @@ let drawn = 0;
 // The round sign of an item: the medallion of the home screen pieces (owner's
 // choice, decision M9) — a hand-drawn sand-gold rim round a disc with a Lucide
 // sign. The item in the middle gets an accent ring and the amber light.
-function medallion(iconName, code) {
+export function medallion(iconName, code) {
   const hand = `wheel-hand-${(drawn += 1)}`;
   return svg('svg', { class: 'medal', viewBox: '-36 -36 72 72', 'aria-hidden': 'true' },
     penStroke(hand),
